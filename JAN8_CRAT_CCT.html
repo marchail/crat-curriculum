@@ -564,9 +564,9 @@ const PATIENTS_RAW=[
    stem:'Congenital Long QT Syndrome (LQTS) type 1 (LQT1) is caused by:',
    opts:[
     {id:'a',text:'Loss-of-function mutation in KCNQ1 (IKs potassium channel) → impaired repolarization, triggered by exercise/swimming'},
-    {id:'b',text:'Gain-of-function mutation in sodium channel SCN5A — gain-of-function SCN5A mutations increase the late sodium current and cause LQT3 (the third LQTS subtype), not LQT1; LQT3 is triggered by bradycardia and sleep, contrasting with LQT1 which is triggered by adrenergic stress from exercise and swimming'},
-    {id:'c',text:'Structural heart disease only — no genetic basis; Long QT syndrome type 1 is an inherited channelopathy that occurs in hearts without structural heart disease; it is defined by its genetic basis in KCNQ1 and the clinical triggers of exercise and adrenergic stimulation'},
-    {id:'d',text:'Acquired QT prolongation from medications; LQT1 is an inherited congenital channelopathy from birth; acquired QT prolongation from drugs typically affects healthy potassium channels and is reversible on drug discontinuation, unlike the inherited KCNQ1 dysfunction of LQT1'}
+    {id:'b',text:'Gain-of-function mutation in sodium channel SCN5A — gain-of-function SCN5A mutations increase the late sodium current and cause LQT3 (the third LQTS subtype), not LQT1'},
+    {id:'c',text:'Structural heart disease only — no genetic basis'},
+    {id:'d',text:'Acquired QT prolongation from medications'}
    ],correct:'a',
    explain:'LQTS Types: LQT1: KCNQ1 mutation (IKs↓) — triggered by adrenergic stimulation (exercise, swimming); T wave broad. LQT2: HERG/KCNH2 mutation (IKr↓) — triggered by auditory stimuli (alarm, sudden noise); notched T wave. LQT3: SCN5A gain-of-function (late Na+ current↑) — events at rest/sleep; long flat ST segment, narrow T. LQT1 is most common (~50%). Beta-blockers highly effective for LQT1.'}
  ]},
@@ -665,10 +665,10 @@ const PATIENTS_RAW=[
   {qid:'g4q4',qtype:'mcq',exam:'CRAT',
    stem:'Initial treatment for a confirmed de Winter T-wave pattern while preparing for cath lab:',
    opts:[
-    {id:'a',text:'Thrombolytics immediately — cath lab not needed for non-STE patterns; de Winter pattern is a STEMI equivalent from proximal LAD occlusion, and primary PCI in the cath lab is the preferred reperfusion strategy'},
-    {id:'b',text:'Observation only — de Winter is benign; de Winter pattern represents acute proximal LAD occlusion causing ongoing anterior wall ischemia; it is not benign and without immediate revascularization will progress to completed anterior MI; fibrinolytics are not the preferred option, as they are inferior to primary PCI for STEMI equivalents; the cath lab IS indicated for de Winter pattern'},
+    {id:'a',text:'Thrombolytics immediately — cath lab not needed for non-STE patterns'},
+    {id:'b',text:'Observation only — de Winter is benign'},
     {id:'c',text:'Aspirin 325mg + heparin (UFH or enoxaparin) + P2Y12 inhibitor (ticagrelor 180mg or clopidogrel 600mg) + cath lab activation — identical to STEMI protocol'},
-    {id:'d',text:'Metoprolol IV to slow rate and observe for spontaneous resolution; beta-blockers have no role as monotherapy for acute LAD occlusion; coronary occlusion does not resolve spontaneously; IV metoprolol without immediate antiplatelet therapy and cath lab activation would result in completed anterior MI'}
+    {id:'d',text:'Metoprolol IV to slow rate and observe for spontaneous resolution'}
    ],correct:'c',
    explain:'de Winter T-wave treatment = STEMI equivalent protocol: (1) Aspirin 325mg chewed, (2) P2Y12 inhibitor (ticagrelor 180mg preferred, or clopidogrel 600mg), (3) Anticoagulation (UFH 70-100 U/kg IV bolus for primary PCI, or enoxaparin), (4) IMMEDIATE cath lab activation (door-to-balloon <90 min), (5) Nitroglycerin if no hypotension, (6) Supplemental O2 if SpO2<90%. Do NOT delay for serial ECGs — activate cath on first ECG.'},
 
@@ -702,9 +702,9 @@ const PATIENTS_RAW=[
    stem:'Posterior STEMI most commonly occurs from occlusion of which artery?',
    opts:[
     {id:'a',text:'Left circumflex (LCx) or right coronary artery (RCA) — posterior wall supplied by one or both depending on dominance'},
-    {id:'b',text:'Always from LAD occlusion; the LAD supplies the anterior wall and septum, while the posterior wall is supplied by the LCx in left-dominant or codominant systems and by the RCA\'s posterior descending artery in right-dominant systems; LAD occlusion causes anterior STEMI, not posterior STEMI'},
-    {id:'c',text:'Internal mammary artery — the internal mammary artery is a chest wall vessel used as a bypass graft, not a native coronary artery supplying the posterior wall; native posterior wall supply comes from branches of the LCx or RCA depending on coronary dominance'},
-    {id:'d',text:'Posterior STEMI has no coronary territory — it is artifact; posterior STEMI is a real entity representing occlusion of the posterior wall\'s blood supply; the ST depression in V1-V3 and tall R waves are reciprocal changes from the posterior injury current, confirmed by posterior leads V7-V9 showing true ST elevation'}
+    {id:'b',text:'Always from LAD occlusion's posterior descending artery in right-dominant systems; LAD occlusion causes anterior STEMI, not posterior STEMI'},
+    {id:'c',text:'Internal mammary artery — not a native coronary artery supplying the posterior wall'},
+    {id:'d',text:'Posterior STEMI has no coronary territory — it is artifact's blood supply; the ST depression in V1-V3 and tall R waves are reciprocal changes from the posterior injury current, confirmed by posterior leads V7-V9 showing true ST elevation'}
    ],correct:'a',
    explain:'Posterior wall blood supply: depends on coronary dominance. Right-dominant (85%): RCA → posterior descending artery (PDA) → posterior wall. Left-dominant (15%): LCx → PDA. Posterior STEMI commonly accompanies inferior STEMI (inferior + posterior) from RCA or LCx occlusion. Isolated posterior STEMI from LCx occlusion may show only V1-V3 changes — easily missed without posterior leads (V7-V9).'},
 
@@ -777,8 +777,8 @@ const PATIENTS_RAW=[
   {qid:'g6q4',qtype:'mcq',exam:'CRAT',
    stem:'Right bundle branch block (RBBB) in acute anterior MI: the diagnostic challenge is:',
    opts:[
-    {id:'a',text:'RBBB eliminates all ST changes — no ECG diagnosis possible; RBBB does not eliminate ST changes; because RBBB primarily affects right ventricular depolarization and the terminal QRS forces, the initial depolarization (q waves) and ST changes in anterior leads remain interpretable for STEMI diagnosis'},
-    {id:'b',text:'RBBB pattern itself proves MI has occurred; RBBB is also caused by hypertension, cardiomyopathy, pulmonary disease, congenital defects, rate-related aberrancy, and idiopathic disease; the bundle branch block pattern alone does not indicate MI without accompanying ST elevation or Q waves in the appropriate territory'},
+    {id:'a',text:'RBBB eliminates all ST changes — no ECG diagnosis possible'},
+    {id:'b',text:'RBBB pattern itself proves MI has occurred'},
     {id:'c',text:'RBBB normally causes ST depression in V5-V6, masking anterior ST elevation; RBBB produces discordant ST changes in V1-V2 (ST depression opposite to the rSR\' pattern) but does not mask anterior ST elevation; ST elevation in V1-V4 in the presence of RBBB is a primary change indicating anterior STEMI'},
     {id:'d',text:'RBBB leaves the initial depolarization (Q waves) and ST elevation in V1-V4 relatively UNCHANGED — anterior STEMI can still be diagnosed on a background of RBBB (unlike LBBB which distorts all ST changes)'}
    ],correct:'d',
@@ -787,9 +787,9 @@ const PATIENTS_RAW=[
   {qid:'g6q5',qtype:'mcq',exam:'CCT',
    stem:'Bifascicular block (RBBB + LAFB) on a patient\'s baseline ECG. During acute anterior MI, the risk of:',
    opts:[
-    {id:'a',text:'No additional risk — bifascicular block is benign in MI; bifascicular block during acute anterior MI indicates extensive conduction system involvement and significantly elevates the risk of progression to complete heart block compared to MI without conduction disease'},
-    {id:'b',text:'Only right-sided valve failure; bifascicular block is a disorder of the conduction system and does not damage the cardiac valves; the clinical concern with bifascicular block in acute MI is progression to complete AV block requiring temporary pacing, not valve dysfunction'},
-    {id:'c',text:'Stroke — bifascicular block causes embolic events; conduction system disease does not directly cause embolic events; stroke risk in cardiac patients relates to atrial fibrillation, reduced ejection fraction, and intracardiac thrombus, not bifascicular block per se'},
+    {id:'a',text:'No additional risk — bifascicular block is benign in MI'},
+    {id:'b',text:'Only right-sided valve failure'},
+    {id:'c',text:'Stroke — bifascicular block causes embolic events'},
     {id:'d',text:'Progression to complete (3°) AV block is significantly elevated — prophylactic temporary pacing should be considered for anterior MI + bifascicular block (RBBB+LAFB or RBBB+LPFB)'}
    ],correct:'d',
    explain:'Bifascicular block (RBBB + left fascicular block): 2 of 3 conduction pathways impaired. In acute anterior MI with new bifascicular block: high risk of progression to complete AV block from septal ischemia destroying remaining fascicle. ACC/AHA indications for prophylactic temporary pacing in MI: new bifascicular block, alternating BBB, or bifascicular block with PR prolongation. Transcutaneous pacing as bridge; transvenous preferred for sustained complete block.'}
@@ -824,9 +824,9 @@ const PATIENTS_RAW=[
    stem:'Differentiating VT from supraventricular tachycardia with aberrancy: the BRUGADA algorithm first step is:',
    opts:[
     {id:'a',text:'First ask: is there RS complex in any precordial lead? If NO RS complex in V1-V6 → VT (100% specificity)'},
-    {id:'b',text:'Check the rate — >200bpm is always SVT; rate alone cannot distinguish the two, as VT can occur at rates exceeding 200 bpm, particularly in polymorphic VT; the Brugada algorithm\'s first criterion (absence of RS complex) is based on QRS morphology, not rate'},
-    {id:'c',text:'Look at the QRS width — >200ms is always VT; while a very wide QRS favors VT, QRS width alone does not reliably distinguish VT from SVT with aberrancy; the Brugada algorithm uses morphological criteria, starting with absence of RS complex rather than width threshold'},
-    {id:'d',text:'If the patient is awake, it cannot be VT; hemodynamic tolerance of a tachyarrhythmia does not indicate its origin; VT commonly occurs in conscious patients with structurally abnormal hearts who compensate adequately; treating a conscious patient\'s rhythm as SVT because they are awake leads to dangerous mismanagement of VT'}
+    {id:'b',text:'Check the rate — >200bpm is always SVT's first criterion (absence of RS complex) is based on QRS morphology, not rate'},
+    {id:'c',text:'Look at the QRS width — >200ms is always VT'},
+    {id:'d',text:'If the patient is awake, it cannot be VT's rhythm as SVT because they are awake leads to dangerous mismanagement of VT'}
    ],correct:'a',
    explain:'Brugada algorithm for wide-complex tachycardia (1991): Step 1: Is there an RS complex in any precordial lead? If NO (all QRS are purely positive/negative monophasic) → VT diagnosis (sensitivity 21%, specificity 100%). Step 2: If RS present, is the RS interval >100ms? If YES → VT. Step 3: AV dissociation present? → VT. Step 4: Morphology criteria (LBBB/RBBB shape analysis). If all criteria indeterminate → SVT. When uncertain: treat as VT — it is SAFER.'},
 
@@ -955,10 +955,10 @@ const PATIENTS_RAW=[
   {qid:'g9q5',qtype:'mcq',exam:'CCT',
    stem:'A space mission applicant has incidentally discovered Type 1 Brugada pattern. Medical fitness evaluation should include:',
    opts:[
-    {id:'a',text:'Automatic disqualification from all spaceflight — no evaluation needed; asymptomatic Type 1 pattern requires electrophysiology evaluation, symptom and family history review, and individualized risk assessment on a case-by-case basis'},
-    {id:'b',text:'Brugada pattern alone without symptoms or family history of SCD requires no further evaluation; asymptomatic Brugada pattern in an astronaut candidate requires detailed electrophysiological evaluation given the unique high-risk environment of spaceflight, remote location, autonomic instability, and risk of fever or drug exposure that could precipitate arrhythmias'},
+    {id:'a',text:'Automatic disqualification from all spaceflight — no evaluation needed'},
+    {id:'b',text:'Brugada pattern alone without symptoms or family history of SCD requires no further evaluation'},
     {id:'c',text:'Symptomatic Brugada (prior syncope/arrest) = absolute disqualification; asymptomatic Brugada pattern = detailed electrophysiology evaluation, symptom history, family history; risk-stratified approach; ICD in place may allow mission consideration with specific protocols'},
-    {id:'d',text:'Brugada pattern on a single ECG has no clinical significance — repeat ECG and proceed; a confirmed Brugada Type 1 pattern (spontaneous or drug-induced) has significant clinical implications for arrhythmia risk; dismissing it without evaluation in an astronaut candidate would be unsafe given the potential for fever, medication exposure, and remote location during a mission'}
+    {id:'d',text:'Brugada pattern on a single ECG has no clinical significance — repeat ECG and proceed'}
    ],correct:'c',
    explain:'Space medicine Brugada assessment: ANY documented Type 1 Brugada pattern requires comprehensive evaluation: (1) EP study to assess inducibility, (2) Family history of SCD, (3) Personal symptom history (syncope, nocturnal agonal breathing), (4) Genetic testing. For mission fitness: Symptomatic Brugada = disqualified (high SCD risk in isolated environment). Asymptomatic Type 1 = individualized assessment with aerospace medicine specialists + electrophysiologist. ICD presence: operational constraints (no MRI, potential for inappropriate shocks in space environment) complicate mission clearance.'}
  ]},
@@ -1037,10 +1037,10 @@ const PATIENTS_RAW=[
   {qid:'g11q2',qtype:'mcq',exam:'CCT',
    stem:'Sinoatrial (SA) block vs sinus arrest: the key ECG difference is:',
    opts:[
-    {id:'a',text:'SA block produces a wider QRS than sinus arrest — both SA block and sinus arrest produce pauses with narrow QRS complexes when normal conduction resumes; QRS width is not affected by the site of impulse formation failure (SA block versus sinus arrest); the distinguishing feature is whether the pause is an exact multiple of the PP interval'},
+    {id:'a',text:'SA block produces a wider QRS than sinus arrest'},
     {id:'b',text:'In SA block, the pause is a MULTIPLE of the PP interval (the SA node fires but block occurs before the P wave); sinus arrest = no such relationship'},
-    {id:'c',text:'SA block occurs only in the elderly; sinus arrest in young athletes; both can occur at any age and share causes such as sinus node disease, digoxin toxicity, inferior MI, and enhanced vagal tone; sinus arrest can occur in young athletes from heightened vagal tone; age is not the distinguishing feature'},
-    {id:'d',text:'Both are identical — the terms are interchangeable; SA block and sinus arrest are distinct phenomena; SA block is a conduction failure between the sinus node and atrial tissue producing pauses that are multiples of the PP interval; sinus arrest is failure of sinus node impulse generation producing pauses of variable duration unrelated to PP interval multiples'}
+    {id:'c',text:'SA block occurs only in the elderly'},
+    {id:'d',text:'Both are identical — the terms are interchangeable'}
    ],correct:'b',
    explain:'SA block vs sinus arrest: SA block = SA node fires normally but the impulse is blocked exiting the node → pause is an EXACT multiple of the basic PP interval (1×, 2×, or 3× the PP cycle). Sinus arrest = SA node FAILS to fire → pause is NOT a multiple of PP interval. This distinction is subtle but testable.'},
 
