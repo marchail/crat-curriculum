@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRAT/CCT Stress Test Flash — High-Difficulty Mixed Domains</title>
+<style>
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3348;
+    --accent:#4f8ef7;--accent2:#7c5fe6;--green:#2ecc71;--red:#e74c3c;
+    --yellow:#f1c40f;--text:#e8eaf0;--muted:#8b90a8;--tag:#1e2235;
+    --wc-sinus:#2563eb;--wc-afib:#7c3aed;--wc-block:#b45309;--wc-pacer:#0f766e;
+    --wc-vt:#991b1b;--wc-stress:#065f46;--wc-pharma:#6b21a8;--wc-cct:#1e3a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+  /* ── Header ── */
+  .hdr{background:linear-gradient(135deg,#0d1b3e,#1a1d27);border-bottom:1px solid var(--border);padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .hdr-badge{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.5px}
+  .hdr h1{font-size:1.1rem;font-weight:700;color:var(--text);flex:1}
+  .hdr-meta{font-size:12px;color:var(--muted)}
+  .progress-bar{background:var(--border);height:4px;width:100%}
+  .progress-fill{background:var(--accent);height:4px;transition:width .4s ease;width:0%}
+
+  /* ── Station Card ── */
+  .station-card{max-width:900px;margin:28px auto;padding:0 16px}
+  .patient-banner{background:var(--surface);border:1px solid var(--border);border-radius:12px 12px 0 0;padding:16px 20px;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .patient-id{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+  .patient-name{font-size:1.3rem;font-weight:700;margin-bottom:2px}
+  .patient-demo{font-size:13px;color:var(--muted)}
+  .dx-pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap;margin-left:auto}
+  .dx-blue{background:#1e3a5f;color:#90caf9}
+  .dx-red{background:#3b1a1a;color:#ef9a9a}
+  .dx-purple{background:#2d1b4e;color:#ce93d8}
+  .dx-teal{background:#0d2e2a;color:#80cbc4}
+  .dx-orange{background:#2e1f0a;color:#ffcc80}
+  .dx-green{background:#0d2b1a;color:#a5d6a7}
+
+  /* ── Strip Viewer ── */
+  .strip-frame{background:#0a0c14;border-left:1px solid var(--border);border-right:1px solid var(--border);padding:12px 16px;min-height:120px;display:flex;align-items:center;justify-content:center}
+  .strip-frame svg{max-width:100%;height:auto}
+  .strip-label{background:var(--surface2);border:1px solid var(--border);border-top:none;border-radius:0;padding:8px 16px;font-size:11px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .strip-label span{display:flex;align-items:center;gap:5px}
+
+  /* ── Question Area ── */
+  .q-area{background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px}
+  .q-counter{font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:.3px}
+  .q-stem{font-size:1rem;line-height:1.6;margin-bottom:18px;color:var(--text)}
+  .q-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .opt-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-align:left;cursor:pointer;font-size:.95rem;color:var(--text);transition:all .15s;display:flex;gap:10px;align-items:flex-start}
+  .opt-btn:hover:not(:disabled){background:#2a2f47;border-color:var(--accent)}
+  .opt-btn.selected{border-color:var(--accent);background:#1a2340}
+  .opt-btn.correct{border-color:var(--green);background:#0d2b1a;color:#a5d6a7}
+  .opt-btn.wrong{border-color:var(--red);background:#2b0d0d;color:#ef9a9a}
+  .opt-btn:disabled{cursor:default;opacity:.85}
+  .opt-key{background:var(--border);color:var(--muted);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;min-width:22px;text-align:center;flex-shrink:0;margin-top:1px}
+  .opt-btn.correct .opt-key{background:var(--green);color:#000}
+  .opt-btn.wrong .opt-key{background:var(--red);color:#fff}
+
+  /* ── Explanation ── */
+  .explain-box{display:none;background:var(--tag);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:.9rem;line-height:1.6;color:#c9cfe8;margin-top:4px}
+  .explain-box.show{display:block}
+  .explain-verdict{font-weight:700;margin-bottom:6px}
+  .verdict-correct{color:var(--green)}
+  .verdict-wrong{color:var(--red)}
+
+  /* ── Nav ── */
+  .nav-row{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px;flex-wrap:wrap}
+  .btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#3d7de8}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .btn-secondary:hover{background:#2a2f47}
+  .btn:disabled{opacity:.4;cursor:default}
+  .score-chip{background:var(--tag);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--muted)}
+  .score-chip span{color:var(--text);font-weight:700}
+
+  /* ── Space tag ── */
+  .space-tag{font-size:12px;color:var(--muted);font-style:italic;padding:10px 20px;background:var(--surface2);border-left:3px solid var(--accent2);margin-bottom:12px;border-radius:0 6px 6px 0}
+
+  /* ── Finish screen ── */
+  .finish-screen{display:none;max-width:600px;margin:60px auto;padding:40px 24px;text-align:center}
+  .finish-screen.show{display:block}
+  .score-ring{width:140px;height:140px;border-radius:50%;margin:0 auto 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid var(--accent)}
+  .score-pct{font-size:2.4rem;font-weight:800;color:var(--text)}
+  .score-label{font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .finish-title{font-size:1.5rem;font-weight:700;margin-bottom:8px}
+  .finish-sub{color:var(--muted);margin-bottom:28px}
+  .domain-breakdown{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:left;margin-bottom:24px}
+  .domain-breakdown h3{font-size:13px;color:var(--muted);letter-spacing:.5px;margin-bottom:12px;text-transform:uppercase}
+  .domain-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+  .domain-name{flex:1;color:var(--muted)}
+  .domain-bar{flex:2;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .domain-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .6s ease}
+  .domain-score{color:var(--text);font-weight:600;min-width:40px;text-align:right}
+
+  /* ── Exam type tag ── */
+  .exam-tag{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:.3px;margin-left:6px}
+  .exam-crat{background:#0d2b3a;color:#7dd3fc}
+  .exam-cct{background:#1a0d2e;color:#c4b5fd}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-badge">STRESS TEST</span>
+  <h1>CRAT/CCT High-Difficulty Mixed Flash</h1>
+  <span class="hdr-meta" id="hdrMeta">48 questions · 8 stations</span>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div id="mainView">
+  <div class="station-card" id="stationCard">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<div class="finish-screen" id="finishScreen">
+  <div class="score-ring" id="scoreRing">
+    <div class="score-pct" id="scorePct">0%</div>
+    <div class="score-label">SCORE</div>
+  </div>
+  <div class="finish-title" id="finishTitle"></div>
+  <div class="finish-sub" id="finishSub"></div>
+  <div class="domain-breakdown" id="domainBreakdown"></div>
+  <button class="btn btn-primary" onclick="restartQuiz()">Restart Stress Test</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// PATIENTS_RAW — 8 stations × 6 questions = 48 total
+// Domains: AV blocks, wide-complex, 12-lead STEMI/mimics,
+//          pacemaker malfunction, Holter, pharmacology, CCT safety
+// ═══════════════════════════════════════════════════════════════════
+const PATIENTS_RAW = [
+
+// ─── STATION 1: Advanced AV Blocks ───────────────────────────────
+{id:'STRESS-AVB', name:'Darnell Okoye', age:72, sex:'M',
+ dx:'Advanced AV Conduction Disease', dxClass:'dx-orange',
+ strip:'2:1 AV block at 42 bpm',
+ color:'wc-block',
+ space:'Cardiac monitoring station aboard ISS Medical Bay during crew health screen.',
+ questions:[
+ {qid:'avb1', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'The strip shows regular P waves at 84 bpm and QRS complexes at 42 bpm with a constant PR interval on conducted beats. Every other P wave is blocked. Which block is this?',
+  opts:[{id:'a',text:'Mobitz Type I (Wenckebach) second-degree AV block'},{id:'b',text:'Mobitz Type II second-degree AV block'},{id:'c',text:'2:1 AV block — cannot classify as Type I or II from this strip alone'},{id:'d',text:'Third-degree (complete) AV block'}],
+  correct:'c',
+  explain:'A 2:1 ratio means only one beat is available after each block, making it impossible to observe progressive PR lengthening (Wenckebach) or a constant PR on consecutive conducted beats (Mobitz II). Further monitoring or an EP study is needed to classify. This is a classic CRAT trap question.'
+ },
+ {qid:'avb2', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'A strip shows progressively lengthening PR intervals over three beats, then a dropped QRS, followed by resumption of a short PR. QRS duration is 80 ms. Where is the block most likely located?',
+  opts:[{id:'a',text:'Below the bundle of His (infra-Hisian)'},{id:'b',text:'In the AV node (supra-Hisian)'},{id:'c',text:'In the sinoatrial node'},{id:'d',text:'At the level of the bundle branches'}],
+  correct:'b',
+  explain:'Wenckebach (Mobitz I) with narrow QRS localizes the block to the AV node, which is supra-Hisian. The AV node has decremental conduction properties that cause progressive PR lengthening. Narrow QRS confirms normal infra-Hisian conduction.'
+ },
+ {qid:'avb3', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'A patient has third-degree AV block with a ventricular escape rate of 32 bpm and wide QRS (160 ms). He is diaphoretic and hypotensive. The MOST appropriate immediate rhythm intervention is:',
+  opts:[{id:'a',text:'IV atropine 0.5 mg'},{id:'b',text:'Transcutaneous pacing'},{id:'c',text:'IV dopamine infusion'},{id:'d',text:'Observation and repeat ECG in 15 minutes'}],
+  correct:'b',
+  explain:'Complete heart block with a wide-complex escape (ventricular, below the bundle of His) and hemodynamic instability requires transcutaneous pacing immediately. Atropine acts on the AV node and is unreliable when the escape is infra-Hisian — the pacemaker cells below the His bundle lack muscarinic receptors. Dopamine may temporize but pacing is definitive.'
+ },
+ {qid:'avb4', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'Mobitz Type II second-degree AV block is considered more dangerous than Mobitz Type I primarily because:',
+  opts:[{id:'a',text:'It has a faster ventricular rate'},{id:'b',text:'It is more painful for the patient'},{id:'c',text:'It can progress abruptly to complete heart block without warning'},{id:'d',text:'It is caused by inferior MI exclusively'}],
+  correct:'c',
+  explain:'Mobitz II has the infra-Hisian block location with no warning of sudden failure — a conducted beat has the same PR as the last, then the QRS simply vanishes. The progression to complete block can be sudden. Wenckebach (Mobitz I) is usually benign and AV-nodal in origin.'
+ },
+ {qid:'avb5', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'A Holter report shows periods of 3:2 Wenckebach during sleep with sinus rates of 48–55 bpm, reverting to 1:1 conduction when heart rate rises above 65 bpm. This pattern is most consistent with:',
+  opts:[{id:'a',text:'Pathological AV node disease requiring pacemaker evaluation'},{id:'b',text:'Vagally mediated AV block — a benign nocturnal finding in athletes'},{id:'c',text:'Infra-Hisian block requiring urgent electrophysiology study'},{id:'d',text:'Accelerated junctional rhythm'}],
+  correct:'b',
+  explain:'Wenckebach that appears only at slow rates (nocturnal bradycardia, athletes) and resolves with faster rates is vagally-mediated — high vagal tone suppresses AV nodal conduction. This is benign and common in conditioned individuals. Rate-dependent resolution is the key distinguishing feature.'
+ },
+ {qid:'avb6', qtype:'mcq', exam:'CRAT', topic:'AV Blocks',
+  stem:'On a rhythm strip, the P-P interval is constant at 760 ms, the R-R interval is constant at 1200 ms, and there is NO consistent relationship between P waves and QRS complexes. QRS is narrow at 90 ms. This describes:',
+  opts:[{id:'a',text:'Second-degree AV block Mobitz II with 3:2 conduction'},{id:'b',text:'Junctional escape rhythm with retrograde conduction'},{id:'c',text:'Third-degree (complete) AV block with junctional escape'},{id:'d',text:'Accelerated idioventricular rhythm'}],
+  correct:'c',
+  explain:'Independent atrial and ventricular rates with NO P-QRS relationship = complete heart block. Narrow QRS indicates the escape pacemaker is junctional (above the bundle branches), giving a rate of ~50 bpm. Junctional escape in complete block is more stable than ventricular escape.'
+ },
+ ]},
+
+// ─── STATION 2: Wide-Complex Tachycardia Differentiation ─────────
+{id:'STRESS-WCT', name:'Priya Venkataraman', age:58, sex:'F',
+ dx:'Wide-Complex Tachycardia — Differentiation Challenge',
+ dxClass:'dx-red',
+ strip:'Regular wide-complex tachycardia at 165 bpm, QRS 160 ms',
+ color:'wc-vt',
+ space:'Emergency response module during simulated habitat depressurization drill.',
+ questions:[
+ {qid:'wct1', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'A regular wide-complex tachycardia at 165 bpm is noted in a 58-year-old woman with known coronary artery disease. Which finding MOST strongly supports ventricular tachycardia over SVT with aberrancy?',
+  opts:[{id:'a',text:'Heart rate of 165 bpm'},{id:'b',text:'AV dissociation visible on the strip'},{id:'c',text:'Patient reporting palpitations'},{id:'d',text:'QRS duration of 160 ms'}],
+  correct:'b',
+  explain:'AV dissociation (independent P waves and QRS complexes) is pathognomonic for VT. When P waves march through at a rate different from the QRS rate, the rhythm CANNOT be SVT — the ventricles are firing independently of the atria. QRS width alone is not diagnostic; SVT with aberrancy or pre-excitation can produce similar widths.'
+ },
+ {qid:'wct2', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'Which of the following ECG features is a Brugada criterion that supports VT in a wide-complex tachycardia?',
+  opts:[{id:'a',text:'Absence of RS complex in ALL precordial leads'},{id:'b',text:'Narrow QRS in lead aVR'},{id:'c',text:'Positive QRS concordance in V1–V6'},{id:'d',text:'Delta waves in lead I'}],
+  correct:'a',
+  explain:'The Brugada algorithm: Step 1 — if there is NO RS complex in any precordial lead (all QRS are purely positive or purely negative), diagnose VT. This criterion alone has ~21% sensitivity but very high specificity. Positive concordance (all V1–V6 upright) is also suspicious for VT but is a Vereckei criterion, not Step 1 Brugada.'
+ },
+ {qid:'wct3', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'A wide-complex tachycardia at 220 bpm shows an irregular rhythm. The MOST likely diagnosis is:',
+  opts:[{id:'a',text:'Polymorphic ventricular tachycardia (torsades de pointes)'},{id:'b',text:'Atrial fibrillation with Wolff-Parkinson-White pre-excitation'},{id:'c',text:'Accelerated idioventricular rhythm'},{id:'d',text:'Ventricular flutter'}],
+  correct:'b',
+  explain:'An IRREGULAR wide-complex tachycardia at high rates (>200 bpm) is AF with WPW until proven otherwise — this is a life-threatening combination because the accessory pathway can conduct at very rapid rates, potentially degenerating to VF. Never give AV nodal blockers (adenosine, verapamil, digoxin) in this scenario.'
+ },
+ {qid:'wct4', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'Fusion beats and capture beats on a wide-complex tachycardia strip are DIAGNOSTIC of:',
+  opts:[{id:'a',text:'SVT with rate-dependent left bundle branch block'},{id:'b',text:'Ventricular tachycardia'},{id:'c',text:'Accelerated junctional tachycardia'},{id:'d',text:'Pacemaker-mediated tachycardia'}],
+  correct:'b',
+  explain:'Fusion beats (a sinus P and ventricular beat merging) and capture beats (a sinus P completely captures the ventricle producing a narrow QRS) can ONLY occur when the ventricles are firing independently — i.e., VT with AV dissociation. Intermittent sinus capture produces the narrow "capture" beat, confirming VT.'
+ },
+ {qid:'wct5', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'In a patient with a wide-complex tachycardia who is hemodynamically unstable (BP 70/40, altered mental status), the immediate treatment is:',
+  opts:[{id:'a',text:'IV adenosine 6 mg rapid push'},{id:'b',text:'Synchronized cardioversion'},{id:'c',text:'IV amiodarone 150 mg over 10 minutes'},{id:'d',text:'12-lead ECG to confirm diagnosis before treating'}],
+  correct:'b',
+  explain:'Hemodynamic instability (hypotension, altered consciousness, signs of shock) with any tachyarrhythmia is an indication for immediate synchronized cardioversion. Do not delay treatment to obtain a 12-lead. Adenosine can cause VF if given in VT; amiodarone takes time. Synchronize to the QRS to avoid R-on-T in VT.'
+ },
+ {qid:'wct6', qtype:'mcq', exam:'CRAT', topic:'Wide-Complex Tachycardia',
+  stem:'Torsades de pointes characteristically shows:',
+  opts:[{id:'a',text:'A regular, monomorphic wide-complex tachycardia at 200 bpm'},{id:'b',text:'Polymorphic QRS complexes that appear to twist around the isoelectric baseline'},{id:'c',text:'Narrow QRS with P waves visible at a rate of 300 bpm'},{id:'d',text:'Sawtooth flutter waves at 300 bpm with 2:1 conduction'}],
+  correct:'b',
+  explain:'Torsades de pointes (French: "twisting of the points") shows polymorphic VT with a characteristic QRS axis that rotates around the baseline — the QRS complexes appear to "twist" from positive to negative. It is associated with prolonged QT interval and is treated with IV magnesium sulfate.'
+ },
+ ]},
+
+// ─── STATION 3: 12-Lead STEMI vs. Mimics ─────────────────────────
+{id:'STRESS-12L', name:'Marcus Ikenna-Thorp', age:61, sex:'M',
+ dx:'Anterior ST-Elevation — STEMI vs. Mimic',
+ dxClass:'dx-red',
+ strip:'ST elevation V1–V4, new LBBB, rate 88 bpm',
+ color:'wc-vt',
+ space:'Telemedicine consult from Antarctica research station, 12-lead transmitted via satellite.',
+ questions:[
+ {qid:'stemi1', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'A 12-lead ECG shows ST elevation of 2 mm in V1 and V2 with a right bundle branch block morphology (RSR\' in V1, wide S in V6). There is no reciprocal depression. ST elevation in RBBB most likely represents:',
+  opts:[{id:'a',text:'Anterior STEMI requiring immediate cath lab activation'},{id:'b',text:'Normal ST elevation expected with RBBB in V1–V2'},{id:'c',text:'Brugada pattern — Type 1 coved morphology'},{id:'d',text:'Posterior STEMI with mirror image changes'}],
+  correct:'b',
+  explain:'In RBBB, the terminal forces produce discordant ST changes: ST elevation in V1–V2 is an expected secondary change of RBBB and does NOT represent ischemia. ST elevation in RBBB should be evaluated in leads where primary injury would be unexpected — if ST is elevated in lateral leads (I, aVL, V5–V6), that IS concerning.'
+ },
+ {qid:'stemi2', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'The Sgarbossa criteria for STEMI in LEFT bundle branch block include concordant ST elevation ≥ 1 mm in a lead with an upright QRS. This criterion has a specificity of approximately:',
+  opts:[{id:'a',text:'60%'},{id:'b',text:'75%'},{id:'c',text:'98%'},{id:'d',text:'50%'}],
+  correct:'c',
+  explain:'Concordant ST elevation (ST goes in the SAME direction as the dominant QRS deflection in LBBB) has ~98% specificity for STEMI — this is essentially diagnostic. Normal LBBB produces DISCORdant ST/T changes. The Smith-modified Sgarbossa criteria further improve sensitivity using a ST/S ratio ≥ 0.25.'
+ },
+ {qid:'stemi3', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'A 12-lead shows diffuse ST elevation in all leads EXCEPT aVR (which shows ST depression), with saddle-shaped morphology and PR segment depression in lead II. This pattern is MOST consistent with:',
+  opts:[{id:'a',text:'Anterior STEMI with right ventricular involvement'},{id:'b',text:'Acute pericarditis'},{id:'c',text:'Hyperkalemia'},{id:'d',text:'Left ventricular aneurysm'}],
+  correct:'b',
+  explain:'Diffuse (not territorial) ST elevation with saddle-shaped morphology, PR depression (atrial injury), and reciprocal changes only in aVR and V1 is classic acute pericarditis. STEMI involves a vascular territory. PR depression is the most specific early feature of pericarditis on ECG.'
+ },
+ {qid:'stemi4', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'An inferior STEMI (II, III, aVF) with ST depression in V1–V3 and R > S in V2 is MOST likely a:',
+  opts:[{id:'a',text:'Pure inferior STEMI with anterior reciprocal changes'},{id:'b',text:'Inferoposterior STEMI'},{id:'c',text:'Right ventricular STEMI with RV overload'},{id:'d',text:'LBBB masking anterior ischemia'}],
+  correct:'b',
+  explain:'ST depression with tall R wave in V1–V3 is the "mirror image" of posterior STEMI. The posterior wall is not covered by standard V1–V6, so its elevation appears as anterior depression. Placing leads V7–V9 (posterior leads) will show ST elevation. Inferior + posterior involvement = right coronary artery occlusion.'
+ },
+ {qid:'stemi5', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'Early repolarization in a healthy 24-year-old athlete shows ST elevation of 1–2 mm in V2–V5 with a characteristic:',
+  opts:[{id:'a',text:'Downsloping ST segment with symmetric T-wave inversion'},{id:'b',text:'Notch or slur at the J-point with upsloping ST and tall T waves'},{id:'c',text:'Horizontal or downsloping ST depression in reciprocal leads'},{id:'d',text:'ST elevation that evolves over hours into Q waves'}],
+  correct:'b',
+  explain:'Benign early repolarization shows J-point elevation with an upsloping ("fishook") pattern and tall, concordant T waves. The key features distinguishing it from STEMI: it is concave (upsloping), does not evolve, present on prior ECGs, no reciprocal depression, and no symptoms of ischemia. STEMI elevation is convex and evolves.'
+ },
+ {qid:'stemi6', qtype:'mcq', exam:'CRAT', topic:'12-Lead/STEMI',
+  stem:'De Winter T-waves in leads V1–V6 consist of:',
+  opts:[{id:'a',text:'Symmetric deep T-wave inversions suggesting ischemia'},{id:'b',text:'ST depression at the J-point with tall, peaked, symmetric T waves — a STEMI equivalent'},{id:'c',text:'Peaked narrow T waves with QRS widening from hyperkalemia'},{id:'d',text:'Biphasic T waves suggesting Wellens syndrome'}],
+  correct:'b',
+  explain:'De Winter pattern: 1–3 mm upsloping ST depression at the J-point in V1–V6 transitioning into tall, symmetric, positive T waves with or without ST elevation in aVR. This is a proximal LAD occlusion STEMI equivalent — it does NOT show classic ST elevation but requires the same emergent response. Recognition is critical.'
+ },
+ ]},
+
+// ─── STATION 4: Pacemaker Malfunction ────────────────────────────
+{id:'STRESS-PM', name:'Estelle Broussard', age:79, sex:'F',
+ dx:'Implanted Pacemaker — Failure Modes & Troubleshooting',
+ dxClass:'dx-teal',
+ strip:'DDD pacemaker, spikes present, some not followed by QRS',
+ color:'wc-pacer',
+ space:'Long-duration spaceflight crew member, annual device check on transit to lunar outpost.',
+ questions:[
+ {qid:'pm1', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'A pacemaker strip shows pacing spikes at the programmed rate but NO QRS complexes following the ventricular spikes. The underlying rhythm is atrial fibrillation at 55 bpm. This failure mode is called:',
+  opts:[{id:'a',text:'Failure to sense (undersensing)'},{id:'b',text:'Failure to capture'},{id:'c',text:'Oversensing'},{id:'d',text:'Pacemaker-mediated tachycardia'}],
+  correct:'b',
+  explain:'Failure to capture: pacing spikes occur but do not depolarize the myocardium — no QRS (or P wave for atrial pacing) follows. Causes include lead dislodgment, increased pacing threshold (scar, electrolyte imbalance, medications), low battery, or lead fracture. Undersensing would show inappropriate spikes, not absent capture.'
+ },
+ {qid:'pm2', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'In a VVI pacemaker, the strip shows pacing spikes occurring DURING native QRS complexes and also during the T wave. This represents:',
+  opts:[{id:'a',text:'Failure to capture'},{id:'b',text:'Appropriate demand pacing'},{id:'c',text:'Failure to sense (undersensing) — the pacemaker is not detecting native beats'},{id:'d',text:'Rate-responsive pacing due to activity'}],
+  correct:'c',
+  explain:'Undersensing (failure to sense): the pacemaker does not detect the patient\'s native depolarization and fires inappropriately during the cardiac cycle — including on T waves (R-on-T risk). The device fires "blindly" because its sensing circuit is not detecting the native signal. This requires interrogation and threshold adjustment.'
+ },
+ {qid:'pm3', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'A patient with a DDD pacemaker and intact VA conduction develops a tachycardia at exactly the upper rate limit of 130 bpm. The strip shows a paced ventricular beat followed by a retrograde P wave, followed by another paced ventricular beat. This is:',
+  opts:[{id:'a',text:'Atrial flutter with 2:1 conduction through the pacemaker'},{id:'b',text:'Pacemaker-mediated tachycardia (PMT / endless loop tachycardia)'},{id:'c',text:'Runaway pacemaker'},{id:'d',text:'Failure to sense — atrial oversensing'}],
+  correct:'b',
+  explain:'Pacemaker-mediated tachycardia: the ventricular pace triggers retrograde (VA) conduction to the atria → the atrial channel senses the retrograde P → triggers a ventricular pace → another retrograde P → loop continues at the upper rate limit. Treatment: magnet application breaks the loop; reprogramming the PVARP (post-ventricular atrial refractory period) prevents recurrence.'
+ },
+ {qid:'pm4', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'A DDD pacemaker strip shows AP-VS (atrial paced, ventricular sensed) with appropriate P-QRS tracking at a P-P rate of 95 bpm. Suddenly, the ventricular rate jumps to 130 bpm and stays there, despite the atrial rate not changing. This suggests:',
+  opts:[{id:'a',text:'Mode switch to DDI due to atrial fibrillation'},{id:'b',text:'Atrial oversensing causing the ventricular channel to track a non-physiologic signal'},{id:'c',text:'Battery depletion causing rate increase (runaway pacemaker)'},{id:'d',text:'Appropriate rate response from a motion sensor'}],
+  correct:'b',
+  explain:'If the atrial channel senses a non-physiologic signal (T-wave oversensing, myopotentials, electromagnetic interference, far-field R-wave), it may trigger inappropriate ventricular pacing at accelerated rates. This is atrial oversensing — the ventricular rate tracks whatever the atrial channel "sees," not the true atrial rate.'
+ },
+ {qid:'pm5', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'A patient\'s ECG shows pacing spikes without subsequent complexes AND the pacemaker rate has slowed to 55 bpm from its programmed 70 bpm. This combination suggests:',
+  opts:[{id:'a',text:'Appropriate rate-responsive modulation during sleep'},{id:'b',text:'Battery depletion approaching end of life'},{id:'c',text:'Lead fracture causing intermittent failure to capture'},{id:'d',text:'Electromagnetic interference from a cell phone'}],
+  correct:'b',
+  explain:'Slowing of the pacing rate plus failure to capture is a classic sign of battery depletion approaching ERI (elective replacement indicator) or EOL (end of life). The pacemaker rate magnet-rate also slows with battery depletion. Failure to capture in isolation could be a lead issue, but rate slowing as well = battery.'
+ },
+ {qid:'pm6', qtype:'mcq', exam:'CRAT', topic:'Pacemaker Malfunction',
+  stem:'In a VOO (asynchronous ventricular) pacing mode, the pacemaker:',
+  opts:[{id:'a',text:'Paces and senses in the ventricle, inhibiting on native beats'},{id:'b',text:'Paces the ventricle at a fixed rate regardless of intrinsic activity — competition risk'},{id:'c',text:'Tracks atrial activity to maintain AV synchrony'},{id:'d',text:'Automatically switches mode during atrial fibrillation'}],
+  correct:'b',
+  explain:'VOO is asynchronous ventricular pacing: fires at a fixed rate with no sensing. It will pace during native QRS complexes and potentially on T waves (R-on-T). It is used only as a temporary emergency mode (or when applying a magnet, which switches most pacemakers to asynchronous mode). Never the default because of competition risk.'
+ },
+ ]},
+
+// ─── STATION 5: Holter & Ambulatory Monitoring ───────────────────
+{id:'STRESS-HLTR', name:'Temperance Whitfield', age:44, sex:'F',
+ dx:'Ambulatory ECG Monitoring — Holter Interpretation',
+ dxClass:'dx-purple',
+ strip:'24-hour Holter, heart rate trend 48–142 bpm',
+ color:'wc-stress',
+ space:'Pre-deployment fitness evaluation for 6-month ISS expedition assignment.',
+ questions:[
+ {qid:'hltr1', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'A 24-hour Holter shows 1,240 PVCs (5.1% of total beats), all unifocal, in a patient with no structural heart disease and no symptoms. The recommended management is:',
+  opts:[{id:'a',text:'Start antiarrhythmic therapy — PVC burden >5% requires treatment'},{id:'b',text:'Refer immediately for electrophysiology study'},{id:'c',text:'Reassurance — isolated PVCs in a structurally normal heart are benign'},{id:'d',text:'Implant loop recorder for further monitoring'}],
+  correct:'c',
+  explain:'Isolated PVCs in a structurally normal heart (no LVEF reduction, no LVEF <50%) are benign and require only reassurance. High PVC burden (>15–20%) CAN cause PVC-induced cardiomyopathy, but 5% with normal structure and no symptoms is watched, not treated. Antiarrhythmics carry their own proarrhythmic risk.'
+ },
+ {qid:'hltr2', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'A patient wearing a Holter monitor reports palpitations and dizziness at 2:17 PM. The technician should FIRST:',
+  opts:[{id:'a',text:'Review the entire 24-hour strip from the beginning'},{id:'b',text:'Correlate the diary time (2:17 PM) with the ECG at that timestamp to find the rhythm during symptoms'},{id:'c',text:'Discard the recording and repeat the Holter with an event monitor instead'},{id:'d',text:'Measure the minimum heart rate over the entire recording'}],
+  correct:'b',
+  explain:'The fundamental purpose of ambulatory monitoring is symptom-rhythm correlation. The technician correlates diary entries with the ECG timestamp — if the rhythm is normal during symptoms, the symptoms are not cardiac. If arrhythmia is found during symptoms, it is diagnostic. Reviewing the whole strip first wastes time.'
+ },
+ {qid:'hltr3', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'A Holter report shows frequent non-sustained VT runs (3–8 beats at 160–180 bpm) in a 55-year-old with an LVEF of 35% from prior MI. This finding:',
+  opts:[{id:'a',text:'Requires no intervention — NSVT is always benign'},{id:'b',text:'Is associated with increased risk of sudden cardiac death and warrants further evaluation'},{id:'c',text:'Indicates the patient needs immediate synchronized cardioversion'},{id:'d',text:'Can be managed with simple electrolyte supplementation'}],
+  correct:'b',
+  explain:'NSVT in a patient with structural heart disease (prior MI, reduced EF) carries significant risk for sudden cardiac death. This combination triggers further workup — often an EP study for inducibility, and potentially ICD implantation. NSVT in a normal heart is a different story. Reduced EF is the key risk modifier.'
+ },
+ {qid:'hltr4', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'Which Holter finding is MOST indicative of sick sinus syndrome (SSS)?',
+  opts:[{id:'a',text:'Unifocal PVCs with compensatory pauses'},{id:'b',text:'Sinus pauses >3 seconds with or without escape rhythms, sinoatrial exit block, or bradycardia-tachycardia syndrome'},{id:'c',text:'First-degree AV block with PR >200 ms on all beats'},{id:'d',text:'Frequent PACs with non-conducted beats'}],
+  correct:'b',
+  explain:'SSS encompasses: sinus bradycardia, sinoatrial exit block, sinus pauses, chronotropic incompetence, and tachycardia-bradycardia syndrome (AF or SVT followed by long pauses). Pauses >3 seconds (or >2 seconds symptomatic) are significant. The hallmark is failure of the SA node to generate or conduct impulses appropriately.'
+ },
+ {qid:'hltr5', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'An event monitor differs from a standard Holter in that:',
+  opts:[{id:'a',text:'It records a continuous 24-hour ECG for analysis'},{id:'b',text:'It records only when activated by the patient or auto-triggered by arrhythmia — suitable for infrequent symptoms'},{id:'c',text:'It uses more leads to capture a 12-lead ECG remotely'},{id:'d',text:'It is implanted subcutaneously and records for up to 3 years'}],
+  correct:'b',
+  explain:'Event monitors (loop recorders, patient-activated recorders) capture and store ECG only when the patient activates it or when auto-trigger algorithms detect an arrhythmia. They are ideal for infrequent symptoms (weekly, monthly). Holters record continuously for 24–48 hours. Implantable loop recorders record for 2–3 years subcutaneously.'
+ },
+ {qid:'hltr6', qtype:'mcq', exam:'CRAT', topic:'Holter/Ambulatory',
+  stem:'On a Holter heart rate trend, a sudden drop from 85 bpm to 38 bpm lasting 4 seconds at 3 AM with spontaneous recovery is BEST described as:',
+  opts:[{id:'a',text:'Appropriate vagal response during REM sleep'},{id:'b',text:'Sinus pause or sinus arrest with potential escape rhythm'},{id:'c',text:'Artifact from patient movement during sleep'},{id:'d',text:'First-degree AV block becoming symptomatic'}],
+  correct:'b',
+  explain:'A sudden drop to near-bradycardic rates lasting 4 seconds represents a sinus pause (SA nodal failure) or possible sinus arrest. If the rate drops to ~38, there is likely an escape beat. At 3 AM this warrants correlation with the raw strip to distinguish sinus pause from artifact or block. >3-second pauses are clinically significant in symptomatic patients.'
+ },
+ ]},
+
+// ─── STATION 6: Exercise Stress Testing ──────────────────────────
+{id:'STRESS-ETT', name:'Reginald Osei-Bonsu', age:56, sex:'M',
+ dx:'Exercise Stress Testing — Interpretation & Endpoints',
+ dxClass:'dx-green',
+ strip:'Bruce protocol treadmill, ST changes during stage 3',
+ color:'wc-stress',
+ space:'Annual fitness for duty evaluation for NASA flight surgeon candidate, Houston.',
+ questions:[
+ {qid:'ett1', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'During a Bruce protocol exercise stress test, 2 mm of horizontal ST depression appears in leads V4–V6 during Stage 2 (3.4 mph / 14% grade). The patient develops chest pain. The test is BEST described as:',
+  opts:[{id:'a',text:'Equivocal — repeat with imaging'},{id:'b',text:'Positive for ischemia — significant ST depression with symptoms'},{id:'c',text:'Negative — ST depression alone is not diagnostic'},{id:'d',text:'Technically inadequate — target heart rate not achieved'}],
+  correct:'b',
+  explain:'A positive stress test requires ≥1 mm horizontal or downsloping ST depression. 2 mm with anginal symptoms at a low workload (Stage 2) is a strongly positive test suggesting significant CAD. Upsloping ST depression is less specific. Symptoms + significant ST depression = positive and concerning for multivessel or proximal disease.'
+ },
+ {qid:'ett2', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'Which ECG finding during exercise is an ABSOLUTE indication to stop the stress test immediately?',
+  opts:[{id:'a',text:'2 mm upsloping ST depression at peak exercise'},{id:'b',text:'Sustained ventricular tachycardia (VT) at any point'},{id:'c',text:'Increase in heart rate from 90 to 140 bpm during Stage 2'},{id:'d',text:'Occasional PVCs that do not form runs'}],
+  correct:'b',
+  explain:'Absolute indications to stop: sustained VT, ventricular fibrillation, ST elevation ≥2 mm in non-infarct leads, >3 mm ST depression, drop in systolic BP >10 mmHg from baseline despite workload increase, signs of poor perfusion, patient request to stop, equipment failure. PVCs that resolve are relative; upsloping ST is less specific.'
+ },
+ {qid:'ett3', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'ST elevation during a stress test in a lead with a prior Q wave (from old MI) MOST likely represents:',
+  opts:[{id:'a',text:'New transmural ischemia in a previously infarcted territory'},{id:'b',text:'Paradoxical left ventricular wall motion — akinetic aneurysm with exercise'},{id:'c',text:'Pericarditis aggravated by exercise'},{id:'d',text:'Normal hyperventilation artifact'}],
+  correct:'b',
+  explain:'ST elevation in a lead with prior Q waves during exercise typically reflects wall motion abnormality over the infarcted segment (dyskinesis or aneurysm), NOT new ischemia. The infarcted tissue stretches with exercise, producing ST elevation without fresh injury. ST elevation in a non-Q lead IS concerning for new ischemia.'
+ },
+ {qid:'ett4', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'The target heart rate for a standard Bruce protocol exercise stress test is calculated as:',
+  opts:[{id:'a',text:'200 minus the patient\'s age'},{id:'b',text:'85% of the age-predicted maximum (220 minus age)'},{id:'c',text:'A fixed 160 bpm for all patients'},{id:'d',text:'100% of the maximum predicted heart rate'}],
+  correct:'b',
+  explain:'Target heart rate = 85% × (220 − age). This is the standard submaximal target for diagnostic stress tests. Achieving target HR confirms adequate myocardial stress. Beta blockers attenuate the HR response and may need to be held before the test. 100% maximum is rarely pursued clinically.'
+ },
+ {qid:'ett5', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'A patient achieves 12 METs on a Bruce protocol with no ST changes, no symptoms, and appropriate heart rate and blood pressure response. This result is:',
+  opts:[{id:'a',text:'Borderline — further imaging required to confirm'},{id:'b',text:'Strongly negative — high functional capacity with normal hemodynamic response indicates excellent prognosis'},{id:'c',text:'Positive — high workload capacity always indicates ischemia'},{id:'d',text:'Invalid — 12 METs exceeds protocol limits'}],
+  correct:'b',
+  explain:'12 METs is excellent functional capacity (above average for most ages). A negative test at high workload with appropriate hemodynamic response (HR and BP rise appropriately) indicates low probability of significant CAD and excellent prognosis. No ST changes + no symptoms + good functional capacity = strongly reassuring.'
+ },
+ {qid:'ett6', qtype:'mcq', exam:'CRAT', topic:'Stress Testing',
+  stem:'During recovery after stopping a Bruce protocol test, ST depression WORSENS from 1 mm to 3 mm at 2 minutes of recovery. This:',
+  opts:[{id:'a',text:'Is an artifact of the cooling down process — normal finding'},{id:'b',text:'Indicates a more serious ischemic response — ST worsening in recovery is a high-risk marker'},{id:'c',text:'Means the test must be repeated immediately'},{id:'d',text:'Suggests the patient was hyperventilating during recovery'}],
+  correct:'b',
+  explain:'Worsening or new ST changes in recovery (especially within the first 1–3 minutes) are associated with worse prognosis and more severe ischemia than changes only during exercise. The ischemic cascade continues after stopping exercise as heart rate recovers and demand falls. ST elevation in recovery is similarly high-risk.'
+ },
+ ]},
+
+// ─── STATION 7: Antiarrhythmic Pharmacology ───────────────────────
+{id:'STRESS-PHARMA', name:'Nadia Kowalski-Reyes', age:67, sex:'F',
+ dx:'Antiarrhythmic Drug Management — Class Effects & Toxicity',
+ dxClass:'dx-purple',
+ strip:'QTc 510 ms on medication, rate 72 bpm',
+ color:'wc-pharma',
+ space:'Medication review during pre-launch pharmacology clearance at Kennedy Space Center.',
+ questions:[
+ {qid:'ph1', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'Amiodarone belongs to Vaughan Williams Class III. Its PRIMARY antiarrhythmic mechanism is:',
+  opts:[{id:'a',text:'Fast sodium channel blockade (Phase 0 depression)'},{id:'b',text:'Potassium channel blockade — prolongation of action potential duration and refractory period'},{id:'c',text:'Beta-adrenergic receptor blockade'},{id:'d',text:'Calcium channel blockade'}],
+  correct:'b',
+  explain:'Class III antiarrhythmics (amiodarone, sotalol, dofetilide, ibutilide) block potassium channels, prolonging repolarization (Phase 3) and extending the effective refractory period. Amiodarone also has Class I, II, and IV properties. The main ECG effect is QT prolongation. Main toxicities: pulmonary, thyroid, hepatic, corneal microdeposits.'
+ },
+ {qid:'ph2', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'A patient with Wolff-Parkinson-White syndrome and atrial fibrillation should NOT receive which of the following?',
+  opts:[{id:'a',text:'Procainamide'},{id:'b',text:'IV verapamil'},{id:'c',text:'IV amiodarone (with caution)'},{id:'d',text:'DC cardioversion'}],
+  correct:'b',
+  explain:'AV nodal blocking agents (verapamil, diltiazem, adenosine, digoxin) are CONTRAINDICATED in AF with WPW. They block the AV node, diverting all conduction to the accessory pathway, potentially accelerating ventricular response to 300+ bpm and causing VF. Procainamide slows accessory pathway conduction and is preferred. DC cardioversion is definitive.'
+ },
+ {qid:'ph3', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'Lidocaine (Class Ib) is preferred for acute ventricular arrhythmias associated with:',
+  opts:[{id:'a',text:'Acute myocardial ischemia or MI in the CCU setting'},{id:'b',text:'Atrial fibrillation with rapid ventricular response'},{id:'c',text:'Bradycardia from AV nodal block'},{id:'d',text:'Supraventricular tachycardia with delta waves'}],
+  correct:'a',
+  explain:'Lidocaine is a Class Ib sodium channel blocker that preferentially affects ischemic (depolarized) tissue. It is effective for PVCs and VT in the setting of acute MI or ischemia and has minimal effect on normal tissue, reducing proarrhythmic risk. It is not effective for supraventricular arrhythmias or AF.'
+ },
+ {qid:'ph4', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'A patient taking dofetilide (Class III) develops a QTc of 580 ms. The appropriate action is:',
+  opts:[{id:'a',text:'Increase the dose to improve efficacy'},{id:'b',text:'Hold the drug and notify the prescriber — QTc >500 ms is a threshold for dose reduction or discontinuation'},{id:'c',text:'Add magnesium supplementation and continue'},{id:'d',text:'Switch to amiodarone immediately'}],
+  correct:'b',
+  explain:'Dofetilide requires strict QTc monitoring. QTc >500 ms (or >550 ms in some protocols) is a threshold for dose reduction or discontinuation due to risk of torsades de pointes. Dofetilide can only be initiated in a monitored inpatient setting because of this risk. QTc 580 ms requires holding the drug and physician notification.'
+ },
+ {qid:'ph5', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'Which Class I antiarrhythmic should be avoided in patients with structural heart disease (prior MI, reduced EF)?',
+  opts:[{id:'a',text:'IV lidocaine for acute VT in the CCU'},{id:'b',text:'Flecainide or propafenone for AF rhythm control'},{id:'c',text:'Procainamide for AF with WPW'},{id:'d',text:'IV amiodarone for refractory VT'}],
+  correct:'b',
+  explain:'Class Ic agents (flecainide, propafenone) are contraindicated in structural heart disease. The CAST trial showed increased mortality with flecainide in post-MI patients. These drugs slow conduction enough to create reentry in diseased tissue. They are safe and effective for AF in structurally normal hearts but are proarrhythmic in cardiomyopathy or prior MI.'
+ },
+ {qid:'ph6', qtype:'mcq', exam:'CRAT', topic:'Pharmacology',
+  stem:'Adenosine is first-line treatment for stable regular narrow-complex SVT. Its primary mechanism is:',
+  opts:[{id:'a',text:'Blocking potassium channels to prolong the refractory period'},{id:'b',text:'Transiently blocking the AV node via adenosine A1 receptors — interrupting reentrant circuits that use the AV node'},{id:'c',text:'Direct cardioversion of the atria'},{id:'d',text:'Prolonging the sinus node refractory period'}],
+  correct:'b',
+  explain:'Adenosine activates A1 receptors in the AV node, causing transient complete AV block (3–6 seconds) that interrupts the reentrant circuit in AVNRT and AVRT. Its very short half-life (10–15 seconds) makes it ideal for diagnosis and termination. It will NOT work for atrial flutter or AF (which do not use the AV node as the circuit).'
+ },
+ ]},
+
+// ─── STATION 8: CCT Safety, Setup & Clinical Application ─────────
+{id:'STRESS-CCT', name:'Tomás Guevara-Ellis', age:50, sex:'M',
+ dx:'CCT Domain A/B/C — Safety, Setup & Clinical Integration',
+ dxClass:'dx-blue',
+ strip:'Normal sinus rhythm 68 bpm, monitoring setup question',
+ color:'wc-cct',
+ space:'CCT orientation session at cardiac monitoring unit of a Level II trauma center.',
+ questions:[
+ {qid:'cct1', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'When applying chest electrodes for a 5-lead monitoring system, the RL (right leg) electrode serves primarily as:',
+  opts:[{id:'a',text:'A ground reference electrode to reduce electrical noise and common mode interference'},{id:'b',text:'An active recording electrode for Lead II'},{id:'c',text:'The positive pole for the MCL1 lead'},{id:'d',text:'A redundant electrode that improves V5 acquisition'}],
+  correct:'a',
+  explain:'The RL (right leg, also labeled N for Neutral or ground) electrode is NOT part of any active lead pair — it is the driven right leg ground circuit that reduces common-mode interference and 60 Hz electrical noise. All monitoring leads use RA, LA, LL as the active electrodes. RL is essentially an electrical reference point.'
+ },
+ {qid:'cct2', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'A monitoring lead shows baseline wander with a slow sinusoidal variation at 0.5 Hz. The MOST likely cause is:',
+  opts:[{id:'a',text:'60 Hz AC interference from nearby electrical equipment'},{id:'b',text:'Respiratory movement — thoracic impedance changes with breathing at 12–20 breaths/min'},{id:'c',text:'Patient muscle artifact from shivering'},{id:'d',text:'Battery failure in the telemetry transmitter'}],
+  correct:'b',
+  explain:'Baseline wander at the respiratory frequency (0.2–0.5 Hz, corresponding to 12–30 breaths/min) is caused by thoracic impedance changes with breathing — the electrode moves slightly with chest excursion. Solutions: position electrodes on bony prominences (avoid over muscle or ribs), ensure good skin prep. 60 Hz artifact appears as a fuzzy, thickened baseline.'
+ },
+ {qid:'cct3', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'A CCT is monitoring a post-CABG patient when an alarm fires for "ventricular tachycardia" at 160 bpm. The patient is awake, conversing, and his BP is 118/72. The technician\'s FIRST action should be:',
+  opts:[{id:'a',text:'Immediately call a code and prepare for defibrillation'},{id:'b',text:'Assess the patient and the monitor simultaneously — confirm the rhythm with a clinical check and a 12-lead if stable'},{id:'c',text:'Administer IV amiodarone per standing orders'},{id:'d',text:'Silence the alarm and continue monitoring'}],
+  correct:'b',
+  explain:'The first step is always patient assessment — "treat the patient, not the monitor." A hemodynamically stable patient talking normally warrants immediate rhythm verification (12-lead, rhythm strip, lead repositioning to rule out artifact) before escalating. Artifact, SVT with aberrancy, and artifact can all trigger VT alarms. Calling a code on an awake patient is premature.'
+ },
+ {qid:'cct4', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'MCL1 (Modified Chest Lead 1) is obtained in a 3-lead system by placing the positive electrode at:',
+  opts:[{id:'a',text:'Right arm, below the clavicle'},{id:'b',text:'Fourth intercostal space, right sternal border (V1 position)'},{id:'c',text:'Fifth intercostal space, left midaxillary line (V5 position)'},{id:'d',text:'Left arm, below the clavicle'}],
+  correct:'b',
+  explain:'MCL1 approximates V1 by placing the positive (LL) electrode at the V1 position (4th ICS, right sternal border) and the negative (LA) electrode near the left shoulder. MCL1 is excellent for distinguishing RBBB from LBBB, identifying bundle branch aberrancy, and differentiating VT from SVT with aberrancy. The RSR\' of RBBB and QS/rS of LBBB are well-seen in MCL1.'
+ },
+ {qid:'cct5', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'Current leakage standards for cardiac monitors require leakage current to be less than:',
+  opts:[{id:'a',text:'500 µA (microamperes) under any condition'},{id:'b',text:'10 µA (microamperes) for equipment with direct cardiac contact (intracardiac leads)'},{id:'c',text:'1 mA (milliamp) for all patient care equipment'},{id:'d',text:'50 µA for surface monitoring leads under normal conditions'}],
+  correct:'b',
+  explain:'For equipment with direct cardiac contact (pacing catheters, intracardiac leads), the leakage current limit is 10 µA — the microshock threshold for direct ventricular stimulation is very low (~10–20 µA to the myocardium). For isolated surface monitoring equipment, the standard is 10–50 µA. 500 µA or 1 mA would cause ventricular fibrillation with direct cardiac access.'
+ },
+ {qid:'cct6', qtype:'mcq', exam:'CCT', topic:'CCT Safety/Setup',
+  stem:'A CCT receives a request to monitor a patient with a temporary transvenous pacemaker. What additional safety precaution is MOST critical?',
+  opts:[{id:'a',text:'Apply 60 Hz filter to remove electrical noise'},{id:'b',text:'Ensure all equipment touching the patient is properly grounded — microshock prevention is essential with intracardiac wires'},{id:'c',text:'Use only disposable electrodes to prevent cross-contamination'},{id:'d',text:'Set the alarm threshold to 150 bpm to avoid false alarms from pacing spikes'}],
+  correct:'b',
+  explain:'A temporary transvenous pacemaker provides a direct electrical pathway to the myocardium, creating severe microshock risk. Any current leakage through equipment touching the patient can reach the heart directly. All equipment must be properly grounded, connections inspected, and the pacing lead handled with insulated gloves. The microshock threshold is ~10 µA — imperceptible to touch but fatal at the myocardium.'
+ },
+ ]},
+
+]; // END PATIENTS_RAW
+
+// ═══════════════════════════════════════════════════════════════════
+// GOLD STANDARD ENGINE
+// ═══════════════════════════════════════════════════════════════════
+let allQ=[], currentIdx=0, answers={};
+let domainScores={};
+
+function buildQuestionBank(){
+  allQ=[];
+  PATIENTS_RAW.forEach(pt=>{
+    pt.questions.forEach(q=>{
+      allQ.push({...q, ptId:pt.id, ptName:pt.name, ptAge:pt.age, ptSex:pt.sex,
+        ptDx:pt.dx, ptDxClass:pt.dxClass, ptStrip:pt.strip,
+        ptColor:pt.color, ptSpace:pt.space});
+    });
+  });
+}
+
+function getTotalQ(){return allQ.length;}
+function getAnsweredCount(){return Object.keys(answers).length;}
+function getCorrectCount(){return Object.values(answers).filter(a=>a.correct).length;}
+
+function updateProgress(){
+  const pct=getTotalQ()>0?(currentIdx/getTotalQ())*100:0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('hdrMeta').textContent=
+    `Q ${Math.min(currentIdx+1,getTotalQ())} of ${getTotalQ()} · Score: ${getCorrectCount()}/${getAnsweredCount()}`;
+}
+
+function renderQuestion(){
+  if(currentIdx>=allQ.length){showFinish();return;}
+  const q=allQ[currentIdx];
+  updateProgress();
+  const answered=answers[q.qid];
+  const card=document.getElementById('stationCard');
+
+  const examTag=`<span class="exam-tag ${q.exam==='CCT'?'exam-cct':'exam-crat'}">${q.exam}</span>`;
+  const topicBadge=`<span style="font-size:11px;color:var(--muted);margin-left:4px">${q.topic}</span>`;
+
+  let optsHtml=q.opts.map(o=>{
+    let cls='opt-btn';
+    if(answered){
+      if(o.id===q.correct) cls+=' correct';
+      else if(o.id===answered.chosen && o.id!==q.correct) cls+=' wrong';
+    }
+    return `<button class="${cls}" onclick="selectOpt('${q.qid}','${o.id}')" ${answered?'disabled':''}>
+      <span class="opt-key">${o.id.toUpperCase()}</span>
+      <span>${o.text}</span>
+    </button>`;
+  }).join('');
+
+  let explainHtml='';
+  if(answered){
+    const v=answered.correct?
+      `<div class="explain-verdict verdict-correct">✓ Correct</div>`:
+      `<div class="explain-verdict verdict-wrong">✗ Incorrect — correct answer: ${q.correct.toUpperCase()}</div>`;
+    explainHtml=`<div class="explain-box show">${v}${q.explain}</div>`;
+  }
+
+  const prevDis=currentIdx===0?'disabled':'';
+  const nextLabel=currentIdx>=allQ.length-1?'Finish':'Next →';
+
+  card.innerHTML=`
+    <div class="patient-banner">
+      <div>
+        <div class="patient-id">${q.ptId} · Station ${PATIENTS_RAW.findIndex(p=>p.id===q.ptId)+1}</div>
+        <div class="patient-name">${q.ptName}</div>
+        <div class="patient-demo">${q.ptAge} y/o ${q.ptSex==='M'?'Male':'Female'}</div>
+      </div>
+      <span class="dx-pill ${q.ptDxClass}">${q.ptDx}</span>
+    </div>
+    <div class="strip-frame">
+      <div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">
+        <div style="font-size:28px;margin-bottom:8px">📈</div>
+        <div style="font-weight:600;color:var(--text)">${q.ptStrip}</div>
+        <div style="font-size:11px;margin-top:4px">Strip context — apply clinical reasoning</div>
+      </div>
+    </div>
+    <div class="strip-label">
+      <span>🏥 ${q.ptSpace}</span>
+    </div>
+    <div class="q-area">
+      <div class="q-counter">Question ${currentIdx+1} of ${getTotalQ()} ${examTag}${topicBadge}</div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="q-opts">${optsHtml}</div>
+      ${explainHtml}
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="prevQ()" ${prevDis}>← Prev</button>
+        <div class="score-chip">Score: <span>${getCorrectCount()}/${getAnsweredCount()}</span></div>
+        <button class="btn btn-primary" onclick="nextQ()">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function selectOpt(qid,optId){
+  if(answers[qid]) return;
+  const q=allQ.find(x=>x.qid===qid);
+  if(!q) return;
+  const isCorrect=optId===q.correct;
+  answers[qid]={chosen:optId,correct:isCorrect};
+  // track domain
+  if(!domainScores[q.topic]) domainScores[q.topic]={correct:0,total:0};
+  domainScores[q.topic].total++;
+  if(isCorrect) domainScores[q.topic].correct++;
+  renderQuestion();
+}
+
+function nextQ(){
+  if(currentIdx<allQ.length-1){currentIdx++;renderQuestion();}
+  else showFinish();
+}
+function prevQ(){if(currentIdx>0){currentIdx--;renderQuestion();}}
+
+function showFinish(){
+  document.getElementById('mainView').style.display='none';
+  const fs=document.getElementById('finishScreen');
+  fs.classList.add('show');
+  const total=getTotalQ();
+  const correct=getCorrectCount();
+  const pct=total>0?Math.round((correct/total)*100):0;
+  document.getElementById('scorePct').textContent=pct+'%';
+  const ring=document.getElementById('scoreRing');
+  ring.style.borderColor=pct>=80?'var(--green)':pct>=65?'var(--yellow)':'var(--red)';
+  document.getElementById('progressFill').style.width='100%';
+  let title='', sub='';
+  if(pct>=85){title='Outstanding performance!';sub='You are well above CRAT/CCT passing threshold (72%). Exam-ready.';}
+  else if(pct>=72){title='Passing score achieved';sub='Above the 72% exam pass mark. Continue reinforcing weak domains.';}
+  else if(pct>=60){title='Approaching passing';sub='Close to the threshold. Target your lowest-scoring domains for intensive review.';}
+  else{title='Intensive review needed';sub='Below passing threshold. Use the domain breakdown to focus your study plan.';}
+  document.getElementById('finishTitle').textContent=title;
+  document.getElementById('finishSub').textContent=sub;
+
+  let domHTML='<h3>Domain Breakdown</h3>';
+  Object.entries(domainScores).forEach(([domain,{correct,total}])=>{
+    const dpct=total>0?Math.round((correct/total)*100):0;
+    const color=dpct>=80?'var(--green)':dpct>=65?'var(--yellow)':'var(--red)';
+    domHTML+=`<div class="domain-row">
+      <span class="domain-name">${domain}</span>
+      <div class="domain-bar"><div class="domain-fill" style="width:${dpct}%;background:${color}"></div></div>
+      <span class="domain-score" style="color:${color}">${correct}/${total}</span>
+    </div>`;
+  });
+  document.getElementById('domainBreakdown').innerHTML=domHTML;
+}
+
+function restartQuiz(){
+  currentIdx=0; answers={}; domainScores={};
+  document.getElementById('mainView').style.display='block';
+  document.getElementById('finishScreen').classList.remove('show');
+  renderQuestion();
+}
+
+// Init
+buildQuestionBank();
+renderQuestion();
+</script>
+</body>
+</html>
