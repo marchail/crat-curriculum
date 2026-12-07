@@ -1,0 +1,1263 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>W8Q2 — 12-Lead ECG Ward</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --teal:#2ea043;--teal-bg:#0d1f12;--teal-lt:#3fb950;
+  --purple:#a371f7;--purple-bg:#1a0f2e;
+  --blue:#1f6feb;--blue-bg:#0d1926;--blue-lt:#388bfd;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --green:#3fb950;--green-bg:#0d1f12;
+  --gold:#e3b341;--pink:#f778ba;--pink-bg:#2d1021;
+  --indigo:#79c0ff;--indigo-bg:#0a1628;
+  color-scheme:dark
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#ffffff;--bg2:#f6f8fa;--bg3:#eaeef2;--border:#d0d7de;
+    --fg:#1f2328;--fg2:#656d76;--fg3:#9ea8b3;
+    --teal:#1a7f37;--teal-bg:#dafbe1;--teal-lt:#1a7f37;
+    --purple:#8250df;--purple-bg:#fbefff;
+    --blue:#0969da;--blue-bg:#ddf4ff;--blue-lt:#0969da;
+    --orange:#9a6700;--orange-bg:#fff8c5;
+    --red:#d1242f;--red-bg:#ffebe9;
+    --green:#1a7f37;--green-bg:#dafbe1;
+    --gold:#9a6700;--pink:#bf3989;--pink-bg:#ffeef8;
+    --indigo:#0550ae;--indigo-bg:#ddf4ff;
+    color-scheme:light
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --teal:#2ea043;--teal-bg:#0d1f12;--teal-lt:#3fb950;
+  --purple:#a371f7;--purple-bg:#1a0f2e;
+  --blue:#1f6feb;--blue-bg:#0d1926;--blue-lt:#388bfd;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --green:#3fb950;--green-bg:#0d1f12;
+  --gold:#e3b341;--pink:#f778ba;--pink-bg:#2d1021;
+  --indigo:#79c0ff;--indigo-bg:#0a1628;
+  color-scheme:dark
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+.header{background:var(--bg2);border-bottom:2px solid var(--border);padding:14px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:30}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;border:1px solid}
+.badge-crat{background:var(--teal-bg);border-color:var(--teal);color:var(--teal)}
+.badge-cct{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+.badge-week{background:var(--bg3);border-color:var(--border);color:var(--fg2)}
+.badge-gold{background:var(--orange-bg);border-color:var(--gold);color:var(--gold)}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.prog-bar{height:4px;background:var(--bg3)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width .4s ease}
+.main{max-width:960px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.ward-intro{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px}
+.ward-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.ward-sub{font-size:13px;color:var(--fg2);margin-bottom:12px}
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.ward-pt{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border-color .15s}
+.ward-pt:hover{border-color:var(--gold)}
+.ward-pt.active{border-color:var(--gold);background:var(--orange-bg)}
+.ward-pt.done{border-color:var(--green);opacity:.75}
+.pt-id{font-size:11px;font-weight:700;color:var(--fg2);margin-bottom:2px;font-family:monospace}
+.pt-name{font-size:12px;font-weight:600}
+.pt-dx{font-size:11px;color:var(--fg2)}
+.pt-status{font-size:10px;margin-top:4px}
+.patient-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.patient-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pt-info{flex:1}
+.pt-id-large{font-size:11px;font-weight:700;color:var(--fg3);font-family:monospace;margin-bottom:4px}
+.pt-name-large{font-size:18px;font-weight:800;margin-bottom:4px}
+.pt-vital-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.vital{display:flex;flex-direction:column}
+.vital-label{font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px}
+.vital-val{font-size:14px;font-weight:700}
+.strip-container{background:#000;padding:16px 20px;position:relative;overflow:hidden}
+.strip-label{position:absolute;top:8px;left:16px;font-size:10px;color:#666;font-family:monospace}
+.strip-label span{color:var(--gold)}
+.ecg-leads{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0}
+.lead-row{background:#000;padding:4px 8px 2px}
+.lead-label{font-size:9px;color:#888;font-family:monospace;margin-bottom:2px}
+.strip-info{padding:8px 20px 12px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:11px;color:var(--fg2);display:flex;gap:16px;flex-wrap:wrap}
+.strip-detail{display:flex;flex-direction:column}
+.sd-label{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--fg3)}
+.sd-val{font-size:12px;font-weight:700;color:var(--fg)}
+.questions{padding:20px}
+.section-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--fg2);margin-bottom:12px}
+.q-block{margin-bottom:18px;padding:14px 16px;background:var(--bg3);border-radius:8px;border-left:3px solid var(--border)}
+.q-block.crat-q{border-left-color:var(--teal)}
+.q-block.cct-q{border-left-color:var(--purple)}
+.q-block.both-q{border-left-color:var(--orange)}
+.q-num{font-size:10px;font-weight:700;color:var(--fg3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.q-exam-tag{font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px}
+.tag-crat{background:var(--teal-bg);color:var(--teal)}
+.tag-cct{background:var(--purple-bg);color:var(--purple)}
+.tag-both{background:var(--orange-bg);color:var(--orange)}
+.q-stem{font-size:13px;font-weight:500;margin-bottom:10px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg2);font-size:13px}
+.opt:hover{border-color:var(--blue-lt);background:var(--blue-bg)}
+.opt.selected{border-color:var(--blue-lt);background:var(--blue-bg)}
+.opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.opt-letter{font-weight:800;min-width:16px;color:var(--fg2);font-size:12px}
+.nav-bar{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px max(16px,env(safe-area-inset-left,0px));z-index:20}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;padding:9px 20px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--fg2)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-lg{padding:12px 28px;font-size:14px}
+.spacer{flex:1}
+.results-panel{display:none;padding:24px max(16px,env(safe-area-inset-left,0px));max-width:960px;margin:0 auto}
+.result-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.score-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.score-box{flex:1;min-width:140px;background:var(--bg3);border-radius:10px;padding:14px 16px;text-align:center}
+.score-val{font-size:30px;font-weight:800}
+.score-label{font-size:11px;color:var(--fg2);margin-top:4px}
+.score-sub{font-size:12px;margin-top:6px;font-weight:700}
+.pass{color:var(--green)}
+.warn{color:var(--orange)}
+.fail{color:var(--red)}
+.miss-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:6px;margin-bottom:6px;border-left:3px solid var(--red)}
+.miss-topic{font-size:12px;font-weight:600;flex:1}
+.review-q{background:var(--bg3);border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid var(--red)}
+.review-correct{color:var(--green);font-size:12px;font-weight:700;margin-top:6px}
+.review-your{color:var(--red);font-size:12px;margin-top:4px}
+.review-explain{font-size:12px;color:var(--fg2);margin-top:6px;padding:8px;background:var(--bg2);border-radius:4px}
+.loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;font-size:14px;color:var(--fg2)}
+.lead-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);gap:2px;background:#000;padding:8px}
+.lead-cell{background:#000;padding:3px 6px;min-height:50px}
+.lead-name{font-size:9px;color:#aaa;font-family:monospace;margin-bottom:1px}
+.cf-banner{background:var(--indigo-bg);border:1px solid var(--indigo);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--indigo)}
+</style>
+
+<div class="loading" id="loading">Preparing 12-lead ECG ward…</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">W8Q2 — 12-Lead ECG Ward</div>
+    <span class="badge badge-week">Week 8 · Quiz 2</span>
+    <span class="badge badge-cct">CCT</span>
+    <span class="badge badge-crat">CRAT</span>
+    <span class="badge badge-gold">⚡ 12-Lead</span>
+    <div class="hdr-right">
+      <span style="font-size:12px;color:var(--fg2)" id="prog-text">Patient 1 of 6</span>
+    </div>
+  </div>
+</div>
+<div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+<div class="main" id="main-content">
+  <div class="ward-intro" id="ward-overview">
+    <div class="ward-title">⚡ 12-Lead ECG Ward — 6 Patients</div>
+    <div class="ward-sub">Normal Axis · LAD · RAD · LBBB · RBBB · LVH/RVH — from axis calculation to bundle branch block recognition to chamber enlargement criteria. The CCT blueprint's most heavily tested visual interpretation domain.</div>
+    <div style="font-size:12px;color:var(--fg2);margin-top:8px">⚠️ Answers locked until <strong>End Exam</strong> — grading at end only.</div>
+    <div class="ward-grid" id="ward-grid"></div>
+  </div>
+  <div id="cf-area"></div>
+  <div id="patient-area"></div>
+</div>
+
+<div class="nav-bar" id="nav-bar">
+  <div class="nav-inner">
+    <button class="btn btn-outline" id="btn-prev" onclick="prevPatient()" disabled>← Prev</button>
+    <button class="btn btn-outline" id="btn-ward" onclick="showWard()">Ward View</button>
+    <div class="spacer"></div>
+    <span style="font-size:12px;color:var(--fg2)" id="q-counter"></span>
+    <button class="btn" id="btn-next" onclick="nextPatient()">Next →</button>
+    <button class="btn btn-gold btn-lg" id="btn-submit" onclick="submitExam()" style="display:none">📊 End Exam &amp; Grade</button>
+  </div>
+</div>
+
+<div class="results-panel" id="results-panel"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// FISHER-YATES SHUFFLE
+// ═══════════════════════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════════════════
+// SVG 12-LEAD ECG GENERATORS
+// ═══════════════════════════════════════════════════════
+function beat(x,params){
+  const p=params||{};
+  const base=50,pr=p.pr||22,qrsW=p.wide?16:9;
+  const rH=p.tallR?8:(p.negR?60:20);
+  const sD=p.deepS?55:(p.noS?0:12);
+  const tH2=p.negT?-(p.tH||12):(p.tH||12);
+  const st=p.stDev||0;
+  let path=``;
+  if(!p.noP) path+=`L${x},${base} L${x+6},${base-6} L${x+12},${base} `;
+  else path+=`L${x+12},${base} `;
+  path+=`L${x+pr},${base} `;
+  if(!p.noQ) path+=`L${x+pr+2},${base+5} `;
+  if(p.negR){
+    path+=`L${x+pr+qrsW/2},${base+rH} L${x+pr+qrsW},${base} `;
+  } else {
+    path+=`L${x+pr+qrsW/2},${base-rH} L${x+pr+qrsW},${base+sD} L${x+pr+qrsW+3},${base+st} `;
+  }
+  path+=`L${x+pr+qrsW+18},${base+st} L${x+pr+qrsW+26},${base-tH2} L${x+pr+qrsW+36},${base} `;
+  return path;
+}
+
+function miniLead(leadName,path,color,h){
+  h=h||60;
+  return `<div class="lead-cell">
+    <div class="lead-name">${leadName}</div>
+    <svg viewBox="0 0 200 ${h}" width="100%" height="${h}" preserveAspectRatio="none">
+      <path d="${path}" fill="none" stroke="${color||'#79c0ff'}" stroke-width="1.5"/>
+    </svg>
+  </div>`;
+}
+
+function threeBeats(params,bw){
+  bw=bw||66;
+  let p=`M0,50 `;
+  for(let i=0;i<3;i++) p+=beat(i*bw,params);
+  p+=`L200,50`;
+  return p;
+}
+
+function genNormalAxis(){
+  return {
+    I:threeBeats({tallR:false,tH:12}),II:threeBeats({tallR:true,tH:14}),
+    III:threeBeats({tH:10}),aVR:threeBeats({negR:true,negT:true,noQ:true}),
+    aVL:threeBeats({tH:8}),aVF:threeBeats({tallR:false,tH:12}),
+    V1:threeBeats({negR:true,deepS:false,noQ:true,tH:8}),
+    V2:threeBeats({negR:true,deepS:true,noQ:true,tH:6}),
+    V3:threeBeats({noQ:true,tH:10}),V4:threeBeats({tallR:true,tH:14}),
+    V5:threeBeats({tallR:true,tH:16}),V6:threeBeats({tallR:true,tH:12})
+  };
+}
+function genLAD(){
+  return {
+    I:threeBeats({tallR:true,tH:16}),
+    II:threeBeats({negR:true,negT:true,noQ:true}),
+    III:threeBeats({negR:true,negT:true,noQ:true}),
+    aVR:threeBeats({negR:true,negT:true,noQ:true}),
+    aVL:threeBeats({tallR:true,tH:14}),
+    aVF:threeBeats({negR:true,negT:true,noQ:true}),
+    V1:threeBeats({negR:true,deepS:false,noQ:true,tH:8}),
+    V2:threeBeats({negR:true,deepS:true,noQ:true,tH:6}),
+    V3:threeBeats({noQ:true,tH:10}),V4:threeBeats({tallR:true,tH:14}),
+    V5:threeBeats({tallR:true,tH:16}),V6:threeBeats({tallR:true,tH:12})
+  };
+}
+function genRAD(){
+  return {
+    I:threeBeats({negR:true,negT:true,noQ:true}),
+    II:threeBeats({tallR:true,tH:16}),III:threeBeats({tallR:true,tH:18}),
+    aVR:threeBeats({tallR:true,tH:12,noQ:true}),
+    aVL:threeBeats({negR:true,negT:true,noQ:true}),
+    aVF:threeBeats({tallR:true,tH:16}),
+    V1:threeBeats({tallR:true,tH:14,noQ:true}),
+    V2:threeBeats({tallR:true,tH:12,noQ:true}),
+    V3:threeBeats({noQ:true,tH:10}),V4:threeBeats({noQ:true,tH:12}),
+    V5:threeBeats({noQ:true,tH:12}),V6:threeBeats({noQ:true,tH:10})
+  };
+}
+function genLBBB(){
+  return {
+    I:threeBeats({wide:true,noQ:true,tallR:true,tH:14}),
+    II:threeBeats({wide:true,noQ:true,tallR:true,tH:12}),
+    III:threeBeats({wide:true,noQ:true,negR:true,negT:true}),
+    aVR:threeBeats({wide:true,noQ:true,negR:true,negT:true}),
+    aVL:threeBeats({wide:true,noQ:true,tallR:true,tH:14}),
+    aVF:threeBeats({wide:true,noQ:true,negR:true,negT:true}),
+    V1:threeBeats({wide:true,noQ:true,negR:true,deepS:true,negT:false,tH:8}),
+    V2:threeBeats({wide:true,noQ:true,negR:true,deepS:true,negT:false,tH:8}),
+    V3:threeBeats({wide:true,noQ:true,negR:true,deepS:false,negT:false,tH:10}),
+    V4:threeBeats({wide:true,noQ:true,tallR:true,tH:-12,negT:true}),
+    V5:threeBeats({wide:true,noQ:true,tallR:true,tH:-14,negT:true}),
+    V6:threeBeats({wide:true,noQ:true,tallR:true,tH:-12,negT:true})
+  };
+}
+function genRBBB(){
+  function rsr(x){
+    return `L${x},50 L${x+6},44 L${x+12},50 L${x+22},50 L${x+26},36 L${x+30},50 L${x+34},42 L${x+40},60 L${x+44},50 L${x+54},44 L${x+64},50 `;
+  }
+  function rsrPath(){let p=`M0,50 `;for(let i=0;i<2;i++)p+=rsr(i*95);return p+`L200,50`;}
+  function wideS(x){
+    return `L${x},50 L${x+6},44 L${x+12},50 L${x+22},50 L${x+28},32 L${x+34},50 L${x+38},60 L${x+46},50 L${x+56},44 L${x+66},50 `;
+  }
+  function wideSPath(){let p=`M0,50 `;for(let i=0;i<2;i++)p+=wideS(i*95);return p+`L200,50`;}
+  return {
+    I:wideSPath(),II:threeBeats({wide:true,tH:12}),
+    III:threeBeats({wide:true,tH:10}),
+    aVR:threeBeats({wide:true,negR:true,negT:true,noQ:true}),
+    aVL:threeBeats({wide:true,tH:10}),aVF:threeBeats({wide:true,tH:12}),
+    V1:rsrPath(),V2:rsrPath(),
+    V3:threeBeats({wide:true,noQ:true,tH:12}),
+    V4:threeBeats({wide:true,noQ:true,tH:14}),
+    V5:wideSPath(),V6:wideSPath()
+  };
+}
+function genLVH(){
+  return {
+    I:threeBeats({tallR:true,tH:-10,negT:true}),
+    II:threeBeats({tallR:true,tH:14}),III:threeBeats({tH:8}),
+    aVR:threeBeats({negR:true,negT:true,noQ:true}),
+    aVL:threeBeats({tallR:true,tH:-10,negT:true}),
+    aVF:threeBeats({tH:10}),
+    V1:threeBeats({negR:true,deepS:true,noQ:true,tH:8}),
+    V2:threeBeats({negR:true,deepS:true,noQ:true,tH:8}),
+    V3:threeBeats({noQ:true,tH:10}),V4:threeBeats({tallR:true,tH:14}),
+    V5:threeBeats({tallR:true,tH:-12,negT:true}),
+    V6:threeBeats({tallR:true,tH:-10,negT:true})
+  };
+}
+
+function renderLeadGrid(leads,color){
+  const order=['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
+  return `<div class="lead-grid">${order.map(l=>miniLead(l,leads[l],color)).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// PATIENT DATA — raw, before shuffle
+// opts: [{id,text}] objects; correct: letter id
+// Key plan: Z(b,a,c,d,a,b) B(b,c,a,d,c,a) C(c,b,d,a,b,d)
+//           D(a,b,c,d,a,c) E(b,c,a,a,d,c) F(d,a,b,c,b,d)
+// Distribution: 10A/9B/9C/8D
+// ═══════════════════════════════════════════════════════
+const PATIENTS_RAW=[
+  {
+    id:'ZZZZZ-Z',age:45,sex:'M',
+    dx:'Normal QRS Axis',
+    cc:'Annual physical. Asymptomatic. No cardiac history. 12-lead ordered as baseline.',
+    vitals:{hr:72,bp:'124/78',spo2:'98%',rr:14},
+    strip:{rate:72,rhythm:'Normal sinus rhythm',axis:'Normal (+60°)',pr:'0.16s',qrs:'0.09s — normal',qt:'0.38s'},
+    stripType:'normal',stripColor:'#79c0ff',color:'#79c0ff',
+    questions:[
+      {qid:'W8Q2-Z1',qtype:'mcq',exam:'CCT',topic:'Axis-Normal',
+       stem:'In Patient ZZZZZ-Z\'s 12-lead, the QRS is upright (positive) in both Lead I and Lead aVF. This axis is BEST described as:',
+       opts:[
+         {id:'a',text:'Left axis deviation (LAD) — positive I indicates the heart tilts left'},
+         {id:'b',text:'Normal axis — positive I and positive aVF places the axis in the normal quadrant (−30° to +90°)'},
+         {id:'c',text:'Right axis deviation (RAD) — a positive aVF always indicates right deviation'},
+         {id:'d',text:'Extreme axis deviation — the axis is pointing "northwest," away from normal leads'}
+       ],
+       correct:'b',
+       explain:'The quickest axis check: Lead I and aVF. NORMAL AXIS (−30° to +90°): I positive + aVF positive. LAD (more negative than −30°): I positive + aVF NEGATIVE. RAD (more positive than +90°): I NEGATIVE + aVF positive. EXTREME/NW AXIS (northwest territory, −90° to ±180°): I negative + aVF negative. The normal quadrant is "lower-left" on the hexaxial diagram — the ventricle depolarizes toward leads I and aVF simultaneously, so both are positive.'},
+      {qid:'W8Q2-Z2',qtype:'mcq',exam:'CCT',topic:'Axis-Normal',
+       stem:'The QRS axis is defined as the direction of the mean electrical vector of ventricular depolarization. The normal axis range is:',
+       opts:[
+         {id:'a',text:'−30° to +90° (some sources cite −30° to +110° or 0° to +90°; the clinically accepted normal range for adults is −30° to +90°)'},
+         {id:'b',text:'0° to +90° (the quadrant commonly cited in simplified teaching, but this excludes the clinically normal leftward shift to −30° seen in many healthy adults)'},
+         {id:'c',text:'−90° to +90° (this spans both normal and abnormal left axes; it is too broad and includes pathologic left axis deviation territory)'},
+         {id:'d',text:'0° to +180° (this includes the right axis deviation range and would encompass both normal and pathologically rightward axes)'}
+       ],
+       correct:'a',
+       explain:'Normal QRS axis: −30° to +90° (most sources; some use 0–90° as the strictest normal, or −30° to +110° for pediatric). The key boundaries: the left axis boundary is −30° (Lead II becomes isoelectric at −30° — the axis is perpendicular to Lead II). Above +90° = RAD. Beyond −30° = LAD. Some sources call −30° to 0° "borderline left axis." For exam purposes: Lead I positive + aVF positive = unambiguously normal axis.'},
+      {qid:'W8Q2-Z3',qtype:'mcq',exam:'BOTH',topic:'Axis-Normal',
+       stem:'Which lead BEST confirms an axis of approximately +60° (the center of normal)?',
+       opts:[
+         {id:'a',text:'Lead I — it is at 0° and would be perpendicular to +60°, producing a nearly isoelectric deflection rather than the tallest positive complex'},
+         {id:'b',text:'Lead aVR — it points at −150°, nearly opposite to +60°, so it would be most negative (most inverted), not most positive'},
+         {id:'c',text:'Lead II — it is parallel to the +60° axis and would have the tallest positive deflection; confirming this makes Lead II the "tallest" limb lead in a normal ECG'},
+         {id:'d',text:'Lead V4 — precordial leads reflect anterior-posterior forces, not the frontal-plane axis direction; axis calculations use limb leads only'}
+       ],
+       correct:'c',
+       explain:'Lead II points in the direction of +60° (from right shoulder to left leg = +60° in the hexaxial system). When the axis is exactly +60°, Lead II has the tallest positive QRS deflection. The perpendicular to +60° is −30°/+150° — Lead aVL (at −30°) would be isoelectric when the axis is +60°. This is why a normal ECG has a tall R in Lead II (Lead II is "looking at" ventricular depolarization head-on). Lead I points toward 0°; it would be positive but smaller at +60°.'},
+      {qid:'W8Q2-Z4',qtype:'mcq',exam:'CCT',topic:'Axis-Normal',
+       stem:'What is the clinical significance of a normal QRS axis?',
+       opts:[
+         {id:'a',text:'Normal axis means no major conduction abnormalities or significant chamber enlargement causing axis deviation; it supports a structurally normal ventricular conduction pattern'},
+         {id:'b',text:'No clinical significance — this is incorrect; even a normal axis warrants documentation as a baseline, and deviations from a previously normal axis can signal new pathology'},
+         {id:'c',text:'Normal axis rules out all cardiac pathology — this is false; normal axis is consistent with many serious conditions including STEMI, arrhythmias, and cardiomyopathy'},
+         {id:'d',text:'Normal axis is only expected in young patients; older adults should have rightward axes — this is incorrect; normal axis (−30° to +90°) is expected across all adult age groups'}
+       ],
+       correct:'a',
+       explain:'Normal QRS axis: conduction is spreading through both ventricles normally (no dominant bundle branch block, no significant chamber enlargement, no major MI, no metabolic derangement shifting the axis). It DOES NOT rule out all pathology — ischemia, strain, hypertrophy, and many conditions can exist with a normal axis. But axis deviation often points toward: LAD → LAFB, inferior MI (loss of inferior forces), LVH, LBBB. RAD → RVH, LPFB, lateral MI, RBBB, WPW (posterior accessory pathway), PE.'},
+      {qid:'W8Q2-Z5',qtype:'mcq',exam:'BOTH',topic:'Axis-Normal',
+       stem:'At what QRS axis degree would Lead I become isoelectric (equal positive and negative deflections)?',
+       opts:[
+         {id:'a',text:'If the axis is at +90° (vertical) — Lead I at 0° is perpendicular to +90°, so Lead I becomes isoelectric'},
+         {id:'b',text:'0° — Lead I always points perpendicular to itself'},
+         {id:'c',text:'If the axis is at −30° — Lead aVL, not Lead I, is perpendicular to that'},
+         {id:'d',text:'If the axis is at +60° — Lead aVL is perpendicular to +60°, not Lead I'}
+       ],
+       correct:'a',
+       explain:'Lead I points at 0°. Its perpendicular is ±90°. So Lead I becomes ISOELECTRIC when the QRS axis is at +90° (or −90°). The concept: when a lead is perpendicular to the electrical vector, it records neither toward nor away — equal positive and negative deflections (isoelectric/equiphasic QRS). Using this: find the most isoelectric lead → that lead\'s axis perpendicular is the QRS axis. If Lead I is isoelectric → axis is ±90°. If Lead II is isoelectric → axis is −30° or +150°. If Lead aVF is isoelectric → axis is 0° or ±180°.'},
+      {qid:'W8Q2-Z6',qtype:'mcq',exam:'CCT',topic:'Axis-Normal',
+       stem:'A patient\'s Lead I QRS is upright and Lead II QRS is upright and taller than Lead I. Lead aVF is positive. What is the approximate axis?',
+       opts:[
+         {id:'a',text:'0° — Lead I dominant would indicate 0° axis, but the scenario shows Lead II taller than Lead I, shifting the axis rightward and inferiorly toward +60°'},
+         {id:'b',text:'Between 0° and +90° (normal axis, tilted toward +60°) — both I and II positive with II taller indicates the axis is closer to +60° than to 0°'},
+         {id:'c',text:'Exactly +90° — Lead aVF being maximally positive defines +90°; Lead II taller than Lead I places the axis between 0° and +90°, not at the extreme'},
+         {id:'d',text:'+120° — Lead II dominance does not indicate right axis deviation; +120° would require Lead I to be negative and aVF positive with significant rightward tilt'}
+       ],
+       correct:'b',
+       explain:'Axis estimation by dominant lead: if Lead II is taller than Lead I (and both are positive), the axis is tilted toward +60° (Lead II direction). If Lead I is taller than Lead II, axis is closer to 0°. If aVF is taller than both, axis is approaching +90°. The key rule: the axis points TOWARD the most positive lead. Here: II > I, aVF positive → axis in the +30° to +90° range, most likely near +60°. Lead II (at +60°) sees the vector most head-on and is therefore tallest.'}
+    ]
+  },
+  {
+    id:'BBBBB-B2',age:62,sex:'F',
+    dx:'Left Axis Deviation (LAD) — Left Anterior Fascicular Block',
+    cc:'Palpitations and mild exertional dyspnea. Prior CABG ×2 vessels 5 years ago.',
+    vitals:{hr:68,bp:'138/86',spo2:'96%',rr:16},
+    strip:{rate:68,rhythm:'NSR',axis:'−60° — marked left axis deviation',pr:'0.18s',qrs:'0.10s — borderline',qt:'0.42s'},
+    stripType:'lad',stripColor:'#d29922',color:'#d29922',
+    questions:[
+      {qid:'W8Q2-B1',qtype:'mcq',exam:'CCT',topic:'LAD-LAFB',
+       // FIXED STEM — no longer states axis or aVF polarity upfront
+       stem:'Patient BBBBB-B2\'s limb leads show a predominantly positive QRS in Lead I, a predominantly negative QRS in Lead aVF, and a negative QRS in Lead II. The calculated axis falls in the left superior quadrant. This pattern is BEST classified as:',
+       opts:[
+         {id:'a',text:'Normal axis — Lead I is positive, which is the primary determinant of normal axis'},
+         {id:'b',text:'Left axis deviation (LAD) — Lead I positive + aVF NEGATIVE = axis more negative than −30°; the axis is in the left superior quadrant'},
+         {id:'c',text:'Right axis deviation — the negative aVF indicates rightward deviation'},
+         {id:'d',text:'Extreme axis deviation — negative aVF always means northwest territory'}
+       ],
+       correct:'b',
+       explain:'LAD = Lead I positive + Lead aVF NEGATIVE. The axis has crossed the −30° boundary into the left-superior quadrant. At −60°, Lead II is also negative (key: Lead II negative = axis beyond −30°). The quick 2-lead axis check: I+ / aVF− → LAD. I+ / aVF+ → Normal. I− / aVF+ → RAD. I− / aVF− → Extreme/NW. Lead II negativity (at −60°) confirms true LAD beyond the borderline.'},
+      {qid:'W8Q2-B2',qtype:'mcq',exam:'CCT',topic:'LAD-LAFB',
+       stem:'The MOST COMMON cause of left axis deviation (LAD) in adults is:',
+       opts:[
+         {id:'a',text:'Pulmonary embolism — acute right heart strain pulls the axis left'},
+         {id:'b',text:'Right ventricular hypertrophy — large right ventricle shifts the axis left'},
+         {id:'c',text:'Left anterior fascicular block (LAFB) — the anterior fascicle of the left bundle branch is the most common cause of significant LAD (beyond −45°)'},
+         {id:'d',text:'Normal variant in obese patients — LAD is expected with increased abdominal girth'}
+       ],
+       correct:'c',
+       explain:'Left Anterior Fascicular Block (LAFB): the most common cause of significant LAD (axis −45° to −90°). The left bundle branch divides into the anterior fascicle (superior, anterior) and posterior fascicle (inferior, posterior). When the anterior fascicle blocks, depolarization travels: initial inferior direction (through left posterior fascicle) then swings superior/left → creates the characteristic rS in II/III/aVF and qR in I/aVL. LAFB alone does NOT widen QRS beyond 0.12s. Other causes of LAD: inferior MI (loss of inferior forces), LVH, LBBB, hyperkalemia, WPW (right-sided accessory pathway), congenital heart defects.'},
+      {qid:'W8Q2-B3',qtype:'mcq',exam:'BOTH',topic:'LAD-LAFB',
+       stem:'The classic ECG pattern of left anterior fascicular block (LAFB) is:',
+       opts:[
+         {id:'a',text:'qR in Lead I and aVL + rS in Lead II, III, and aVF — the initial r is from inferior fascicle activation, the subsequent S from superior leftward swing'},
+         {id:'b',text:'rS in Lead I and qR in Lead II/III/aVF — this is the opposite pattern and would indicate right axis deviation or left posterior fascicular block, not LAFB'},
+         {id:'c',text:'Wide QRS (≥0.12s) with notched R in V5-V6 — this describes LBBB morphology; LAFB is a narrow-QRS (<0.12s) fascicular block without the broad lateral R pattern'},
+         {id:'d',text:'Tall R waves in V1 with deep S waves in V5/V6 — this is right ventricular hypertrophy or RBBB pattern; LAFB affects the frontal axis without dominant precordial changes'}
+       ],
+       correct:'a',
+       explain:'LAFB pattern: qR in Lead I, qR in Lead aVL — the initial q is from septal depolarization (normal) followed by tall R (superior/left activation via posterior fascicle). rS in Lead II, rS in Lead III, rS in Lead aVF — the initial r is from inferior activation (posterior fascicle starting inferiorly), then deep S as the main vector swings superior-left. QRS duration: 0.10–0.11s (may be borderline wide, but NOT ≥0.12s — that would be LBBB). Axis: −45° to −90°. Clinically: often benign, but in acute anterior MI + new LAFB → suggests proximal LAD lesion affecting the proximal conduction system.'},
+      {qid:'W8Q2-B4',qtype:'mcq',exam:'CCT',topic:'LAD-LAFB',
+       stem:'Patient BBBBB-B2 had prior CABG. In a patient with known coronary disease, new LAD from LAFB may indicate:',
+       opts:[
+         {id:'a',text:'A benign normal variant — new LAFB in a post-CABG patient is never assumed benign; it may represent perioperative ischemia to the LAD territory or conduction system injury'},
+         {id:'b',text:'Hyperkalemia — hyperkalemia produces peaked T waves, widened QRS, and PR prolongation, not isolated LAFB; a potassium level is not the primary workup for new fascicular block'},
+         {id:'c',text:'Right heart disease — LAD from LAFB reflects left-sided conduction disease; right heart pathology (PE, pulmonary hypertension) produces right axis deviation, not left axis deviation'},
+         {id:'d',text:'Possible disease of the proximal LAD or left main — the left anterior fascicle is typically supplied by the LAD; new LAFB may signal ischemia or progression of coronary disease affecting the conduction system'}
+       ],
+       correct:'d',
+       explain:'The anterior fascicle is usually supplied by septal perforators from the LAD (left anterior descending). New LAFB in a patient with known CAD/CABG raises concern for: (1) Progression of proximal LAD disease; (2) Graft dysfunction (if LAD territory was bypassed); (3) Acute ischemia in the setting of symptoms. LAFB can be: chronic/stable (old; benign), new (warrants evaluation for ischemia if symptomatic), or part of bifascicular block (LAFB + RBBB → bifascicular → watch for progression to complete heart block). In isolation without symptoms, LAFB is often benign.'},
+      {qid:'W8Q2-B5',qtype:'mcq',exam:'CCT',topic:'LAD-LAFB',
+       stem:'What does "bifascicular block" mean, and what is its clinical significance?',
+       opts:[
+         {id:'a',text:'Block of both AV nodal pathways — dual AV nodal pathways are involved in AVNRT; blocking both would produce third-degree AV block, not bifascicular block'},
+         {id:'b',text:'Block of both bundle branches — complete bilateral bundle branch block would produce complete heart block (third-degree AV block), not bifascicular block with preserved conduction'},
+         {id:'c',text:'Block of two of three major fascicles — classically RBBB + LAFB (most common) or RBBB + LPFB; leaves only one fascicle conducting to the ventricles; risk of progressing to complete heart block'},
+         {id:'d',text:'Any combination of two independent rhythm disorders occurring simultaneously — bifascicular block is a conduction system anatomical lesion, not a rhythm disorder or coincidental combination'}
+       ],
+       correct:'c',
+       explain:'Bifascicular block: RBBB + LAFB (most common combination — RBBB produces wide QRS with RSR\' in V1; LAFB produces LAD) OR RBBB + LPFB (RBBB + RAD). The left bundle has 2 fascicles (anterior + posterior); the right bundle is 1 fascicle — total 3 "fascicles." In bifascicular block, only 1 fascicle carries all conduction to the ventricles. If that final fascicle fails → complete heart block (Stokes-Adams attacks, syncope, cardiac arrest). Pacemaker criteria: bifascicular block + syncope = pacemaker indication. Bifascicular block + 1st degree AVB = "trifascicular block" (the AV node + both bundles impaired) → higher pacemaker urgency.'},
+      {qid:'W8Q2-B6',qtype:'mcq',exam:'BOTH',topic:'LAD-LAFB',
+       stem:'Inferior MI (involving the inferior wall leads II, III, aVF) characteristically causes LAD. What is the mechanism?',
+       opts:[
+         {id:'a',text:'Inferior MI activates the right bundle branch, pushing the axis left — MI does not activate bundle branches; bundle branches are passive conduction pathways, not activated by infarction territory'},
+         {id:'b',text:'Inferior MI causes pericarditis, and pericarditis always produces LAD — pericarditis produces diffuse ST elevation and PR depression; it does not reliably cause LAD and is a separate process'},
+         {id:'c',text:'Inferior MI blocks the AV node, forcing junctional rhythm which always has LAD — AV nodal block from inferior MI produces bradycardia with junctional escape, which typically has a normal or superior axis, not reliably LAD'},
+         {id:'d',text:'Inferior wall MI destroys myocardium that normally pulls the axis inferiorly — loss of inferior depolarization forces causes the net vector to shift superiorly (leftward), producing LAD'}
+       ],
+       correct:'d',
+       explain:'Normally, inferior wall myocardium (which is large) pulls the QRS axis inferiorly (toward +60° to +90°). In inferior MI, those inferior myocardial cells are lost (necrosis) → pathological Q waves in II/III/aVF (electrical silence). The surviving superior/lateral forces are now unopposed → net vector shifts superiorly = LAD. The degree of LAD depends on infarct size. This is different from LAFB LAD (which is from conduction block, not myocardial loss). Both produce LAD on the ECG, but: inferior MI → Q waves in II/III/aVF (diagnostic of MI); LAFB → rS in II/III/aVF (small r, no Q waves in those leads).'}
+    ]
+  },
+  {
+    id:'CCCCC-C2',age:34,sex:'F',
+    dx:'Right Axis Deviation (RAD) — Left Posterior Fascicular Block (LPFB)',
+    cc:'Referred for pre-operative cardiac clearance. Asymptomatic. Incidental RAD noted on screening ECG. HR 92.',
+    vitals:{hr:92,bp:'118/74',spo2:'99%',rr:14},
+    strip:{rate:92,rhythm:'Normal sinus rhythm',axis:'+110° — LPFB (right axis deviation)',pr:'0.16s',qrs:'0.09s',qt:'0.38s'},
+    stripType:'rad',stripColor:'#f85149',color:'#f85149',
+    questions:[
+      {qid:'W8Q2-C1',qtype:'mcq',exam:'CCT',topic:'RAD-PE',
+       stem:'Patient CCCCC-C2\'s limb leads show a predominantly negative QRS in Lead I and a predominantly positive QRS in Lead aVF. The axis is in the right inferior quadrant. This is BEST classified as:',
+       opts:[
+         {id:'a',text:'Normal axis — Lead aVF positive is the main determinant'},
+         {id:'b',text:'Left axis deviation — Lead I negative always means left axis'},
+         {id:'c',text:'Right axis deviation (RAD) — Lead I NEGATIVE + aVF positive = axis beyond +90°, in the right-inferior quadrant'},
+         {id:'d',text:'Extreme axis — negative I means northwest territory'}
+       ],
+       correct:'c',
+       explain:'RAD = Lead I NEGATIVE + Lead aVF POSITIVE. The axis is beyond +90° into the right-inferior quadrant. Normal axis has BOTH I and aVF positive. The mnemonic "No Man\'s Land" / "NW territory" = both I AND aVF negative (extreme RAD, >±180°). At +110°: Lead I is negative (pointing away from Lead I\'s 0° direction); Lead aVF is positive (pointing toward aVF at +90°); Lead III tends to be the most positive limb lead. RAD causes: RVH, PE, COPD, LPFB, lateral MI, Dextrocardia, WPW (left-sided pathway), normal in children/young adults.'},
+      {qid:'W8Q2-C2',qtype:'mcq',exam:'BOTH',topic:'RAD-PE',
+       stem:'Patient CCCCC-C2 has an asymptomatic incidental RAD (+110°) on a screening ECG, with a normal rate and normal QRS duration. Which cause of RAD BEST fits this clinical picture?',
+       opts:[
+         {id:'a',text:'Acute pulmonary embolism — massive PE causes acute RAD from sudden right heart pressure overload, but also produces sinus tachycardia, hypoxia, hypotension, and usually a clinical emergency; it does not present as asymptomatic incidental RAD on a routine ECG'},
+         {id:'b',text:'Left posterior fascicular block (LPFB) — block of the posterior fascicle shifts the axis rightward (+90° to +180°) with a narrow QRS; it is often an incidental finding in otherwise healthy individuals and can cause RAD without any symptoms or hemodynamic compromise'},
+         {id:'c',text:'Right ventricular hypertrophy — RVH causes RAD from chronic right-sided pressure overload (pulmonary hypertension, pulmonic stenosis), but also produces tall R in V1, right precordial T-wave inversions, and P pulmonale; isolated RAD without these features suggests fascicular block'},
+         {id:'d',text:'Dextrocardia — the heart\'s rightward position causes Lead I inversion and negative R-wave progression V1→V6, plus RAD; however, dextrocardia is not an incidental isolated finding of axis alone and would have globally abnormal lead morphology'}
+       ],
+       correct:'b',
+       explain:'LPFB is the most common cause of isolated incidental RAD in an otherwise asymptomatic patient with a narrow QRS. The posterior fascicle has a broad, diffuse insertion (more resistant to block than the anterior fascicle), so LPFB often reflects significant conduction system disease. ECG criteria: (1) RAD +90° to +180°; (2) narrow QRS (<0.12s); (3) no other cause of RAD (RVH, PE, dextrocardia, lateral MI). Other causes of RAD have additional findings: PE → tachycardia + hypoxia + clinical context; RVH → tall R in V1, P pulmonale; dextrocardia → global lead abnormalities; lateral MI → Q waves in I/aVL.'},
+      {qid:'W8Q2-C3',qtype:'mcq',exam:'CCT',topic:'RAD-PE',
+       stem:'Right ventricular hypertrophy (RVH) is a common chronic cause of RAD. What additional ECG features confirm RVH?',
+       opts:[
+         {id:'a',text:'Wide QRS with RSR' in V1 — RSR' in V1 is the hallmark of RBBB, not RVH; RVH produces a tall R wave in V1 without the terminal R' seen in RBBB'},
+         {id:'b',text:'Deep S waves in V1-V2 with tall R waves in V5-V6 — this reversal (deep S in right leads, tall R in left leads) is left ventricular dominance, the opposite of RVH which shows rightward forces'},
+         {id:'c',text:'Positive QRS in aVR — right axis deviation causes rightward forces but aVR positivity alone is insufficient for RVH; aVR can be briefly positive in many conditions including lead reversal'},
+         {id:'d',text:'Tall R wave in V1 (R>S in V1), right axis deviation, strain pattern (T-wave inversions in V1-V3/V4), and P pulmonale (tall peaked P wave ≥2.5mm in II)'}
+       ],
+       correct:'d',
+       explain:'RVH ECG criteria: (1) RAD (usually >+90°); (2) Dominant R wave in V1 (R>S ratio in V1 — reversal of normal rS in V1); (3) Right ventricular strain: T-wave inversions V1–V3 or V4; (4) P pulmonale: tall, peaked P waves ≥2.5mm in Lead II (right atrial enlargement from elevated right-sided pressures); (5) Secondary ST-T changes in V1-V3. The normal V1 has a small r wave with a deep S (rS pattern) because the left ventricle dominates. In RVH, the right ventricle is large enough to dominate V1 (it\'s the closest precordial lead to the right heart) → dominant R in V1. The progressive R-wave increase from V1→V5 normally "transitions" midway; in RVH, V1 may already be dominant.'},
+      {qid:'W8Q2-C4',qtype:'mcq',exam:'BOTH',topic:'RAD-PE',
+       stem:'What is "S1Q3T3" and what does it indicate?',
+       opts:[
+         {id:'a',text:'S wave in Lead I + Q wave in Lead III + T-wave inversion in Lead III — a classic ECG marker of acute pulmonary embolism, present in ~20% of PE cases'},
+         {id:'b',text:'S wave in Lead I, Q wave in Lead II, T-wave inversion in Lead III — the classic pattern of inferior MI'},
+         {id:'c',text:'S wave in V1, Q wave in V3, T inversion in Lead III — the precordial equivalent of PE'},
+         {id:'d',text:'Three separate ECG features that individually indicate different pathologies — they are never interpreted together'}
+       ],
+       correct:'a',
+       explain:'S1Q3T3: S wave in Lead I + Q wave in Lead III + T-wave inversion in Lead III. The pathophysiology: massive PE → acute right heart strain → RV dilation → the interventricular septum shifts leftward → creates a terminal S wave in Lead I (from the left-shifted septal forces) + Q wave in III + T-wave inversion in III from RV strain/ischemia. Present in only ~20% of acute PE; it is specific but not sensitive. More common PE ECG findings by frequency: sinus tachycardia (most common), T-wave inversions V1-V4, new RBBB, nonspecific ST-T changes. A NORMAL ECG does NOT rule out PE.'},
+      {qid:'W8Q2-C5',qtype:'mcq',exam:'CCT',topic:'RAD-PE',
+       stem:'Dextrocardia is a rare cause of RAD. How is it identified on ECG?',
+       opts:[
+         {id:'a',text:'RAD alone — right axis deviation is a common finding from many causes including LAFB, RVH, and lateral MI; attributing isolated RAD to dextrocardia without Lead I inversion and loss of precordial R-wave progression would be incorrect'},
+         {id:'b',text:'Reversal of normal lead progression: Lead I is FULLY inverted (negative P, negative QRS, negative T), and R-wave amplitude DECREASES from V1 to V6 (normal is an increase); limb lead reversals mimic dextrocardia — check limb lead placement'},
+         {id:'c',text:'Tall P waves in V1 — P pulmonale (tall peaked P ≥2.5mm in II) reflects right atrial enlargement from pulmonary pathology; it is not associated with dextrocardia or electrode reversal'},
+         {id:'d',text:'RAD + RBBB — dextrocardia does not cause RBBB; this combination would suggest right heart disease such as a large PE or severe pulmonary hypertension'}
+       ],
+       correct:'b',
+       explain:'Dextrocardia ECG pattern: (1) Lead I: entirely inverted (negative P wave, negative QRS, negative T wave — the heart points rightward, so Lead I which measures left minus right shows an inverted signal); (2) R-wave DECREASES from V1→V6 (normal: R increases across precordium as it approaches the LV — in dextrocardia, the LV is on the right, so it moves AWAY from V1→V6, diminishing the R wave); (3) Lead II and III patterns reversed compared to normal. First check: is lead I completely inverted? If yes, before diagnosing dextrocardia, check for LIMB LEAD REVERSAL (swapped right/left arm electrodes) — this mimics dextrocardia perfectly. The clue: proper arm lead reversal also inverts Lead I but preserves normal R-wave progression in precordials.'},
+      {qid:'W8Q2-C6',qtype:'mcq',exam:'CRAT',topic:'RAD-PE',
+       stem:'Patient CCCCC-C2\'s screening ECG shows RAD (+110°) with a narrow QRS and normal sinus rhythm at 92 bpm. She is asymptomatic. In a cardiac monitoring or ECG technician role, what is the MOST appropriate next step?',
+       opts:[
+         {id:'a',text:'Cardiovert immediately — any axis deviation requires emergent intervention'},
+         {id:'b',text:'Repeat the ECG and discard the result — RAD is a normal variant and needs no follow-up'},
+         {id:'c',text:'Administer supplemental oxygen — axis deviation can indicate hypoxia'},
+         {id:'d',text:'Document the ECG findings accurately, flag the RAD in the report, and ensure the ordering provider is notified — LPFB is a clinically significant finding requiring physician interpretation and possible cardiology referral'}
+       ],
+       correct:'d',
+       explain:'For an asymptomatic patient with an incidental ECG finding, the technician\'s role is to: (1) DOCUMENT the ECG accurately and completely; (2) FLAG the abnormal finding (RAD, possible LPFB) clearly in the report; (3) NOTIFY the ordering provider — do not simply file the ECG without ensuring a physician has seen the result. LPFB can be an isolated benign finding or a marker of bifascicular or trifascicular disease. It is not an emergency requiring cardioversion or oxygen, but it is not a normal variant to dismiss. The technician does not interpret or diagnose — the role is accurate documentation and timely provider notification. If the patient develops symptoms (syncope, presyncope), escalate immediately. leads attached and alarm limits set appropriately; (4) Document vital signs at the time of the finding; (5) Have crash cart and resuscitation equipment accessible; (6) Continue monitoring for rhythm deterioration (sinus tach → VT/VF pathway in massive PE). The technician does NOT independently initiate cardioversion, administer medications, or manage the patient — that is physician/advanced practice scope. Timely notification is the highest-priority action.'}
+    ]
+  },
+  {
+    id:'DDDDD-D2',age:71,sex:'M',
+    dx:'Left Bundle Branch Block (LBBB)',
+    cc:'New onset LBBB discovered during ED evaluation for chest pain. Known dilated cardiomyopathy, EF 25%.',
+    vitals:{hr:76,bp:'110/70',spo2:'94%',rr:18},
+    strip:{rate:76,rhythm:'NSR with LBBB',axis:'Normal to mild LAD',pr:'0.18s',qrs:'0.14s — wide (LBBB morphology)',qt:'0.46s — prolonged (secondary)'},
+    stripType:'lbbb',stripColor:'#a371f7',color:'#a371f7',
+    questions:[
+      {qid:'W8Q2-D1',qtype:'mcq',exam:'CCT',topic:'LBBB',
+       stem:'Patient DDDDD-D2\'s QRS is 0.14s wide with broad, notched R waves in I, aVL, V5, and V6, and a deep rS pattern in V1. No q waves in lateral leads. This is MOST consistent with:',
+       opts:[
+         {id:'a',text:'Left bundle branch block (LBBB) — wide QRS with broad/notched R in lateral leads (I, aVL, V5-6) + deep rS in V1 + absent septal Q waves in lateral leads defines LBBB'},
+         {id:'b',text:'Right bundle branch block (RBBB) — RBBB produces RSR' pattern in V1 with terminal S in Lead I; it does not produce broad notched R in lateral leads or absent septal Q waves as seen here'},
+         {id:'c',text:'Left ventricular hypertrophy — LVH produces high QRS voltage with strain pattern but preserves normal QRS duration (<0.12s); the broad notched R and QRS ≥0.12s seen here indicate a conduction block, not hypertrophy'},
+         {id:'d',text:'Hyperkalemia — hyperkalemia can widen QRS and alter morphology, but produces peaked T waves and sine wave pattern progressing to cardiac arrest; it does not produce the characteristic lateral broad R and absent septal Q of LBBB'}
+       ],
+       correct:'a',
+       explain:'LBBB diagnostic criteria (all required): (1) QRS duration ≥0.12s (120ms); (2) Broad, monophasic (possibly notched) R wave in Lead I, aVL, V5, V6 — no q waves (the normally small septal q waves in lateral leads are ABSENT in LBBB because septal depolarization is reversed); (3) rS or QS complex in V1 (± V2) — the deep S or QS in V1 from activation spreading RIGHT to LEFT away from V1; (4) Left axis deviation or normal axis (not RAD). The absence of septal q waves in lateral leads is a KEY distinguishing feature of LBBB vs. normal or LVH. Memory aid: "WILLIAM MORROW" — WiLLiaM for LBBB (W in V1 = QS/rS; M in V6 = broad R); MoRRoW for RBBB (M in V1 = RSR\'; W in V6 = rS with wide S).'},
+      {qid:'W8Q2-D2',qtype:'mcq',exam:'CCT',topic:'LBBB',
+       stem:'In LBBB, ST segments and T waves are characteristically:',
+       opts:[
+         {id:'a',text:'Elevated in leads with upright QRS, depressed in leads with downward QRS — this would be concordant ST changes, which are abnormal in LBBB and constitute Sgarbossa criteria for acute MI, not normal LBBB baseline'},
+         {id:'b',text:'In the OPPOSITE direction to the QRS (discordant) — ST elevation and T-wave inversion in leads with a predominantly negative QRS (like V1-V2); ST depression and upright T waves in leads with a positive QRS (like V5-V6)'},
+         {id:'c',text:'Normal — LBBB significantly alters repolarization and creates the hallmark discordant ST-T changes; a "normal" ST segment in LBBB would actually be an abnormal finding'},
+         {id:'d',text:'Elevated uniformly across all leads — diffuse ST elevation in all leads suggests pericarditis or early repolarization; LBBB produces regionally discordant changes, not uniform global elevation'}
+       ],
+       correct:'b',
+       explain:'LBBB produces SECONDARY ST-T changes: the ST and T wave are DISCORDANT with the QRS (opposite direction). This is a normal consequence of the abnormal depolarization, not a sign of ischemia. In V1-V2 (deep rS/QS): expect ST ELEVATION and upright T (the depolarization went away from V1, so repolarization comes back toward V1 — apparent "ST elevation" in V1-V2 is EXPECTED in LBBB). In V5-V6 (tall R): expect ST DEPRESSION and T-WAVE INVERSION (the depolarization came toward V5-V6, so repolarization goes away = discordant ST/T). This is called "appropriate discordance" and is NOT an indication of ischemia. Concordant ST changes (ST elevation in leads with an upright QRS in LBBB) → Sgarbossa criteria → possible acute MI.'},
+      {qid:'W8Q2-D3',qtype:'mcq',exam:'BOTH',topic:'LBBB',
+       stem:'Patient DDDDD-D2 presents with chest pain and new LBBB. Per the Sgarbossa criteria, which finding would MOST strongly suggest acute STEMI in the setting of LBBB?',
+       opts:[
+         {id:'a',text:'Any ST elevation in V1-V2 — ST elevation in V1-V2 is EXPECTED in LBBB due to the discordant repolarization pattern where the negative QRS in V1-V2 is accompanied by ST elevation; this is baseline LBBB and not Sgarbossa-positive'},
+         {id:'b',text:'T-wave inversion in V5-V6 — T-wave inversions in lateral leads with upright QRS are also expected in LBBB as part of the discordant repolarization pattern; isolated T inversions in V5-V6 do not constitute Sgarbossa criteria'},
+         {id:'c',text:'Concordant ST elevation ≥1mm in any lead with a predominantly upright QRS — the most specific Sgarbossa criterion (normal LBBB has DISCORDant ST changes; CONCORDAnt ST elevation means the ischemia is overwhelming the expected discordance)'},
+         {id:'d',text:'ST depression in V1-V3 — concordant ST depression ≥1mm in V1-V3 is actually Sgarbossa Criterion #2 (posterior wall injury indicator), but it has lower specificity than Criterion #1 (concordant ST elevation) and is not the most specific finding'}
+       ],
+       correct:'c',
+       explain:'Sgarbossa criteria for MI in LBBB (original, 3 criteria weighted): (1) Concordant ST elevation ≥1mm in any lead with an upright QRS (+5 points — highest specificity); (2) Concordant ST depression ≥1mm in V1-V3 (+3 points); (3) Excessively discordant ST elevation: ST elevation >5mm in leads with downward QRS (+2 points). Modified Sgarbossa (Smith modification): uses ST/S ratio >0.25 instead of the 5mm absolute threshold (more sensitive). Key concept: LBBB normally has DISCORDANT ST-T (opposite to QRS). Any CONCORDANT ST change (same direction as QRS) = ischemia overwhelming the expected discordance = Sgarbossa-positive = treat as STEMI equivalent. Per 2013 ACCF/AHA STEMI guideline: new or presumed-new LBBB "should not be considered diagnostic of acute MI in isolation" (Class III). The correct approach: apply Sgarbossa/Smith-modified criteria. New LBBB + Sgarbossa-positive OR hemodynamic instability → cath lab activation. Isolated new LBBB without positive criteria or instability → urgent physician evaluation, serial ECGs, biomarkers — NOT automatic cath lab activation.'},
+      {qid:'W8Q2-D4',qtype:'mcq',exam:'CCT',topic:'LBBB',
+       stem:'In which direction does septal depolarization travel in LBBB, compared to normal?',
+       opts:[
+         {id:'a',text:'Same as normal — right to left; LBBB only delays the lateral wall depolarization without reversing septal direction — this is incorrect; in LBBB the first ventricular activation comes from the right bundle, fundamentally reversing the septal sequence'},
+         {id:'b',text:'LBBB eliminates septal depolarization entirely — this is incorrect; septal depolarization still occurs in LBBB via the right bundle firing first; it is the direction that reverses, not the elimination of the septal force'},
+         {id:'c',text:'Bidirectional — both bundles compete, producing indeterminate septal vectors — this is incorrect; the left bundle is blocked in LBBB; only the right bundle fires, producing a unidirectional septal vector from right to left'},
+         {id:'d',text:'REVERSED — normal septal depolarization is left to right (from the LBB first contact on the left septum to the right side); in LBBB, the right bundle fires first, so septal depolarization is right to left — this explains the absent septal q waves in I/aVL/V5-V6'}
+       ],
+       correct:'d',
+       explain:'Normal septal depolarization: the left bundle branch contacts the left side of the interventricular septum first (via the left bundle\'s first septal perforator) → septum depolarizes LEFT to RIGHT → creates the small septal q waves in lateral leads (I, aVL, V5, V6) and the initial r wave in V1. In LBBB: the left bundle is blocked → the right bundle fires first → the right side of the septum activates first → septum depolarizes RIGHT to LEFT (reversed) → no initial septal q waves in lateral leads + no initial r wave in V1 (or only a tiny r). This reversed septal activation is what causes the QS pattern in V1 and the absent septal q waves in lateral leads — both are DEFINING features of LBBB.'},
+      {qid:'W8Q2-D5',qtype:'mcq',exam:'CRAT',topic:'LBBB',
+       stem:'LBBB associated with low ejection fraction (EF 25%) and symptoms may be treated with which specialized pacemaker therapy?',
+       opts:[
+         {id:'a',text:'Cardiac resynchronization therapy (CRT) — a specialized biventricular pacemaker that paces both ventricles simultaneously, correcting the dyssynchrony that LBBB creates in the failing heart; indicated in EF ≤35%, LBBB ≥0.15s, NYHA Class II-IV on optimal medical therapy'},
+         {id:'b',text:'Implantable cardioverter-defibrillator (ICD) alone — ICD addresses sudden death risk from VF/VT but does not resynchronize ventricular activation; LBBB-related dyssynchrony in heart failure requires the biventricular pacing of CRT, not ICD alone'},
+         {id:'c',text:'Transcatheter aortic valve replacement (TAVR) — TAVR is for severe aortic stenosis; LBBB and heart failure are not indications for valvular intervention unless structural valve disease coexists'},
+         {id:'d',text:'Ablation of the left bundle — the left bundle branch is not amenable to catheter ablation to restore function; in LBBB the bundle is diseased or blocked, and ablation would worsen rather than restore conduction'}
+       ],
+       correct:'a',
+       explain:'Cardiac Resynchronization Therapy (CRT) / BiV pacing: in LBBB with cardiomyopathy, the LV lateral wall activates late (after the right ventricle), creating mechanical dyssynchrony — the LV walls contract out of sync, reducing pumping efficiency and worsening heart failure. CRT paces BOTH ventricles simultaneously via three leads (RA + RV + LV coronary sinus lead) → resynchronizes ventricular contraction → improves EF, reduces symptoms, and reduces mortality. 2022 ACC/AHA Guidelines CRT indications (Class I): EF ≤35%, LBBB with QRS ≥150ms, NYHA Class II-IV on GDMT. The technician role: recognize LBBB + low EF as a potential CRT candidate; monitor paced rhythm for appropriate biventricular capture (pacing spikes before QRS); identify loss of CRT capture.'},
+      {qid:'W8Q2-D6',qtype:'mcq',exam:'BOTH',topic:'LBBB',
+       stem:'Which of the following ECG changes in LBBB represents an ABNORMAL finding requiring immediate clinical attention (versus expected LBBB morphology)?',
+       opts:[
+         {id:'a',text:'Broad, notched R waves in V5 and V6 — this is classic expected LBBB morphology from delayed lateral wall depolarization traveling cell to cell; it is a normal LBBB finding and not unexpected'},
+         {id:'b',text:'T-wave inversion in lateral leads — expected as part of the discordant LBBB repolarization pattern; in leads with upright QRS (V5-V6, I, aVL), the T wave is typically inverted as the normal secondary repolarization change of LBBB'},
+         {id:'c',text:'Concordant ST elevation (≥1mm ST elevation in a lead with a predominantly positive QRS) — this is NOT expected in LBBB; it suggests acute ischemia overriding the normal discordant LBBB pattern'},
+         {id:'d',text:'Deep QS complexes in V1-V2 — also expected in LBBB because the right bundle fires first, sending initial septal forces away from V1-V2, creating the classic QS pattern that is part of normal LBBB morphology'}
+       ],
+       correct:'c',
+       explain:'Expected LBBB findings (normal for LBBB, do NOT alarm): broad notched R in I/aVL/V5-V6, QS in V1-V2, absent septal q waves, ST DISCORDANCE (elevation in V1-V2, depression in V5-V6), T-wave inversion in lateral leads, secondary T-wave changes. ABNORMAL findings in LBBB requiring immediate attention: CONCORDANT ST elevation in a lead with a positive QRS (Sgarbossa criterion — acute MI until proven otherwise), CONCORDANT ST depression in V1-V3 (another Sgarbossa criterion), new T-wave inversion in leads that previously had upright T in LBBB (new ischemia), hemodynamic deterioration. The key word is CONCORDANT: ST going in the same direction as the QRS is never an expected feature of LBBB and always warrants investigation.'}
+    ]
+  },
+  {
+    id:'EEEEE-E2',age:58,sex:'M',
+    dx:'Right Bundle Branch Block (RBBB)',
+    cc:'Pre-op 12-lead for elective knee replacement. No symptoms. No prior cardiac workup.',
+    vitals:{hr:74,bp:'130/82',spo2:'98%',rr:14},
+    strip:{rate:74,rhythm:'NSR with RBBB',axis:'Normal (+30°)',pr:'0.17s',qrs:'0.13s — wide (RBBB morphology)',qt:'0.44s'},
+    stripType:'rbbb',stripColor:'#2ea043',color:'#2ea043',
+    questions:[
+      {qid:'W8Q2-E1',qtype:'mcq',exam:'CCT',topic:'RBBB',
+       stem:'Patient EEEEE-E2\'s ECG shows QRS 0.13s, RSR\' pattern in V1 (the classic "rabbit ears" or M-shaped QRS in V1), and a wide, slurred S wave in Lead I and V6. This is MOST consistent with:',
+       opts:[
+         {id:'a',text:'Left bundle branch block — RSR' in V1 is NOT an LBBB criterion; LBBB produces broad monophasic R in lateral leads (I, aVL, V5-V6) with deep rS or QS in V1; RSR' in V1 identifies right-sided delayed activation'},
+         {id:'b',text:'Right bundle branch block (RBBB) — RSR\' in V1 (or V1-V2) + wide terminal S wave in Lead I and V6 defines complete RBBB; QRS ≥0.12s required'},
+         {id:'c',text:'Hyperkalemia — peaked T waves and QRS widening from hyperkalemia can mimic RBBB morphology, but true RSR' in V1 with a wide terminal S in Lead I requires evaluation for genuine RBBB before attributing to electrolytes'},
+         {id:'d',text:'Brugada syndrome — Brugada pattern produces coved ST elevation in V1-V2 with an RBBB-like morphology, but it is a repolarization syndrome distinct from true RBBB; the RSR' here meets complete RBBB criteria without ST elevation'}
+       ],
+       correct:'b',
+       explain:'RBBB diagnostic criteria: (1) QRS ≥0.12s; (2) RSR\' in V1 (or V2) — M-shaped complex, "rabbit ears"; (3) Wide, slurred S wave in Lead I AND V6 (and V5). The mnemonic: "MaRRoW" — RBBB has a M in V1 (RSR\') and a W in V6 (rSR pattern or terminal S). Physiology: right bundle blocked → LV activates normally → then RV activates late via slow cell-to-cell conduction → late rightward forces create: (a) the terminal R\' in V1 (the last thing to activate is the RV, which is closest to V1); (b) the terminal wide S in I and V6 (the late rightward force moves AWAY from lateral leads). Normal RSR\' (normal conduction): QRS <0.12s → "incomplete RBBB" (may be normal variant). Complete RBBB: QRS ≥0.12s.'},
+      {qid:'W8Q2-E2',qtype:'mcq',exam:'BOTH',topic:'RBBB',
+       stem:'Unlike LBBB, isolated RBBB in an asymptomatic patient is generally considered:',
+       opts:[
+         {id:'a',text:'Automatically a Brugada syndrome diagnosis — all RBBB patients need sodium channel blocker provocation testing'},
+         {id:'b',text:'A sign of pulmonary hypertension — RBBB always indicates right heart pressure overload'},
+         {id:'c',text:'A benign finding requiring no treatment — isolated RBBB without symptoms, structural disease, or acute MI is a common incidental finding; no specific therapy required'},
+         {id:'d',text:'Equally concerning as LBBB — both require immediate pacemaker evaluation'}
+       ],
+       correct:'c',
+       explain:'Isolated RBBB: common and often benign — found in 1-2% of general population. It does not require treatment or pacemaker implantation unless accompanied by: symptoms (syncope, presyncope), structural heart disease, acute MI (new RBBB may indicate proximal LAD occlusion — the right bundle branch is in the interventricular septum supplied by the first septal perforator), or additional fascicular block (bifascicular block). By contrast, isolated LBBB is MORE concerning because it always indicates underlying structural heart disease (rarely an incidental finding in a truly normal heart). RBBB vs. LBBB clinical significance: LBBB = almost always pathological. RBBB = often incidental; evaluate clinically.'},
+      {qid:'W8Q2-E3',qtype:'mcq',exam:'CCT',topic:'RBBB',
+       stem:'Acute RBBB (new RBBB in the setting of acute MI) is MOST ominous when it occurs with which infarct territory?',
+       opts:[
+         {id:'a',text:'Anterior MI (LAD) — the proximal LAD supplies the interventricular septum and both bundle branches; new RBBB in anterior STEMI indicates a very large infarct with high mortality'},
+         {id:'b',text:'Inferior MI (RCA) — the right coronary artery supplies the AV node and inferior wall but not the right bundle branch; new RBBB from inferior STEMI is rare and would indicate a proximal RCA occlusion with very specific hemodynamic consequences'},
+         {id:'c',text:'Lateral MI (Cx/OM) — the circumflex and obtuse marginal arteries supply the lateral wall and left atrium; the right bundle branch runs in the right ventricular septum and is not in the circumflex territory'},
+         {id:'d',text:'Posterior MI — posterior STEMI (now called inferior-posterior) affects the posterior wall via RCA or Cx; the right bundle runs anteriorly in the septum and is not supplied by posterior vessels in typical anatomy'}
+       ],
+       correct:'a',
+       explain:'New RBBB in anterior STEMI = ominous finding. The LAD (left anterior descending) supplies: (1) The anterior wall (via diagonal branches); (2) The interventricular septum (via septal perforators); (3) BOTH bundle branches travel in the proximal septum. Proximal LAD occlusion → massive anterior MI + septal necrosis → RBBB (from septal ischemia). New RBBB in anterior STEMI indicates: very proximal LAD lesion, large area at risk, high risk of complete heart block (bilateral bundle branch involvement), high in-hospital mortality. This is different from RBBB in inferior MI (from RCA): the right bundle has collateral circulation, so inferior MI rarely causes RBBB.'},
+      {qid:'W8Q2-E4',qtype:'mcq',exam:'CCT',topic:'RBBB',
+       stem:'Patient EEEEE-E2 is going for knee surgery. His RBBB is noted by the anesthesiologist. What perioperative recommendation is MOST appropriate for isolated asymptomatic RBBB?',
+       opts:[
+         {id:'a',text:'Cancel surgery and implant a pacemaker before proceeding — RBBB is a contraindication to general anesthesia'},
+         {id:'b',text:'Proceed with standard anesthesia care; isolated RBBB requires no specific pacing precautions unless combined with another fascicular block (bifascicular block + syncope) or there is known structural disease'},
+         {id:'c',text:'Place a temporary transvenous pacemaker before anesthesia induction — all RBBB patients need perioperative pacing'},
+         {id:'d',text:'Spinal anesthesia only — the left lateral position for spinal anesthesia is safer for RBBB patients'}
+       ],
+       correct:'b',
+       explain:'Perioperative management of isolated RBBB: no specific intervention required. The concern would be if the patient develops LEFT bundle branch block during surgery (from ischemia, medication, or electrolyte shift) → then the RBBB + new LBBB = complete heart block → life-threatening. For ISOLATED RBBB without additional fascicular disease, symptoms, or structural heart disease: (1) No preoperative pacemaker needed; (2) Standard anesthetic and monitoring protocols; (3) Awareness that if something causes additional conduction block, they could develop complete AVB → have external pacing available; (4) Post-op ECG to compare. The 2014 ACC/AHA perioperative guidelines: isolated RBBB = no pacing indication.'},
+      {qid:'W8Q2-E5',qtype:'mcq',exam:'BOTH',topic:'RBBB',
+       stem:'ST-T wave changes in RBBB: in which leads is SECONDARY T-wave inversion expected (and therefore NOT a sign of ischemia)?',
+       opts:[
+         {id:'a',text:'All leads simultaneously — RBBB does not cause global T-wave inversion; diffuse T inversions would suggest global ischemia, pericarditis, or Wellens syndrome, not the focal right-ventricular delayed repolarization of RBBB'},
+         {id:'b',text:'No leads — RBBB does cause secondary T-wave changes in V1-V3; failing to recognize these as expected (not ischemic) would lead to overdiagnosis of ischemia in every RBBB patient'},
+         {id:'c',text:'Lateral leads (I, aVL, V5-6) — RBBB causes terminal wide S waves in lateral leads but not T-wave inversions there; lateral T inversions in RBBB would be a primary (ischemic) change, not a secondary RBBB change'},
+         {id:'d',text:'V1-V3 — the right precordial leads overlie the right ventricle that activates late in RBBB; discordant T waves (T inversions) in V1-V3 are expected secondary to RBBB and are NOT ischemic'}
+       ],
+       correct:'d',
+       explain:'RBBB secondary T-wave changes: T-wave inversions in V1-V3 (sometimes V4) are EXPECTED (secondary/appropriate to RBBB). The late-activating RV walls repolarize in a direction away from V1-V3 → discordant T waves (inverted) in those leads. This is a normal consequence of RBBB, not ischemia. Compare to LBBB: T inversions in lateral leads (V5-V6, I, aVL) are expected in LBBB. The rule for both BBBs: discordant ST-T (opposite to QRS) = expected (secondary changes). Concordant ST-T (same direction as QRS) = possibly ischemic (Sgarbossa for LBBB; for RBBB: ST elevation in V1-V3 beyond what RBBB explains may indicate Brugada or anterior ischemia).'},
+      {qid:'W8Q2-E6',qtype:'mcq',exam:'CCT',topic:'RBBB',
+       stem:'What is "incomplete RBBB" and what is its clinical significance?',
+       opts:[
+         {id:'a',text:'Incomplete RBBB has the same QRS width as complete RBBB (≥0.12s) but fewer morphologic criteria — this is incorrect; the defining distinction of incomplete vs. complete RBBB is QRS duration: ≥0.12s is complete, 0.10–0.11s is incomplete'},
+         {id:'b',text:'Incomplete RBBB means the RBBB is intermittent — the right bundle sometimes conducts normally — this describes rate-related or intermittent bundle branch block; incomplete RBBB refers to morphology with borderline QRS duration, not intermittent occurrence'},
+         {id:'c',text:'Incomplete RBBB: RSR\' pattern in V1 with QRS duration 0.10–0.11s (between normal and complete RBBB); often a normal variant, common in young athletes and right ventricular volume overload conditions; not a sign of significant conduction disease'},
+         {id:'d',text:'Incomplete RBBB is an artifact — normal variants in V1 that look like RSR' are not true RBBB — this is incorrect; incomplete RBBB meeting the duration criteria (0.10–0.11s) is a real conduction finding, though often benign, not an artifact'}
+       ],
+       correct:'c',
+       explain:'Incomplete RBBB: RSR\' in V1 + QRS 0.10–0.11s (100–110ms) — right bundle conduction is slowed but not fully blocked. Clinical significance: often a benign normal variant, particularly in: young adults, athletes (right ventricular volume overload from high output state), right heart volume overload conditions (ASD, tricuspid regurgitation — right heart enlargement stretches the right bundle). Incomplete RBBB does NOT require treatment or pacing. Complete RBBB: same morphology but QRS ≥0.12s — the right bundle is fully blocked. The progression: incomplete → complete RBBB may occur with worsening right heart disease, but many people have stable incomplete RBBB for life. Athletes commonly have this — do not over-medicalize it.'}
+    ]
+  },
+  {
+    id:'FFFFF-F2',age:67,sex:'F',
+    dx:'Left Ventricular Hypertrophy (LVH) with Strain Pattern',
+    cc:'Long-standing poorly controlled hypertension (20 years). BP often >160/100. Now with exertional dyspnea.',
+    vitals:{hr:78,bp:'168/104',spo2:'95%',rr:18},
+    strip:{rate:78,rhythm:'NSR',axis:'Normal to mild LAD (−10°)',pr:'0.19s',qrs:'0.11s — high normal',qt:'0.42s'},
+    stripType:'lvh',stripColor:'#f778ba',color:'#f778ba',
+    questions:[
+      {qid:'W8Q2-F1',qtype:'mcq',exam:'CCT',topic:'LVH',
+       stem:'Patient FFFFF-F2 has a Sokolow-Lyon voltage criterion: S in V1 + R in V5 or V6 = 42mm (normal <35mm). This is MOST consistent with:',
+       opts:[
+         {id:'a',text:'Right ventricular hypertrophy — RVH produces tall R waves in V1 (R>S in V1) and right axis deviation; the dominant S wave in V1 and tall R in V5-V6 pattern described here is LVH, not RVH'},
+         {id:'b',text:'Left bundle branch block — LBBB produces QRS ≥0.12s with broad notched R in lateral leads; the voltage criterion alone without QRS prolongation identifies LVH, not LBBB'},
+         {id:'c',text:'Normal variant — high QRS voltage meeting the Sokolow-Lyon criterion (≥35mm) requires documentation and workup for LVH; it should not be dismissed as normal even in tall individuals without further evaluation'},
+         {id:'d',text:'Left ventricular hypertrophy (LVH) — the Sokolow-Lyon voltage criterion (SV1 + RV5 or RV6 ≥35mm) is the most widely used voltage-based LVH criterion; 42mm exceeds this threshold'}
+       ],
+       correct:'d',
+       explain:'LVH voltage criteria (Sokolow-Lyon, most common): SV1 + RV5 or RV6 ≥35mm. Alternative criteria: Cornell voltage: RaVL + SV3 ≥28mm (men) or ≥20mm (women). Limb lead: RaVL ≥11mm or RI + SIII ≥25mm. The mechanism: the hypertrophied LV generates larger electrical forces → taller/deeper QRS deflections in leads "looking at" the LV. Limitations of voltage criteria: (1) Low sensitivity (~50%); (2) False positives in thin/young patients, athletes (high voltage without true hypertrophy); (3) Most specific for LVH when combined with other features (strain pattern, left atrial enlargement). Echocardiography is the gold standard for LVH diagnosis — ECG voltage is a screening tool.'},
+      {qid:'W8Q2-F2',qtype:'mcq',exam:'CCT',topic:'LVH',
+       stem:'Patient FFFFF-F2 has T-wave inversions in Leads I, aVL, V5, and V6, with associated mild ST depression. This "LVH strain pattern" indicates:',
+       opts:[
+         {id:'a',text:'Repolarization abnormality from LVH: the hypertrophied LV repolarizes abnormally, producing T-wave inversions and ST depression in the leads "looking at" the thickened LV wall (lateral leads); this is called "LVH with strain" and correlates with more severe hypertrophy and worse prognosis'},
+         {id:'b',text:'Acute MI — ischemic T inversions are typically deeper, more asymmetric, and accompanied by ST changes in a coronary artery distribution; isolated lateral T inversions with high voltage in a hypertension patient favor LVH strain over ischemia'},
+         {id:'c',text:'Pericarditis — pericarditis produces diffuse saddle-shaped ST elevation and PR depression in early stages, followed by T-wave inversion globally; the localized lateral pattern in a hypertensive patient with high voltage is more consistent with LVH strain'},
+         {id:'d',text:'Normal variant — T-wave inversions in lateral leads with high QRS voltage are not a normal variant; this combination specifically defines LVH with strain and carries independent prognostic significance for cardiovascular events'}
+       ],
+       correct:'a',
+       explain:'LVH strain pattern: asymmetric ST depression with T-wave inversion in lateral leads (I, aVL, V5-V6) + sometimes inferior leads. The ST slope is classically downward-sloping (not flat or upsloping). Mechanism: in severe LVH, the increased wall thickness creates abnormal repolarization gradients — the innermost layers (subendocardium) are most pressure-impaired and repolarize abnormally → the repolarization vector points away from the hypertrophied lateral wall → T inversions in V5-V6, I, aVL. Clinical significance: LVH strain pattern indicates: (1) More severe hypertrophy than voltage alone; (2) Associated with higher risk of cardiovascular events; (3) May indicate subendocardial ischemia (the subendocardium is chronically underperfused in severe LVH). Different from acute ischemia: LVH strain is symmetric and stable; acute ischemia evolves dynamically.'},
+      {qid:'W8Q2-F3',qtype:'mcq',exam:'BOTH',topic:'LVH',
+       stem:'Left atrial enlargement (LAE) is commonly seen alongside LVH. What is the ECG finding for LAE?',
+       opts:[
+         {id:'a',text:'Tall peaked P waves ≥2.5mm in Lead II (P pulmonale) — this is right atrial enlargement from pulmonary pathology; it reflects elevated right-sided pressures, not left atrial enlargement from mitral disease or left heart failure'},
+         {id:'b',text:'P mitrale: broad, notched P wave ≥0.12s duration in Lead II + biphasic P in V1 with a prominent negative terminal component (PTF-V1 more negative than −0.04mm·s)'},
+         {id:'c',text:'Large P wave amplitude in V5-V6 — P wave voltage in precordial leads is not a standard criterion for LAE; the established criteria use Lead II duration and V1 terminal negativity (PTF-V1)'},
+         {id:'d',text:'Deep inverted P waves in aVR — P wave inversion in aVR is expected in normal sinus rhythm because aVR looks at the heart from the right shoulder away from the normal P wave vector; it does not indicate LAE'}
+       ],
+       correct:'b',
+       explain:'Left atrial enlargement (LAE) ECG criteria: (1) P wave duration ≥0.12s (120ms) in Lead II — broad, often notched (P mitrale — named for mitral stenosis which causes LAE); (2) Biphasic P wave in V1 with a large negative terminal component (the negative part represents left atrial depolarization moving away from V1): P-terminal force in V1 (PTF-V1) = depth × duration of negative component > −0.04mm·s. Normal: the terminal P in V1 is small and brief. P pulmonale (tall peaked P ≥2.5mm in Lead II) = RIGHT atrial enlargement (not LAE). LAE occurs with LVH because: hypertension → LVH → LV stiffness → elevated LV filling pressures → back-pressure on left atrium → LA dilates → LAE. LAE is a marker of diastolic dysfunction.'},
+      {qid:'W8Q2-F4',qtype:'mcq',exam:'CCT',topic:'LVH',
+       stem:'Which ECG criterion is MOST specific (but least sensitive) for LVH?',
+       opts:[
+         {id:'a',text:'Sokolow-Lyon voltage (SV1+RV5/V6 ≥35mm) — Sokolow-Lyon is the most widely used and taught criterion due to its simplicity, but it has lower specificity than a composite scoring system that incorporates multiple ECG parameters'},
+         {id:'b',text:'RaVL ≥11mm — while RaVL is a simple and useful criterion with good specificity, a single voltage measurement cannot match the specificity of a multi-parameter composite score that also accounts for LAE, axis, and ST changes'},
+         {id:'c',text:'Cornell voltage (RaVL + SV3 ≥28mm men / ≥20mm women) — Cornell voltage is well-validated and particularly useful in women, but it remains a single voltage criterion and does not incorporate the ECG morphology variables that improve specificity in composite scoring'},
+         {id:'d',text:'Romhilt-Estes point score ≥5 points — a composite scoring system incorporating multiple ECG features (voltage, LAE, axis, ST changes) has the highest specificity among ECG criteria'}
+       ],
+       correct:'d',
+       explain:'LVH ECG criterion specificity comparison: Romhilt-Estes point score: assigns points for voltage, strain pattern, LAE, LAD, wide QRS, and intrinsicoid deflection delay. Score ≥5 = "definite LVH" (highest specificity ~95%); score 4 = "probable LVH." Because it incorporates multiple features, it filters out the false positives seen with voltage alone (athletes, thin patients). Sokolow-Lyon: good sensitivity (~50%), moderate specificity (~85%). Cornell: slightly better sensitivity than Sokolow-Lyon, similar specificity. RaVL ≥11mm: simple, decent specificity. For the exam: understanding that ECG LVH criteria are SCREENING tools with modest sensitivity; echocardiography is definitive. Among ECG criteria, composite scores (Romhilt-Estes) outperform single voltage criteria for specificity.'},
+      {qid:'W8Q2-F5',qtype:'mcq',exam:'CCT',topic:'LVH',
+       stem:'In LVH, the finding of a wide, slurred R wave peak time in V5-V6 (intrinsicoid deflection) is defined as the R wave peak occurring >0.05s from the onset of the QRS. What does this represent?',
+       opts:[
+         {id:'a',text:'A finding of RBBB — delayed R wave peak time in V5-V6 specifically identifies delayed lateral wall depolarization from LVH; in RBBB, the delayed activation is in the right precordial leads (V1-V3), not in V5-V6'},
+         {id:'b',text:'Delayed intrinsicoid deflection time: in LVH, the hypertrophied lateral wall takes longer to depolarize (the electrical wavefront must travel through more myocardium) — a prolonged R peak time (>50ms in V5-V6) is a secondary criterion supporting LVH'},
+         {id:'c',text:'A normal finding in all patients — normal R peak time in V5-V6 is <50ms; a prolonged intrinsicoid deflection time >50ms in V5-V6 is an abnormal secondary criterion for LVH, not a normal finding'},
+         {id:'d',text:'Evidence of a prior lateral MI — lateral MI would produce Q waves and loss of R waves in I/aVL/V5-V6; a delayed R peak time without Q waves or reduced voltage reflects the thickened myocardium of LVH, not scar from infarction'}
+       ],
+       correct:'b',
+       explain:'Intrinsicoid deflection / R-wave peak time (also called "time to intrinsicoid deflection"): the interval from QRS onset to the peak of the R wave in a given lead. Normal: ≤35ms in V1 (right ventricle), ≤45–50ms in V5/V6 (left ventricle). In LVH: prolonged to >50ms in V5-V6 — the hypertrophied LV wall contains more myocardium, so the depolarization wavefront takes longer to travel from the endocardium to the epicardium at the LV free wall. In RBBB: prolonged R peak time in V1 (>35ms) — the right bundle delay means the RV takes longer to fully activate. The intrinsicoid deflection concept is important for distinguishing origin of impulse in supraventricular vs. ventricular conduction, and for LVH and BBB scoring systems.'},
+      {qid:'W8Q2-F6',qtype:'mcq',exam:'BOTH',topic:'LVH',
+       stem:'Patient FFFFF-F2 has LVH from longstanding hypertension. Which of the following represents the MOST dangerous long-term complication of LVH?',
+       opts:[
+         {id:'a',text:'Benign isolated LVH never progresses to serious complications — this is false; LVH is a recognized independent risk factor for sudden cardiac death, heart failure, atrial fibrillation, and coronary events; regression of LVH with treatment improves outcomes'},
+         {id:'b',text:'LVH only causes aortic stenosis — this reverses causality; aortic stenosis causes LVH (from pressure overload against the stenotic valve), not the other way around'},
+         {id:'c',text:'LVH causes only cosmetic ECG changes — this is incorrect; LVH represents structural remodeling with fibrosis, diastolic dysfunction, impaired coronary reserve, and arrhythmia substrate; its ECG manifestation reflects real myocardial pathology'},
+         {id:'d',text:'LVH predisposes to: sudden cardiac death (from ventricular arrhythmias), heart failure with preserved ejection fraction (HFpEF from diastolic dysfunction), atrial fibrillation (from increased LA pressure and dilation), and coronary artery disease acceleration; LVH itself is an independent cardiovascular risk factor'}
+       ],
+       correct:'d',
+       explain:'LVH complications (all serious, all independent of hypertension itself): (1) SUDDEN CARDIAC DEATH: hypertrophied myocardium is electrically unstable — VT/VF risk is 2-5× higher; (2) HEART FAILURE: initially HFpEF (stiff, noncompliant LV, preserved EF — diastolic dysfunction); can progress to systolic HF (HFrEF) over time; (3) ATRIAL FIBRILLATION: elevated LV filling pressure → LA pressure elevation → LAE → AF (AF and LVH commonly co-exist); (4) CORONARY ARTERY DISEASE: LVH increases oxygen demand while hypertension damages vessels; subendocardial ischemia can occur even without obstructive CAD. Treatment goal: REVERSE LVH. Adequate blood pressure control with appropriate antihypertensives (ACE inhibitors, ARBs particularly effective at LVH regression) can reverse LVH on ECG and reduce risk.'}
+    ]
+  }
+ {
+ id:'PRE-W8Q2',
+ dx:'Pre-procedure checks (CCT Domain A)',
+ cc:'Outpatient scheduled for a resting 12-lead and a treadmill stress test. Work through the checks you do before recording.',
+ vitals:{hr:74,bp:'128/80',spo2:'98%',rr:14},
+ strip:{rate:74,rhythm:'Normal sinus rhythm',axis:'Normal (+60°)',pr:'0.16s',qrs:'0.09s — normal',qt:'0.38s'},
+ stripType:'normal',stripColor:'#79c0ff',color:'#79c0ff',
+ questions:[
+  {qid:'W8Q2-PA1',qtype:'mcq',exam:'CCT',topic:'Pre-Verify-Order',
+   stem:'A request comes in for a 12-lead ECG on a patient, but the order in the chart is dated for tomorrow. What should the technician do first?',
+   opts:[
+   {id:'a',text:'Run the ECG now, since an order dated tomorrow is still a valid order for this patient'},
+   {id:'b',text:'Check the order with the ordering provider or nurse before testing'},
+   {id:'c',text:'Cancel the request and remove it from the work list'},
+   {id:'d',text:'Ask the patient whether they would like the test done today'}],
+   correct:'b',
+   explain:'The technician verifies any order that does not match (date, test type, patient) with the ordering provider or nurse before performing it. Running it anyway or cancelling it on the technician\'s own judgment both skip that check. (CCI CCT outline A1.)'},
+  {qid:'W8Q2-PA2',qtype:'mcq',exam:'CCT',topic:'Pre-Verify-Order',
+   stem:'Before setting up an exercise stress test, which part of the order is most important for the technician to confirm?',
+   opts:[
+   {id:'a',text:'The test type, the protocol and any patient limitations'},
+   {id:'b',text:'That the patient agrees the test is truly necessary'},
+   {id:'c',text:'That the patient has fasted for at least 24 hours'},
+   {id:'d',text:'The result the provider expects, so it can be watched for'}],
+   correct:'a',
+   explain:'CCI lists verifying the order, including the protocol and patient limitations (for example a bad knee that calls for a modified protocol or a bicycle), as a pre-procedure task. Fasting is usually 2 to 4 hours for food, not 24. (CCI CCT outline A1.)'},
+  {qid:'W8Q2-PA3',qtype:'mcq',exam:'CCT',topic:'Pre-Patient-ID',
+   stem:'Which method of identifying a patient before an ECG meets the two-identifier standard?',
+   opts:[
+   {id:'a',text:'Ask "Are you Mr. Jones?" and wait for the patient to agree'},
+   {id:'b',text:'Have the patient state name and date of birth; match both to the order'},
+   {id:'c',text:'Check the room and bed number on the work list, then the name on the door sign'},
+   {id:'d',text:'Read the name on the sign above the bed to the patient'}],
+   correct:'b',
+   explain:'The Joint Commission\'s patient safety goal calls for two person-specific identifiers, such as name and date of birth, never the room number. Asking the patient to state them avoids a yes to a leading question. (CCI CCT outline A2.)'},
+  {qid:'W8Q2-PA4',qtype:'mcq',exam:'CCT',topic:'Pre-Patient-ID',
+   stem:'An unconscious patient in the ED has no name yet and needs a stat ECG. How should the tracing be identified?',
+   opts:[
+   {id:'a',text:'Use the temporary name and number the ED assigned, confirmed with the nurse'},
+   {id:'b',text:'Leave the ID blank and add it once the name is known'},
+   {id:'c',text:'Enter the name a family member gives you at the bedside, then correct it later'},
+   {id:'d',text:'Label it with the room number until registration finishes'}],
+   correct:'a',
+   explain:'Unidentified patients get a temporary registration (alias name and medical record number). Using it keeps the ECG attached to the right record; a blank or room-only label risks a mismatch. (CCI CCT outline A2.)'},
+  {qid:'W8Q2-PA5',qtype:'mcq',exam:'CCT',topic:'Pre-Consent',
+   stem:'You tell an alert adult that an ECG has been ordered, and the patient lies back and opens the gown for the electrodes. This is an example of:',
+   opts:[
+   {id:'a',text:'Expressed written consent'},
+   {id:'b',text:'Proxy consent'},
+   {id:'c',text:'Informed consent'},
+   {id:'d',text:'Implied consent'}],
+   correct:'d',
+   explain:'Implied consent is shown by actions, such as cooperating with a routine, low-risk test like a resting ECG. Informed (usually written) consent is used for higher-risk tests. (CCI CCT outline A3.)'},
+  {qid:'W8Q2-PA6',qtype:'mcq',exam:'CCT',topic:'Pre-Consent',
+   stem:'Which of these tests usually needs written informed consent before it begins?',
+   opts:[
+   {id:'a',text:'Resting 12-lead ECG'},
+   {id:'b',text:'Two-lead rhythm strip'},
+   {id:'c',text:'Exercise stress test'},
+   {id:'d',text:'Standard 24 hour Holter'}],
+   correct:'c',
+   explain:'Exercise and pharmacologic stress tests carry a small risk of serious events, so labs obtain written informed consent (AHA exercise standards, 2013). Resting ECGs and Holter hookups rely on implied consent. (CCI CCT outline A3.)'},
+  {qid:'W8Q2-PA7',qtype:'mcq',exam:'CCT',topic:'Pre-Precautions',
+   stem:'A patient is on contact precautions for MRSA. Before you enter to do an ECG, you should:',
+   opts:[
+   {id:'a',text:'Wear gloves only, since the ECG touches intact skin'},
+   {id:'b',text:'Hand hygiene, then gown and gloves; use dedicated or disinfected equipment'},
+   {id:'c',text:'Put on an N95 respirator and keep the door closed, since MRSA spreads through the air'},
+   {id:'d',text:'Clean your hands only when you leave the room'}],
+   correct:'b',
+   explain:'Contact precautions mean hand hygiene plus gown and gloves on entry, and equipment that is dedicated to the patient or disinfected after use (CDC isolation guideline, 2007). N95 respirators are for airborne precautions. (CCI CCT outline A4.)'},
+  {qid:'W8Q2-PA8',qtype:'mcq',exam:'CCT',topic:'Pre-Precautions',
+   stem:'A patient on droplet precautions for influenza needs a 12-lead. What protection do you need?',
+   opts:[
+   {id:'a',text:'A gown and gloves, with no mask needed'},
+   {id:'b',text:'An N95 respirator and a negative-pressure room'},
+   {id:'c',text:'No extra protection if the patient wears a mask'},
+   {id:'d',text:'A surgical mask, plus standard precautions'}],
+   correct:'d',
+   explain:'Droplet precautions call for a surgical mask when entering the room or working within close range. N95s and negative pressure are airborne precautions (for example tuberculosis). (CCI CCT outline A4.)'},
+  {qid:'W8Q2-PA9',qtype:'mcq',exam:'CCT',topic:'Pre-Landmarks',
+   stem:'Which landmark do you use to find the 2nd intercostal space, so you can count down to the 4th for V1 and V2?',
+   opts:[
+   {id:'a',text:'The sternal angle (angle of Louis)'},
+   {id:'b',text:'The xiphoid process'},
+   {id:'c',text:'The suprasternal notch'},
+   {id:'d',text:'The nipple line'}],
+   correct:'a',
+   explain:'The second rib joins the sternum at the sternal angle; the space just below it is the 2nd intercostal space. Counting down from there finds the 4th space for V1 and V2. The nipple is not a reliable landmark. (CCI CCT outline A6.)'},
+  {qid:'W8Q2-PA10',qtype:'mcq',exam:'CCT',topic:'Pre-Positioning',
+   stem:'What is the standard position for a resting 12-lead ECG?',
+   opts:[
+   {id:'a',text:'Sitting upright with the feet hanging over the edge'},
+   {id:'b',text:'Lying on the left side with the knees bent'},
+   {id:'c',text:'Supine and relaxed, arms at the sides, legs uncrossed'},
+   {id:'d',text:'Supine with the arms raised above the head'}],
+   correct:'c',
+   explain:'A resting ECG is recorded supine with the limbs relaxed and supported. Position changes the QRS axis and voltage, so any other position must be noted on the tracing. (CCI CCT outline A7.)'}
+ ]
+];
+
+// CARRY_POOL — gap bonus questions (12-lead interpretation depth)
+const CARRY_POOL_RAW=[
+  {qid:'W8Q2-CF1',qtype:'mcq',exam:'BOTH',topic:'Axis-Method',
+   stem:'The hexaxial reference system uses 6 limb leads equally spaced 30° apart. If a QRS is MOST positive in Lead III (+120°) and isoelectric in aVR (−150°/+210°), the axis is approximately:',
+   opts:[
+     {id:'a',text:'+120° — the most positive lead points toward the axis'},
+     {id:'b',text:'+90° — Lead aVF is perpendicular to aVR so axis must be +90°'},
+     {id:'c',text:'−60° — the isoelectric aVR means the axis is perpendicular to aVR (at −60°/+120°); Lead III most positive confirms +120° but the isoelectric to aVR (perpendicular at −60°/+120°) confirms the axis is at +120°'},
+     {id:'d',text:'0° — only Lead I can determine the axis'}
+   ],
+   correct:'a',
+   explain:'Axis determination method: the axis points toward the most positive lead. Lead III at +120° being the most positive means the mean QRS vector points toward +120°. Confirmation: the perpendicular to +120° is +30°/−150° (Lead aVR at approximately −150° becomes isoelectric when the axis is perpendicular to it at +120°). Both methods agree: axis ≈ +120° = RIGHT AXIS DEVIATION. This systematic approach (find most positive lead + confirm with isoelectric lead) works for any axis calculation.'},
+  {qid:'W8Q2-CF2',qtype:'mcq',exam:'CCT',topic:'LVH-Differential',
+   stem:'A 25-year-old marathon runner has: SV1+RV5 = 42mm, no strain pattern, no LAE, normal QRS duration, normal P waves, and is asymptomatic. The MOST appropriate interpretation is:',
+   opts:[
+     {id:'a',text:'LVH requiring immediate echocardiogram and cardiology referral — isolated high voltage without strain, LAE, or symptoms in a healthy young endurance athlete is physiologic remodeling; immediate referral without other concerning features would be over-medicalization of a normal adaptation'},
+     {id:'b',text:'Athletic heart: physiologic LV enlargement from endurance training produces high voltage; without strain, LAE, symptoms, or family history of sudden death, this is a normal adaptation — no pathological concern without other features'},
+     {id:'c',text:'Hyperkalemia — hyperkalemia produces peaked T waves, wide QRS, and PR prolongation, not isolated high QRS voltage; a healthy young athlete's ECG with high voltage alone does not warrant electrolyte workup without symptoms'},
+     {id:'d',text:'Hypertrophic cardiomyopathy (HCM) — HCM typically produces prominent septal Q waves, asymmetric repolarization, and often ST changes or giant T inversions; isolated high voltage meeting Sokolow-Lyon criteria without these features in an athlete is more likely physiologic than HCM'}
+   ],
+   correct:'b',
+   explain:'"Athletic heart": endurance training (marathon, cycling, swimming) causes physiologic cardiac adaptation — increased wall thickness and chamber size from volume and pressure overload of training. ECG features of athletic heart: high QRS voltage (meets LVH criteria), sinus bradycardia, early repolarization, incomplete RBBB, tall T waves. These are BENIGN. Red flags distinguishing pathological LVH (HCM, true hypertensive LVH) from athletic heart: strain pattern (T inversions in lateral leads), LAE, asymmetric hypertrophy on echo, family history of sudden cardiac death, symptoms (syncope, palpitations), abnormal T-wave inversions in multiple leads. Without red flags: reassure, no treatment.'},
+  {qid:'W8Q2-CF3',qtype:'mcq',exam:'BOTH',topic:'BBB-Comparison',
+   stem:'Which statement BEST differentiates LBBB from RBBB on 12-lead ECG?',
+   opts:[
+     {id:'a',text:'LBBB has a wide QRS and RBBB does not — QRS width only differentiates them'},
+     {id:'b',text:'LBBB: W in V1 (QS/rS) + M in V6 (broad R, no q); RBBB: M in V1 (RSR\') + W in V6 (terminal S) — the "WILLIAM MoRRoW" mnemonic'},
+     {id:'c',text:'LBBB causes LAD and RBBB causes RAD — axis alone differentiates them'},
+     {id:'d',text:'LBBB has ST elevation in V1 and RBBB has ST depression in V1 — ST changes in V1 determine the type'}
+   ],
+   correct:'b',
+   explain:'"WILLIAM MoRRoW" mnemonic: WiLLiaM = LBBB: W-shape in V1 (QS or rS pattern — deep and negative), M-shape in V6 (broad, monophasic, tall R wave). MoRRoW = RBBB: M-shape in V1 (RSR\' — tall, notched, "rabbit ears"), W-shape in V6 (rS pattern with wide terminal S). Both have wide QRS ≥0.12s. Axis: LBBB → LAD or normal (usually); RBBB → normal axis (the right bundle block alone does NOT cause RAD — if RAD is present with RBBB, consider bifascicular block with LPFB). ST changes: LBBB → ST elevation in V1-V2 (expected); RBBB → T inversions in V1-V3 (expected). The key differentiator: WHERE is the M (RSR\')? V1 = RBBB; V6 = LBBB.'},
+  {qid:'W8Q2-CF4',qtype:'mcq',exam:'CRAT',topic:'12-Lead-Technician',
+   stem:'A patient\'s 12-lead shows Lead I completely inverted (negative P, QRS, and T), Lead aVR unexpectedly upright, and R-wave amplitude decreasing from V1 to V6. Lead II looks like normal Lead III and vice versa. What is the MOST likely explanation?',
+   opts:[
+     {id:'a',text:'Complete heart block — complete heart block produces independent P and QRS rates with no relationship; Lead I inversion here with otherwise consistent P-QRS-T morphology represents a systematic electrode issue, not AV dissociation'},
+     {id:'b',text:'Right arm/left arm electrode reversal (RA-LA swap) — swapping the right and left arm electrodes inverts Lead I, makes Lead III look like Lead II (and vice versa), and causes aVR and aVL to swap; importantly, the precordial R-wave progression is NORMAL (unlike dextrocardia)'},
+     {id:'c',text:'Dextrocardia — dextrocardia inverts Lead I AND shows decreasing precordial R-wave progression (R waves get smaller from V1 to V6 instead of larger); normal precordial R-wave progression rules out dextrocardia and points to limb lead reversal instead'},
+     {id:'d',text:'Pacemaker artifact — pacing spikes produce consistent spike-to-QRS intervals and a paced morphology (LBBB pattern for RV pacing); there are no pacing spikes described here, and limb lead inversion from lead reversal is a distinct pattern'}
+   ],
+   correct:'b',
+   explain:'RA-LA electrode reversal (most common limb lead placement error): (1) Lead I inverts completely (negative P, QRS, T) — because Lead I = LA minus RA, swapping them inverts the signal; (2) Leads II and III swap (Lead II looks like Lead III and vice versa); (3) aVR and aVL swap (aVR unexpectedly upright); (4) PRECORDIAL LEADS ARE NORMAL (R-wave progression is preserved V1→V6). This last point differentiates RA-LA reversal from dextrocardia: in dextrocardia, R-wave DECREASES V1→V6 (the LV moves away from the precordials); in RA-LA reversal, precordials are unaffected. The technician should ALWAYS check electrode placement before concluding pathology from Lead I inversion. Correct the placement and repeat the ECG.'}
+];
+
+// ═══════════════════════════════════════════════════════
+// SHUFFLE & BUILD — apply shuffle on page load
+// ═══════════════════════════════════════════════════════
+const PATIENTS = PATIENTS_RAW.map(pt=>({
+  ...pt,
+  questions: shuffle(pt.questions).map(q=>{
+    const shuffledOpts = shuffle(q.opts);
+    return {...q, opts: shuffledOpts};
+  })
+}));
+
+let carryForwardQs = [];
+
+// ═══════════════════════════════════════════════════════
+// STATE & DB
+// ═══════════════════════════════════════════════════════
+let currentPatient=0, answers={}, submitted=false, db=null;
+
+async function initDB(){
+  try{
+    const d = await claude.use('db');
+    db = d;
+  }catch(e){}
+  // Load carry-forward topics from DB
+  if(db){
+    try{
+      const cfSnap = await db.collection('carry_forward').list().catch(()=>null);
+      if(cfSnap && cfSnap.docs && cfSnap.docs.length>0){
+        const topicsWithMisses = cfSnap.docs.map(d=>d.id);
+        // Surface relevant CARRY_POOL questions
+        const pool = shuffle([...CARRY_POOL_RAW]);
+        carryForwardQs = pool.filter(q=>topicsWithMisses.includes(q.topic)||true).slice(0,2).map(q=>{
+          const shuffledOpts = shuffle(q.opts);
+          return {...q, opts: shuffledOpts};
+        });
+      }
+    }catch(e){}
+  }
+  renderWard();
+  showPatient(0);
+  document.getElementById('loading').style.display='none';
+}
+
+function renderWard(){
+  const g=document.getElementById('ward-grid');
+  g.innerHTML=PATIENTS.map((p,i)=>{
+    const ans=p.questions.filter(q=>answers[q.qid]!==undefined).length;
+    const done=ans===p.questions.length;
+    return `<div class="ward-pt ${done?'done':''} ${i===currentPatient?'active':''}" onclick="showPatient(${i})">
+      <div class="pt-id">${p.id}</div>
+      <div class="pt-name" style="color:${p.color}">${p.dx.split('(')[0].trim()}</div>
+      <div class="pt-dx">Axis: ${p.strip.axis.split('—')[0]||p.strip.axis}</div>
+      <div class="pt-status" style="color:${done?'var(--green)':'var(--fg3)'}">${ans}/${p.questions.length} answered</div>
+    </div>`;
+  }).join('');
+}
+
+function buildLeads(type,color){
+  let leads;
+  if(type==='normal') leads=genNormalAxis();
+  else if(type==='lad') leads=genLAD();
+  else if(type==='rad') leads=genRAD();
+  else if(type==='lbbb') leads=genLBBB();
+  else if(type==='rbbb') leads=genRBBB();
+  else if(type==='lvh') leads=genLVH();
+  else leads=genNormalAxis();
+  return renderLeadGrid(leads,color);
+}
+
+function showPatient(idx){
+  currentPatient=idx;
+  const p=PATIENTS[idx];
+  document.getElementById('ward-overview').style.display='none';
+  const cfArea=document.getElementById('cf-area');
+  // Show carry-forward bonus questions on last patient
+  if(idx===PATIENTS.length-1 && carryForwardQs.length>0){
+    cfArea.style.display='block';
+    cfArea.innerHTML=`<div class="cf-banner">🔁 <strong>Carry-Forward Bonus</strong> — Topics flagged from prior sessions appear below. Clear 2 consecutive correct answers to dismiss.</div>
+    ${carryForwardQs.map((q,qi)=>{
+      const ec=q.exam==='CRAT'?'crat-q':q.exam==='CCT'?'cct-q':'both-q';
+      const tc=q.exam==='CRAT'?'tag-crat':q.exam==='CCT'?'tag-cct':'tag-both';
+      const optsHTML=q.opts.map(o=>`
+        <div class="opt" id="opt-${q.qid}-${o.id}" onclick="selectOpt('${q.qid}','${o.id}')">
+          <span class="opt-letter">${o.id.toUpperCase()}</span><span>${o.text}</span>
+        </div>`).join('');
+      return `<div class="q-block ${ec}">
+        <div class="q-num">CF${qi+1} <span class="q-exam-tag ${tc}">[${q.exam}]</span> <span style="color:var(--indigo);font-size:9px">CARRY-FORWARD · ${q.topic}</span></div>
+        <div class="q-stem">${q.stem}</div>
+        <div class="options" id="opts-${q.qid}">${optsHTML}</div>
+      </div>`;
+    }).join('')}`;
+    carryForwardQs.forEach(q=>{if(answers[q.qid]!==undefined)restoreOpt(q.qid,answers[q.qid]);});
+  } else {
+    cfArea.style.display='none';
+  }
+  const area=document.getElementById('patient-area');
+  area.style.display='block';
+  const qsHTML=p.questions.map((q,qi)=>{
+    const ec=q.exam==='CRAT'?'crat-q':q.exam==='CCT'?'cct-q':'both-q';
+    const tc=q.exam==='CRAT'?'tag-crat':q.exam==='CCT'?'tag-cct':'tag-both';
+    const optsHTML=q.opts.map(o=>`
+      <div class="opt" id="opt-${q.qid}-${o.id}" onclick="selectOpt('${q.qid}','${o.id}')">
+        <span class="opt-letter">${o.id.toUpperCase()}</span><span>${o.text}</span>
+      </div>`).join('');
+    return `<div class="q-block ${ec}">
+      <div class="q-num">Q${qi+1} <span class="q-exam-tag ${tc}">[${q.exam}]</span> <span style="color:var(--fg3);font-size:9px">${q.topic}</span></div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options" id="opts-${q.qid}">${optsHTML}</div>
+    </div>`;
+  }).join('');
+  area.innerHTML=`<div class="patient-card">
+    <div class="patient-header">
+      <div class="pt-info">
+        <div class="pt-id-large">${p.id}</div>
+        <div class="pt-name-large" style="color:${p.color}">${p.dx}</div>
+        <div style="font-size:12px;color:var(--fg2);margin-top:4px">${p.age}${p.sex==='M'?'yo M':'yo F'} · ${p.cc}</div>
+        <div class="pt-vital-row">
+          <div class="vital"><span class="vital-label">HR</span><span class="vital-val">${p.vitals.hr}</span></div>
+          <div class="vital"><span class="vital-label">BP</span><span class="vital-val">${p.vitals.bp}</span></div>
+          <div class="vital"><span class="vital-label">SpO₂</span><span class="vital-val">${p.vitals.spo2}</span></div>
+          <div class="vital"><span class="vital-label">RR</span><span class="vital-val">${p.vitals.rr}/min</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip-container">
+      <div class="strip-label">12-Lead ECG  <span>DIAGNOSTIC QUALITY</span></div>
+      ${buildLeads(p.stripType,p.stripColor)}
+    </div>
+    <div class="strip-info">
+      <div class="strip-detail"><span class="sd-label">Rate</span><span class="sd-val">${p.strip.rate}</span></div>
+      <div class="strip-detail"><span class="sd-label">Axis</span><span class="sd-val">${p.strip.axis}</span></div>
+      <div class="strip-detail"><span class="sd-label">PR</span><span class="sd-val">${p.strip.pr}</span></div>
+      <div class="strip-detail"><span class="sd-label">QRS</span><span class="sd-val">${p.strip.qrs}</span></div>
+      <div class="strip-detail"><span class="sd-label">QT</span><span class="sd-val">${p.strip.qt}</span></div>
+    </div>
+    <div class="questions">
+      <div class="section-header">📋 Assessment Questions</div>
+      ${qsHTML}
+    </div>
+  </div>`;
+  p.questions.forEach(q=>{if(answers[q.qid]!==undefined)restoreOpt(q.qid,answers[q.qid]);});
+  updateNav();renderWard();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showWard(){
+  document.getElementById('ward-overview').style.display='block';
+  document.getElementById('patient-area').innerHTML='';
+  document.getElementById('cf-area').style.display='none';
+  updateNav();renderWard();
+}
+
+function restoreOpt(qId,sel){
+  document.querySelectorAll(`#opts-${qId} .opt`).forEach(el=>{
+    const eid=el.id.split('-').pop();
+    el.className='opt'+(eid===sel?' selected':'');
+  });
+}
+
+function selectOpt(qId,optId){
+  if(submitted)return;
+  answers[qId]=optId;
+  document.querySelectorAll(`#opts-${qId} .opt`).forEach(el=>{
+    const eid=el.id.split('-').pop();
+    el.className='opt'+(eid===optId?' selected':'');
+  });
+  updateNav();renderWard();
+}
+
+function prevPatient(){if(currentPatient>0)showPatient(currentPatient-1);}
+function nextPatient(){if(currentPatient<PATIENTS.length-1)showPatient(currentPatient+1);}
+
+function updateNav(){
+  const allQs=[...PATIENTS.flatMap(p=>p.questions),...carryForwardQs];
+  const total=allQs.length;
+  const ans=Object.keys(answers).length;
+  document.getElementById('btn-prev').disabled=currentPatient===0;
+  document.getElementById('btn-next').disabled=currentPatient===PATIENTS.length-1;
+  document.getElementById('q-counter').textContent=`${ans}/${total} answered`;
+  document.getElementById('prog-text').textContent=`Patient ${currentPatient+1} of ${PATIENTS.length}`;
+  document.getElementById('prog-fill').style.width=(ans/total*100)+'%';
+  const sub=document.getElementById('btn-submit'),nxt=document.getElementById('btn-next');
+  if(ans===total){sub.style.display='block';nxt.style.display='none';}
+  else{sub.style.display='none';nxt.style.display='block';}
+}
+
+function scaleScore(pct){return Math.round(100+(pct/100)*800);}
+
+function submitExam(){
+  submitted=true;
+  document.getElementById('main-content').style.display='none';
+  document.getElementById('nav-bar').style.display='none';
+  const panel=document.getElementById('results-panel');
+  panel.style.display='block';
+  let total=0,correct=0,cratT=0,cratC=0,cctT=0,cctC=0,bothT=0,bothC=0;
+  let misses=[],wrongQs=[];
+  PATIENTS.forEach(p=>p.questions.forEach(q=>{
+    total++;
+    const sel=answers[q.qid],ok=sel===q.correct;
+    if(ok)correct++;
+    if(q.exam==='CRAT'){cratT++;if(ok)cratC++;}
+    else if(q.exam==='CCT'){cctT++;if(ok)cctC++;}
+    else{bothT++;if(ok)bothC++;}
+    if(!ok){misses.push({topic:q.topic,exam:q.exam});wrongQs.push({q,sel,pt:p.dx});}
+  }));
+  const pct=Math.round(correct/total*100);
+  const cratPct=cratT>0?Math.round(cratC/cratT*100):null;
+  const cctPct=cctT>0?Math.round(cctC/cctT*100):null;
+  const bothPct=bothT>0?Math.round(bothC/bothT*100):null;
+  const blendCrat=cratPct!==null?(bothPct!==null?Math.round((cratPct+bothPct)/2):cratPct):bothPct;
+  const blendCCT=cctPct!==null?(bothPct!==null?Math.round((cctPct+bothPct)/2):cctPct):bothPct;
+  const cratScore=blendCrat!==null?scaleScore(blendCrat):null;
+  const cctScore=blendCCT!==null?scaleScore(blendCCT):null;
+  saveResult({total,correct,pct,cratC,cratT,cctC,cctT,bothC,bothT,misses});
+  const sc=s=>s>=650?'pass':s>=550?'warn':'fail';
+  const sg=s=>s>=650?'var(--green)':s>=550?'var(--orange)':'var(--red)';
+  const missGroups={};
+  misses.forEach(m=>{if(!missGroups[m.topic])missGroups[m.topic]={count:0,exam:m.exam};missGroups[m.topic].count++;});
+  const reviewHTML=wrongQs.map(({q,sel,pt})=>{
+    const selOpt=q.opts.find(o=>o.id===sel);
+    const corrOpt=q.opts.find(o=>o.id===q.correct);
+    return `<div class="review-q">
+      <div style="font-size:11px;color:var(--fg2);margin-bottom:4px">${pt} · <span class="q-exam-tag tag-${q.exam.toLowerCase()}">[${q.exam}]</span> ${q.topic}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">${q.stem}</div>
+      <div class="review-your">✗ Your answer: ${selOpt?selOpt.id.toUpperCase()+'. '+selOpt.text:'(unanswered)'}</div>
+      <div class="review-correct">✓ Correct: ${corrOpt?corrOpt.id.toUpperCase()+'. '+corrOpt.text:q.correct}</div>
+      <div class="review-explain">${q.explain}</div>
+    </div>`;
+  }).join('');
+  panel.innerHTML=`
+  <div class="result-card">
+    <div style="font-size:22px;font-weight:800;margin-bottom:6px">📊 W8Q2 — 12-Lead ECG Ward Results</div>
+    <div style="font-size:13px;color:var(--fg2);margin-bottom:12px">${new Date().toLocaleDateString()} · ${total} questions · End-of-exam grading</div>
+    <div class="score-row">
+      <div class="score-box">
+        <div class="score-val">${pct}%</div>
+        <div class="score-label">Overall</div>
+        <div class="score-sub">${correct}/${total} correct</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cratScore?sg(cratScore):'var(--fg3)'}">${cratScore||'—'}</div>
+        <div class="score-label">CRAT Readiness</div>
+        <div class="score-sub ${cratScore?sc(cratScore):''}">${blendCrat!==null?blendCrat+'% raw':''}</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cctScore?sg(cctScore):'var(--fg3)'}">${cctScore||'—'}</div>
+        <div class="score-label">CCT Readiness</div>
+        <div class="score-sub">${blendCCT!==null?blendCCT+'% raw':''}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--fg2)">Scaled score: 100+(pct/100)×800 · Passing = 650/900</div>
+  </div>
+  ${misses.length?`<div class="result-card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">🔁 Carry-Forward Topics (${misses.length})</div>
+    ${Object.entries(missGroups).map(([t,m])=>`<div class="miss-item">
+      <span class="miss-topic">${t}</span>
+      <span class="q-exam-tag tag-${m.exam.toLowerCase()}" style="font-size:10px;padding:2px 6px;border-radius:4px">[${m.exam}]</span>
+      <span style="font-size:11px;color:var(--fg2)">×${m.count}</span>
+    </div>`).join('')}
+  </div>`:`<div class="result-card" style="border-color:var(--green)"><div style="font-size:16px;font-weight:700;color:var(--green)">🏆 Perfect Score! No carry-forward topics.</div></div>`}
+  ${wrongQs.length?`<div class="result-card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">📖 Review — Missed Questions</div>
+    ${reviewHTML}
+  </div>`:''}
+  <div style="text-align:center;padding:16px">
+    <button class="btn btn-gold btn-lg" onclick="restartExam()">🔄 Restart Ward</button>
+  </div>`;
+}
+
+async function restartExam(){
+  answers={};submitted=false;currentPatient=0;
+  await saveDB();
+  document.getElementById('results-panel').style.display='none';
+  document.getElementById('results-panel').innerHTML='';
+  document.getElementById('main-content').style.display='block';
+  document.getElementById('nav-bar').style.display='block';
+  renderWard();showPatient(0);
+}
+
+async function saveResult(d){
+  if(!db)return;
+  try{
+    await db.collection('assessments').doc('W8Q2_'+Date.now()).set({
+      name:'W8Q2',date:new Date().toISOString().split('T')[0],
+      total:d.total,overallPct:d.pct,
+      crat:{correct:d.cratC,total:d.cratT},
+      cct:{correct:d.cctC,total:d.cctT},
+      both:{correct:d.bothC,total:d.bothT}
+    });
+    for(const m of d.misses){
+      const ref=db.collection('carry_forward').doc(m.topic);
+      const ex=await ref.get().catch(()=>null);
+      const cur=(ex&&ex.data())||{exam:m.exam,seen:0,consecutive_correct:0};
+      cur.seen=(cur.seen||0)+1;
+      cur.consecutive_correct=0;
+      await ref.set(cur);
+    }
+    // Clear carry-forward topics where answered correctly
+    for(const q of carryForwardQs){
+      if(answers[q.qid]===q.correct){
+        const ref=db.collection('carry_forward').doc(q.topic);
+        const ex=await ref.get().catch(()=>null);
+        if(ex&&ex.data()){
+          const cur=ex.data();
+          cur.consecutive_correct=(cur.consecutive_correct||0)+1;
+          if(cur.consecutive_correct>=2){await ref.delete();}
+          else{await ref.set(cur);}
+        }
+      }
+    }
+  }catch(e){}
+}
+
+window.addEventListener('DOMContentLoaded',()=>initDB());
+</script>
+
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body></html>

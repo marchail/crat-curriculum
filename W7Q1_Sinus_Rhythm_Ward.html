@@ -1,0 +1,1291 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>W7Q1 — Sinus Rhythm Ward</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --teal:#2ea043;--teal-bg:#0d1f12;--teal-lt:#3fb950;
+  --purple:#a371f7;--purple-bg:#1a0f2e;
+  --blue:#1f6feb;--blue-bg:#0d1926;--blue-lt:#388bfd;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --green:#3fb950;--green-bg:#0d1f12;
+  --gold:#e3b341;
+  color-scheme:dark
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#ffffff;--bg2:#f6f8fa;--bg3:#eaeef2;--border:#d0d7de;
+    --fg:#1f2328;--fg2:#656d76;--fg3:#9ea8b3;
+    --teal:#1a7f37;--teal-bg:#dafbe1;--teal-lt:#1a7f37;
+    --purple:#8250df;--purple-bg:#fbefff;
+    --blue:#0969da;--blue-bg:#ddf4ff;--blue-lt:#0969da;
+    --orange:#9a6700;--orange-bg:#fff8c5;
+    --red:#d1242f;--red-bg:#ffebe9;
+    --green:#1a7f37;--green-bg:#dafbe1;
+    --gold:#9a6700;
+    color-scheme:light
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --teal:#2ea043;--teal-bg:#0d1f12;--teal-lt:#3fb950;
+  --purple:#a371f7;--purple-bg:#1a0f2e;
+  --blue:#1f6feb;--blue-bg:#0d1926;--blue-lt:#388bfd;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --green:#3fb950;--green-bg:#0d1f12;
+  --gold:#e3b341;
+  color-scheme:dark
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+.header{background:var(--bg2);border-bottom:2px solid var(--border);padding:14px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:30}
+.header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;border:1px solid}
+.badge-crat{background:var(--teal-bg);border-color:var(--teal);color:var(--teal)}
+.badge-cct{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+.badge-both{background:var(--orange-bg);border-color:var(--orange);color:var(--orange)}
+.badge-week{background:var(--bg3);border-color:var(--border);color:var(--fg2)}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.progress-text{font-size:12px;color:var(--fg2)}
+.prog-bar{height:4px;background:var(--bg3)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--purple));transition:width .4s ease}
+.main{max-width:900px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.ward-intro{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px}
+.ward-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.ward-sub{font-size:13px;color:var(--fg2);margin-bottom:12px}
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.ward-pt{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border-color .15s}
+.ward-pt:hover{border-color:var(--teal)}
+.ward-pt.active{border-color:var(--teal);background:var(--teal-bg)}
+.ward-pt.done{border-color:var(--green);opacity:.7}
+.pt-id{font-size:11px;font-weight:700;color:var(--fg2);margin-bottom:2px;font-family:monospace}
+.pt-name{font-size:12px;font-weight:600}
+.pt-dx{font-size:11px;color:var(--fg2)}
+.pt-status{font-size:10px;margin-top:4px}
+.patient-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.patient-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pt-info{flex:1}
+.pt-id-large{font-size:11px;font-weight:700;color:var(--fg3);font-family:monospace;margin-bottom:4px}
+.pt-name-large{font-size:18px;font-weight:800;margin-bottom:4px}
+.pt-vitals{font-size:12px;color:var(--fg2);line-height:1.8}
+.pt-vital-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.vital{display:flex;flex-direction:column}
+.vital-label{font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px}
+.vital-val{font-size:14px;font-weight:700}
+.strip-container{background:#000;padding:16px 20px;position:relative;overflow:hidden}
+.strip-label{position:absolute;top:8px;left:16px;font-size:10px;color:#666;font-family:monospace}
+.strip-label span{color:#2ea043}
+.ecg-strip{width:100%;height:80px;display:block}
+.strip-info{padding:8px 20px 12px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:11px;color:var(--fg2);display:flex;gap:16px;flex-wrap:wrap}
+.strip-detail{display:flex;flex-direction:column}
+.sd-label{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--fg3)}
+.sd-val{font-size:12px;font-weight:700;color:var(--fg)}
+.questions{padding:20px}
+.section-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--fg2);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.q-block{margin-bottom:18px;padding:14px 16px;background:var(--bg3);border-radius:8px;border-left:3px solid var(--border)}
+.q-block.crat-q{border-left-color:var(--teal)}
+.q-block.cct-q{border-left-color:var(--purple)}
+.q-block.both-q{border-left-color:var(--orange)}
+.q-block.adaptive-q{border-left-color:var(--gold);background:rgba(227,179,65,0.05)}
+.q-num{font-size:10px;font-weight:700;color:var(--fg3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.q-exam-tag{font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px}
+.tag-crat{background:var(--teal-bg);color:var(--teal)}
+.tag-cct{background:var(--purple-bg);color:var(--purple)}
+.tag-both{background:var(--orange-bg);color:var(--orange)}
+.tag-adaptive{background:rgba(227,179,65,0.15);color:var(--gold)}
+.q-stem{font-size:13px;font-weight:500;margin-bottom:10px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg2);font-size:13px}
+.opt:hover{border-color:var(--blue-lt);background:var(--blue-bg)}
+.opt.selected{border-color:var(--blue-lt);background:var(--blue-bg)}
+.opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.opt-letter{font-weight:800;min-width:16px;color:var(--fg2);font-size:12px}
+.nav-bar{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px max(16px,env(safe-area-inset-left,0px));z-index:20}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;padding:9px 20px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--fg2)}
+.btn-teal{background:var(--teal)}
+.btn-red{background:var(--red)}
+.btn-lg{padding:12px 28px;font-size:14px}
+.spacer{flex:1}
+.results-panel{display:none;padding:24px max(16px,env(safe-area-inset-left,0px));max-width:900px;margin:0 auto}
+.result-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.result-title{font-size:22px;font-weight:800;margin-bottom:6px}
+.score-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.score-box{flex:1;min-width:140px;background:var(--bg3);border-radius:10px;padding:14px 16px;text-align:center}
+.score-val{font-size:30px;font-weight:800}
+.score-label{font-size:11px;color:var(--fg2);margin-top:4px}
+.score-sub{font-size:12px;margin-top:6px;font-weight:700}
+.pass{color:var(--green)}
+.warn{color:var(--orange)}
+.fail{color:var(--red)}
+.miss-list{margin-top:12px}
+.miss-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:6px;margin-bottom:6px;border-left:3px solid var(--red)}
+.miss-topic{font-size:12px;font-weight:600;flex:1}
+.review-q{background:var(--bg3);border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid var(--red)}
+.review-correct{color:var(--green);font-size:12px;font-weight:700;margin-top:6px}
+.review-your{color:var(--red);font-size:12px;margin-top:4px}
+.review-explain{font-size:12px;color:var(--fg2);margin-top:6px;padding:8px;background:var(--bg2);border-radius:4px}
+.loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;font-size:14px;color:var(--fg2)}
+.adaptive-banner{background:rgba(227,179,65,0.1);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--gold)}
+</style>
+
+<div class="loading" id="loading">Preparing patient ward…</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">W7Q1 — Sinus Rhythm Ward</div>
+    <span class="badge badge-week">Week 7 · Quiz 1</span>
+    <span class="badge badge-crat">CRAT</span>
+    <span class="badge badge-cct">CCT</span>
+    <div class="hdr-right">
+      <span class="progress-text" id="prog-text">Patient 1 of 6</span>
+    </div>
+  </div>
+</div>
+<div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+<div class="main" id="main-content">
+  <div class="ward-intro" id="ward-overview">
+    <div class="ward-title">🏥 Sinus Rhythm Ward — 6 Patients</div>
+    <div class="ward-sub">Each patient presents with a distinct sinus rhythm variant. Assess all patients, then submit for grading. Recognition · Mechanism · Application on every case.</div>
+    <div style="font-size:12px;color:var(--fg2);margin-top:8px">⚠️ Answers are locked until <strong>End Exam</strong> — no feedback during assessment.</div>
+    <div id="adaptive-banner-container"></div>
+    <div class="ward-grid" id="ward-grid"></div>
+  </div>
+  <div id="patient-area"></div>
+</div>
+
+<div class="nav-bar" id="nav-bar">
+  <div class="nav-inner">
+    <button class="btn btn-outline" id="btn-prev" onclick="prevPatient()" disabled>← Prev Patient</button>
+    <button class="btn btn-outline" id="btn-ward" onclick="showWard()">Ward View</button>
+    <div class="spacer"></div>
+    <span style="font-size:12px;color:var(--fg2)" id="q-counter"></span>
+    <button class="btn" id="btn-next" onclick="nextPatient()">Next Patient →</button>
+    <button class="btn btn-teal btn-lg" id="btn-submit" onclick="submitExam()" style="display:none">📊 End Exam &amp; Grade</button>
+  </div>
+</div>
+
+<div class="results-panel" id="results-panel"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// FISHER-YATES SHUFFLE
+// ═══════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════════════════
+// RAW PATIENT DATA — options as {id,text}, correct as ID string
+// ═══════════════════════════════════════════════════════
+const PATIENTS_RAW = [
+  {
+    id: 'A1',
+    name: 'Patient A1',
+    age: 68, sex: 'M',
+    dx: 'Normal Sinus Rhythm',
+    cc: 'Routine cardiac monitoring, pre-op clearance',
+    vitals: { hr: 72, bp: '128/78', spo2: '98%', rr: 16 },
+    strip: { rate: 72, rhythm: 'Regular', p: 'Upright, uniform, precede every QRS', pr: '0.16s', qrs: '0.08s', qt: '0.40s', axis: 'Normal' },
+    stripType: 'nsr',
+    color: '#2ea043',
+    questions: [
+      {
+        qid:'W7Q1-A1', exam:'CRAT', qtype:'mcq', domain:2,
+        topic:'NSR-criteria',
+        stem:'Patient A1\'s rhythm strip shows a rate of 72 bpm with uniform P waves before every QRS. The PR interval is 0.16s and QRS is 0.08s. Which statement BEST defines Normal Sinus Rhythm (NSR)?',
+        opts:[
+          {id:'a', text:'Rate 60–100 bpm, regular rhythm, P wave precedes every QRS, PR 0.12–0.20s, QRS <0.12s'},
+          {id:'b', text:'Rate 50–110 bpm, regular rhythm, P wave present, PR <0.24s'},
+          {id:'c', text:'Rate 60–100 bpm, irregular rhythm, P wave precedes every QRS, PR <0.20s'},
+          {id:'d', text:'Rate 60–100 bpm, regular rhythm, QRS <0.10s regardless of P wave'}
+        ],
+        correct:'b',
+        explain:'NSR requires all five criteria: rate 60–100 bpm, regular rhythm, upright P wave preceding every QRS in lead II, PR interval 0.12–0.20s, and QRS <0.12s. All five must be met.'
+      },
+      {
+        qid:'W7Q1-A2', exam:'CCT', qtype:'mcq', domain:2,
+        topic:'NSR-criteria',
+        stem:'On a standard 12-lead ECG, in which lead should P waves be MOST clearly upright and uniform to confirm sinus origin?',
+        opts:[
+          {id:'a', text:'Lead aVR'},
+          {id:'b', text:'Lead V1'},
+          {id:'c', text:'Lead II'},
+          {id:'d', text:'Lead V5'}
+        ],
+        correct:'c',
+        explain:'Lead II is oriented parallel to the axis of the SA node → AV node conduction path. P waves are most upright and uniform in lead II when rhythm originates from the SA node.'
+      },
+      {
+        qid:'W7Q1-A3', exam:'CRAT', qtype:'mcq', domain:2,
+        topic:'NSR-rate-calculation',
+        stem:'Patient A1\'s strip is running at 72 bpm. Using the 1500 method on a 25 mm/s strip, the R-R interval measures 20 small boxes. What is the calculated rate?',
+        opts:[
+          {id:'a', text:'75 bpm'},
+          {id:'b', text:'60 bpm'},
+          {id:'c', text:'80 bpm'},
+          {id:'d', text:'100 bpm'}
+        ],
+        correct:'a',
+        explain:'1500 method: 1500 ÷ R-R (small boxes) = rate. 1500 ÷ 20 = 75 bpm. Close to the monitor display of 72 bpm — minor variation is normal.'
+      },
+      {
+        qid:'W7Q1-A4', exam:'BOTH', qtype:'mcq', domain:2,
+        topic:'NSR-criteria',
+        stem:'Which finding would IMMEDIATELY disqualify a rhythm from being called NSR?',
+        opts:[
+          {id:'a', text:'PR interval of 0.18s'},
+          {id:'b', text:'Heart rate of 88 bpm'},
+          {id:'c', text:'QRS duration of 0.10s'},
+          {id:'d', text:'Absent P wave before the 3rd QRS complex'}
+        ],
+        correct:'d',
+        explain:'NSR requires a P wave before EVERY QRS. A missing P wave before any QRS breaks the NSR criteria — that complex is either junctional or ventricular in origin.'
+      },
+      {
+        qid:'W7Q1-A5', exam:'CRAT', qtype:'mcq', domain:3,
+        topic:'lead-placement-3lead',
+        stem:'You are placing a 3-lead monitor on Patient A1 for continuous monitoring. Where is the RA (right arm/white) electrode correctly placed?',
+        opts:[
+          {id:'a', text:'Right lower rib cage'},
+          {id:'b', text:'Right side, below the clavicle'},
+          {id:'c', text:'Left midclavicular line, 4th intercostal space'},
+          {id:'d', text:'Left side, below the clavicle'}
+        ],
+        correct:'b',
+        explain:'Standard limb lead placement for continuous monitoring: RA (white) → right infraclavicular area; LA (black) → left infraclavicular area; LL (red) → left lower thorax or upper abdomen. This produces leads I, II, III.'
+      },
+      {
+        qid:'W7Q1-A6', exam:'CCT', qtype:'mcq', domain:5,
+        topic:'documentation-standards',
+        stem:'After confirming NSR on Patient A1\'s strip, what is the MINIMUM documentation a cardiac technician must include when reporting a normal rhythm?',
+        opts:[
+          {id:'a', text:'Rate and rhythm only — normal findings require no further documentation'},
+          {id:'b', text:'Rate, rhythm, P-wave morphology, PR interval, QRS duration'},
+          {id:'c', text:'Rate, rhythm, and a note that the physician was notified'},
+          {id:'d', text:'Rhythm name only if normal'}
+        ],
+        correct:'b',
+        explain:'Even for normal rhythms, complete documentation includes: rate, rhythm regularity, P-wave description, PR interval, QRS duration, and any notable findings. Incomplete documentation is a liability and a scope-of-practice violation.'
+      }
+    ]
+  },
+  {
+    id: 'B2',
+    name: 'Patient B2',
+    age: 74, sex: 'F',
+    dx: 'Sinus Bradycardia',
+    cc: 'Dizziness and near-syncope, on metoprolol 50mg daily',
+    vitals: { hr: 44, bp: '102/60', spo2: '96%', rr: 14 },
+    strip: { rate: 44, rhythm: 'Regular', p: 'Upright, precede every QRS', pr: '0.18s', qrs: '0.08s', qt: '0.46s (prolonged at slow rate)', axis: 'Normal' },
+    stripType: 'brady',
+    color: '#388bfd',
+    questions: [
+      {
+        qid:'W7Q1-B1', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'Patient B2\'s monitor shows a rate of 44 bpm, regular, upright P waves preceding every QRS, PR 0.18s, QRS 0.08s. Which rhythm does this BEST describe?',
+        opts:[
+          {id:'a', text:'Junctional rhythm'},
+          {id:'b', text:'Second-degree AV block Mobitz I'},
+          {id:'c', text:'Sinus bradycardia'},
+          {id:'d', text:'Idioventricular rhythm'}
+        ],
+        correct:'c',
+        explain:'Sinus bradycardia: rate <60 bpm, regular, P wave before every QRS (sinus origin), PR 0.12–0.20s, QRS <0.12s. All criteria met. Junctional rhythm has inverted or absent P waves; AV block II has dropped QRS complexes.'
+      },
+      {
+        qid:'W7Q1-B2', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'What is the PRIMARY pacemaker site in sinus bradycardia, and why is the rate slowed?',
+        opts:[
+          {id:'a', text:'SA node — the SA node fires at a rate below 60 bpm due to increased vagal tone or intrinsic depression'},
+          {id:'b', text:'AV node — increased vagal tone slows conduction through the AV node'},
+          {id:'c', text:'Purkinje fibers — the ventricles take over when the SA node fails'},
+          {id:'d', text:'AV node — sympathetic withdrawal decreases nodal automaticity'}
+        ],
+        correct:'a',
+        explain:'In sinus bradycardia the SA node remains the pacemaker but fires <60 bpm. Most commonly caused by increased parasympathetic (vagal) tone, beta-blockers (as in this patient on metoprolol), hypothyroidism, athletic conditioning, or inferior MI.'
+      },
+      {
+        qid:'W7Q1-B3', exam:'BOTH', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'Patient B2\'s rate is 44 bpm and she is symptomatic (dizziness, near-syncope, BP 102/60). As a cardiac technician, your IMMEDIATE action is:',
+        opts:[
+          {id:'a', text:'Administer atropine 0.5mg IV'},
+          {id:'b', text:'Increase her metoprolol dose to stabilize the rhythm'},
+          {id:'c', text:'Prepare for TCP (transcutaneous pacing) without notifying anyone'},
+          {id:'d', text:'Notify the supervising clinician immediately and document the finding'}
+        ],
+        correct:'d',
+        explain:'Cardiac technician scope: recognize the rhythm, assess for symptoms, notify the supervising clinician, and document. You do NOT administer drugs or initiate TCP. The physician/ACLS team manages treatment after your notification.'
+      },
+      {
+        qid:'W7Q1-B4', exam:'CCT', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'At a heart rate of 44 bpm, the QT interval appears prolonged at 0.46s. Why does QT naturally lengthen at slower rates?',
+        opts:[
+          {id:'a', text:'Bradycardia causes AV nodal delay, adding time to the QT interval'},
+          {id:'b', text:'Faster rates shorten the action potential; slower rates allow full ventricular repolarization, prolonging QT'},
+          {id:'c', text:'QT is unrelated to heart rate — this is a drug effect'},
+          {id:'d', text:'Slower rates increase conduction through the bundle of His, widening QT'}
+        ],
+        correct:'b',
+        explain:'The QT interval is rate-dependent: it shortens at faster heart rates and lengthens at slower rates because ventricular repolarization takes longer when less calcium/potassium cycling occurs per unit time. QTc (corrected QT) normalizes for this using Bazett\'s formula.'
+      },
+      {
+        qid:'W7Q1-B5', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'Which drug class is MOST commonly associated with symptomatic sinus bradycardia as seen in Patient B2?',
+        opts:[
+          {id:'a', text:'Beta-blockers'},
+          {id:'b', text:'ACE inhibitors'},
+          {id:'c', text:'Calcium channel blockers (dihydropyridines)'},
+          {id:'d', text:'Loop diuretics'}
+        ],
+        correct:'a',
+        explain:'Beta-blockers (like metoprolol) block sympathetic input to the SA node, slowing automaticity and causing bradycardia. Non-dihydropyridine calcium channel blockers (diltiazem, verapamil) also slow the SA node. This patient\'s metoprolol is the likely culprit.'
+      },
+      {
+        qid:'W7Q1-B6', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-bradycardia',
+        stem:'Which variant of sinus bradycardia is MOST common in well-trained athletes at rest?',
+        opts:[
+          {id:'a', text:'Symptomatic sinus bradycardia with hypotension'},
+          {id:'b', text:'Third-degree AV block mistaken for bradycardia'},
+          {id:'c', text:'Asymptomatic sinus bradycardia with rates 40–60 bpm and normal BP — a normal physiologic variant'},
+          {id:'d', text:'Junctional escape rhythm substituting for SA node depression'}
+        ],
+        correct:'c',
+        explain:'Athletes develop enhanced vagal tone at rest, producing asymptomatic sinus bradycardia (often 40–60 bpm) with normal blood pressure. This is a normal physiologic adaptation — not pathologic — and requires no intervention.'
+      }
+    ]
+  },
+  {
+    id: 'C3',
+    name: 'Patient C3',
+    age: 29, sex: 'F',
+    dx: 'Sinus Tachycardia',
+    cc: 'Palpitations and anxiety, HR elevated since morning, temperature 38.9°C',
+    vitals: { hr: 118, bp: '138/88', spo2: '99%', rr: 20 },
+    strip: { rate: 118, rhythm: 'Regular', p: 'Upright, may partially merge with preceding T wave at fast rates', pr: '0.14s', qrs: '0.08s', qt: '0.32s (shortened at fast rate)', axis: 'Normal' },
+    stripType: 'tachy',
+    color: '#f85149',
+    questions: [
+      {
+        qid:'W7Q1-C1', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-tachycardia',
+        stem:'Patient C3 presents with HR 118 bpm, regular, P waves preceding every QRS, PR 0.14s, QRS 0.08s, temp 38.9°C. What rhythm is this?',
+        opts:[
+          {id:'a', text:'Atrial flutter with 2:1 block'},
+          {id:'b', text:'Atrial fibrillation'},
+          {id:'c', text:'Supraventricular tachycardia (AVNRT)'},
+          {id:'d', text:'Sinus tachycardia'}
+        ],
+        correct:'d',
+        explain:'Sinus tachycardia: rate >100 bpm (up to ~180), regular, sinus P wave before every QRS, PR and QRS normal. Fever is a classic physiologic cause. SVT/AVNRT typically has abrupt onset/offset and rates >150. AFib is irregularly irregular with no defined P waves.'
+      },
+      {
+        qid:'W7Q1-C2', exam:'BOTH', qtype:'mcq', domain:1,
+        topic:'sinus-tachycardia',
+        stem:'At a rate of 118 bpm, the P wave begins to merge with the preceding T wave on the strip. What is the clinical significance of this finding?',
+        opts:[
+          {id:'a', text:'This indicates WPW syndrome with accessory pathway conduction'},
+          {id:'b', text:'This is a normal rate-related finding — P waves ride up on T waves as rate increases and the TP segment shortens'},
+          {id:'c', text:'This suggests hyperkalemia causing peaked T waves that obscure P waves'},
+          {id:'d', text:'This indicates AV dissociation'}
+        ],
+        correct:'b',
+        explain:'As heart rate increases, the TP segment (electrical diastole) shortens. At rates >100, P waves begin overlapping with the preceding T wave. This is a rate-related phenomenon, not a pathological one — distinguish it from true P-on-T (R-on-T) which involves ventricular ectopy.'
+      },
+      {
+        qid:'W7Q1-C3', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-tachycardia',
+        stem:'Which of the following is the MOST likely CAUSE of sinus tachycardia in Patient C3?',
+        opts:[
+          {id:'a', text:'Increased vagal tone from vasovagal response'},
+          {id:'b', text:'Beta-blocker toxicity'},
+          {id:'c', text:'Fever causing elevated sympathetic tone and increased SA node automaticity'},
+          {id:'d', text:'Complete AV block with accelerated junctional escape'}
+        ],
+        correct:'c',
+        explain:'Fever increases sympathetic nervous system activity and directly raises SA node automaticity. Each 1°C rise in temperature increases heart rate approximately 8–10 bpm. This patient\'s temp of 38.9°C (1.9°C above normal) accounts for a ~15–19 bpm elevation.'
+      },
+      {
+        qid:'W7Q1-C4', exam:'CCT', qtype:'mcq', domain:1,
+        topic:'sinus-tachycardia',
+        stem:'A key ECG feature distinguishing sinus tachycardia from AVNRT (SVT) is:',
+        opts:[
+          {id:'a', text:'Gradual onset and offset in sinus tachycardia vs. abrupt (paroxysmal) onset/offset in SVT'},
+          {id:'b', text:'QRS width — sinus tachycardia always has wide QRS while SVT is narrow'},
+          {id:'c', text:'P wave axis — both have identical P wave morphology'},
+          {id:'d', text:'Rate — sinus tachycardia cannot exceed 150 bpm'}
+        ],
+        correct:'a',
+        explain:'Sinus tachycardia has a gradual onset (rate ramps up with exertion/fever) and gradual offset. SVT/AVNRT starts and stops abruptly (paroxysmal). Both can share similar rates. Sinus tachycardia can exceed 150 bpm in severe physiologic stress.'
+      },
+      {
+        qid:'W7Q1-C5', exam:'CRAT', qtype:'mcq', domain:5,
+        topic:'notification-chain',
+        stem:'Patient C3\'s rate is 118 bpm and she is symptomatic with palpitations. As a cardiac monitoring technician, you should:',
+        opts:[
+          {id:'a', text:'Administer adenosine to break the tachycardia'},
+          {id:'b', text:'Apply ice to the face to trigger vagal maneuver'},
+          {id:'c', text:'Increase the monitor alarm threshold to 130 bpm so the alarm stops'},
+          {id:'d', text:'Document the rhythm, note the clinical context (fever), and notify the supervising clinician of the sustained tachycardia'}
+        ],
+        correct:'d',
+        explain:'Technician role: recognize, document, and notify. The supervising clinician will determine if the sinus tachycardia is appropriately treating the underlying fever or requires further evaluation. Silencing alarms or performing maneuvers is outside technician scope.'
+      },
+      {
+        qid:'W7Q1-C6', exam:'CCT', qtype:'mcq', domain:4,
+        topic:'12-lead-pericarditis',
+        stem:'On Patient C3\'s 12-lead ECG, the ST segments are diffusely slightly elevated and the PR segment is depressed globally. What condition should be considered?',
+        opts:[
+          {id:'a', text:'STEMI — call cath lab immediately'},
+          {id:'b', text:'Pericarditis — diffuse ST elevation with PR depression is the classic pattern'},
+          {id:'c', text:'Early repolarization variant — only seen in young athletes'},
+          {id:'d', text:'Hyperkalemia causing diffuse ST changes'}
+        ],
+        correct:'b',
+        explain:'Diffuse (not regional) ST elevation combined with PR segment depression is the classic pattern of acute pericarditis. Unlike STEMI, pericarditis elevation is in multiple non-contiguous territories and is often saddle-shaped. Fever is a common precipitant of viral pericarditis.'
+      }
+    ]
+  },
+  {
+    id: 'D4',
+    name: 'Patient D4',
+    age: 55, sex: 'M',
+    dx: 'Sinus Arrhythmia',
+    cc: 'Referred for palpitations; described as "rate going up and down with breathing"',
+    vitals: { hr: '58–76 (varies)', bp: '122/76', spo2: '98%', rr: 16 },
+    strip: { rate: '58–76', rhythm: 'Irregularly regular (phasic with respiration)', p: 'Upright, precede every QRS, morphology consistent', pr: '0.16s', qrs: '0.08s', qt: 'Variable with rate', axis: 'Normal' },
+    stripType: 'arrhythmia',
+    color: '#a371f7',
+    questions: [
+      {
+        qid:'W7Q1-D1', exam:'CRAT', qtype:'mcq', domain:2,
+        topic:'sinus-arrhythmia',
+        stem:'Patient D4\'s strip shows an irregular rhythm where the rate increases during inspiration and decreases during expiration. P waves are uniform and precede every QRS. What is this rhythm?',
+        opts:[
+          {id:'a', text:'Atrial fibrillation'},
+          {id:'b', text:'Second-degree AV block type I (Wenckebach)'},
+          {id:'c', text:'Sinus arrhythmia'},
+          {id:'d', text:'PACs with compensatory pause'}
+        ],
+        correct:'c',
+        explain:'Sinus arrhythmia: irregular R-R intervals that cycle with respiration. The P wave morphology is consistent (same sinus origin), and each P wave precedes a QRS. This is caused by phasic changes in vagal tone with the respiratory cycle — a normal variant, especially in young people and athletes.'
+      },
+      {
+        qid:'W7Q1-D2', exam:'CCT', qtype:'mcq', domain:2,
+        topic:'sinus-arrhythmia',
+        stem:'What is the physiologic mechanism driving respiratory sinus arrhythmia?',
+        opts:[
+          {id:'a', text:'Inspiration increases intrathoracic pressure, compressing the heart and slowing the SA node'},
+          {id:'b', text:'Inspiration reduces vagal tone via the Bainbridge reflex and lung stretch receptors, increasing SA node rate; expiration increases vagal tone, slowing it'},
+          {id:'c', text:'The phrenic nerve directly stimulates the SA node during diaphragm contraction'},
+          {id:'d', text:'Respiratory changes in PaCO2 directly alter SA node action potential threshold'}
+        ],
+        correct:'b',
+        explain:'Inspiration stretches pulmonary stretch receptors → signals via vagus to decrease vagal efferent output → SA node speeds up. Expiration restores vagal tone → SA node slows. This is mediated through the respiratory centers and the baroreceptor reflex arc.'
+      },
+      {
+        qid:'W7Q1-D3', exam:'CRAT', qtype:'mcq', domain:2,
+        topic:'sinus-arrhythmia',
+        stem:'To distinguish sinus arrhythmia from atrial fibrillation on a rhythm strip, the technician should focus on:',
+        opts:[
+          {id:'a', text:'P wave presence and morphology — sinus arrhythmia has consistent P waves before every QRS; AFib has absent defined P waves and chaotic baseline'},
+          {id:'b', text:'QRS width — AFib always has wide QRS while sinus arrhythmia is narrow'},
+          {id:'c', text:'Rate — sinus arrhythmia is always <100 bpm while AFib is always >100 bpm'},
+          {id:'d', text:'PR interval — a constant PR rules out AFib'}
+        ],
+        correct:'a',
+        explain:'The key differentiator: sinus arrhythmia has consistent, upright P waves preceding every QRS with similar morphology. AFib has no discernible P waves — only a chaotic fibrillatory baseline (f waves) — and an irregularly irregular R-R without a consistent pattern.'
+      },
+      {
+        qid:'W7Q1-D4', exam:'BOTH', qtype:'mcq', domain:2,
+        topic:'sinus-arrhythmia',
+        stem:'Patient D4 asks if his "irregular heartbeat" is dangerous. Based on the strip findings, the appropriate response from a cardiac technician is:',
+        opts:[
+          {id:'a', text:'Tell him it is a benign normal variant and he has nothing to worry about'},
+          {id:'b', text:'Tell him AFib is very dangerous and he needs blood thinners immediately'},
+          {id:'c', text:'Order a Holter monitor to evaluate for occult AFib'},
+          {id:'d', text:'Explain that you are not in a position to interpret findings for the patient, but that the supervising clinician will review the strip and discuss results with him'}
+        ],
+        correct:'d',
+        explain:'Cardiac technicians do not interpret or communicate rhythm findings to patients — that is the physician\'s role. The correct response is reassurance that the clinician will review and discuss findings, without offering a diagnosis or prognosis yourself.'
+      },
+      {
+        qid:'W7Q1-D5', exam:'CRAT', qtype:'mcq', domain:2,
+        topic:'sinus-arrhythmia',
+        stem:'The R-R interval in sinus arrhythmia varies by more than _____ between the shortest and longest intervals to be classified as "significant" arrhythmia.',
+        opts:[
+          {id:'a', text:'0.04 seconds (1 small box)'},
+          {id:'b', text:'0.08 seconds (2 small boxes)'},
+          {id:'c', text:'0.12 seconds (3 small boxes)'},
+          {id:'d', text:'0.16 seconds (4 small boxes)'}
+        ],
+        correct:'c',
+        explain:'Sinus arrhythmia is considered clinically significant when the R-R interval variation exceeds 0.12 seconds (3 small boxes at 25mm/s) between the shortest and longest intervals. Lesser variation may be normal rate fluctuation.'
+      },
+      {
+        qid:'W7Q1-D6', exam:'CCT', qtype:'mcq', domain:4,
+        topic:'ambulatory-monitoring-holter',
+        stem:'A Holter monitor is ordered for Patient D4 to document the rate variation over 24 hours. What is the PRIMARY purpose of Holter monitoring in this clinical scenario?',
+        opts:[
+          {id:'a', text:'To administer medication automatically when the rate becomes irregular'},
+          {id:'b', text:'To replace the 12-lead ECG for all cardiac evaluation'},
+          {id:'c', text:'To measure only the QT interval continuously'},
+          {id:'d', text:'To correlate symptoms (palpitations) with rhythm events over a 24-hour period'}
+        ],
+        correct:'d',
+        explain:'Holter monitoring provides continuous 24-hour (or longer) rhythm recording to correlate patient-reported symptoms with rhythm events. In this case, it confirms whether the perceived palpitations correspond to sinus arrhythmia or reveal intermittent dysrhythmias (PACs, AFib). This is the foundational principle of ambulatory cardiac monitoring.'
+      }
+    ]
+  },
+  {
+    id: 'E5',
+    name: 'Patient E5',
+    age: 81, sex: 'M',
+    dx: 'Sinus Arrest / SA Block',
+    cc: 'Found unresponsive × 30s, now alert; home monitor recorded pauses',
+    vitals: { hr: 52, bp: '98/58', spo2: '94%', rr: 15 },
+    strip: { rate: 52, rhythm: 'Irregular — sudden pause >2.5s with no P wave activity', p: 'Absent during pause; resumes with sinus P wave after pause', pr: '0.18s (when present)', qrs: '0.09s (when present)', qt: '0.44s', axis: 'Normal' },
+    stripType: 'arrest',
+    color: '#d29922',
+    questions: [
+      {
+        qid:'W7Q1-E1', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-arrest',
+        stem:'Patient E5\'s strip shows normal P-QRS-T complexes at 52 bpm with a sudden pause of 2.8 seconds during which NO P wave or QRS occurs, followed by resumption of the sinus rhythm. This BEST represents:',
+        opts:[
+          {id:'a', text:'Atrial fibrillation with RVR'},
+          {id:'b', text:'Sinus arrest (SA node failure to fire)'},
+          {id:'c', text:'Mobitz II second-degree AV block'},
+          {id:'d', text:'Ventricular fibrillation with spontaneous conversion'}
+        ],
+        correct:'b',
+        explain:'Sinus arrest: the SA node fails to fire for one or more cycles. The pause contains NO P wave activity (the SA node is simply quiet). The pause length is not a multiple of the basic R-R interval (which would suggest SA exit block). Rhythm resumes when the SA node fires again or an escape beat occurs.'
+      },
+      {
+        qid:'W7Q1-E2', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-arrest',
+        stem:'How does sinus arrest differ from SA exit block on a rhythm strip?',
+        opts:[
+          {id:'a', text:'In sinus arrest, the pause IS an exact multiple of the R-R interval; in SA exit block, it is NOT'},
+          {id:'b', text:'They are identical — the terms are interchangeable'},
+          {id:'c', text:'SA block produces wide QRS complexes; sinus arrest produces narrow QRS'},
+          {id:'d', text:'In sinus arrest, the pause is NOT a multiple of the basic R-R interval; in SA exit block, the pause IS an exact multiple (2×, 3× the R-R interval)'}
+        ],
+        correct:'d',
+        explain:'The critical distinction: SA exit block — the SA node fires but the impulse fails to exit to the atria. The pause is an exact multiple of the basic P-P interval (2×, 3×). Sinus arrest — the SA node never fires. The pause is not a mathematical multiple of the P-P interval.'
+      },
+      {
+        qid:'W7Q1-E3', exam:'BOTH', qtype:'mcq', domain:1,
+        topic:'sinus-arrest',
+        stem:'During the 2.8-second pause in Patient E5\'s strip, no escape beat is seen. What does the ABSENCE of an escape beat suggest?',
+        opts:[
+          {id:'a', text:'This is normal — escape beats only occur in complete AV block'},
+          {id:'b', text:'The patient\'s vagal tone is suppressing all pacemakers temporarily — always benign'},
+          {id:'c', text:'Absence of escape beats confirms this is artifact, not a true rhythm event'},
+          {id:'d', text:'Suppression or failure of subsidiary pacemakers (AV junction, ventricles) in addition to SA node failure — a more concerning finding'}
+        ],
+        correct:'d',
+        explain:'Normally the AV junction (40–60 bpm) or ventricles (20–40 bpm) will generate an escape beat if the SA node pauses. When no escape beat occurs during a pause >2 seconds, it suggests global pacemaker suppression — a more ominous finding suggesting the patient may be at risk for prolonged asystole.'
+      },
+      {
+        qid:'W7Q1-E4', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sinus-arrest',
+        stem:'Patient E5 had a 30-second loss of consciousness. This symptom in the context of sinus arrest and pauses >2.5s is consistent with:',
+        opts:[
+          {id:'a', text:'A panic attack causing hyperventilation and syncope'},
+          {id:'b', text:'Orthostatic hypotension unrelated to the rhythm'},
+          {id:'c', text:'Stokes-Adams attack — syncope caused by sudden reduction in cardiac output from prolonged cardiac pause'},
+          {id:'d', text:'Hypoglycemia mimicking cardiac syncope'}
+        ],
+        correct:'c',
+        explain:'A Stokes-Adams attack (Adams-Stokes syndrome) is syncope or near-syncope caused by a sudden drop in cardiac output from a prolonged cardiac pause (sinus arrest, complete heart block, or VF). The brief loss of consciousness followed by spontaneous recovery is classic when the rhythm resumes.'
+      },
+      {
+        qid:'W7Q1-E5', exam:'CCT', qtype:'mcq', domain:4,
+        topic:'pacemaker-function',
+        stem:'Given Patient E5\'s recurrent symptomatic sinus arrest with no escape beats, the most likely definitive management recommended by the physician would be:',
+        opts:[
+          {id:'a', text:'Increased beta-blocker dose to suppress ectopic firing'},
+          {id:'b', text:'Permanent pacemaker implantation'},
+          {id:'c', text:'Long-term oral atropine supplementation'},
+          {id:'d', text:'Cardioversion to restore sinus rhythm'}
+        ],
+        correct:'b',
+        explain:'Symptomatic sinus arrest with absence of escape beats, especially with syncope, is a Class I indication for permanent pacemaker implantation. The pacemaker provides a reliable backup rate when the SA node fails. Beta-blockers would worsen the bradycardia; atropine is only short-term.'
+      },
+      {
+        qid:'W7Q1-E6', exam:'CRAT', qtype:'mcq', domain:3,
+        topic:'artifact-vs-true-pause',
+        stem:'On reviewing Patient E5\'s telemetry, a colleague suggests the 2.8-second pause might be artifact from a loose electrode. What finding on the strip would CONFIRM it is a true pause rather than artifact?',
+        opts:[
+          {id:'a', text:'The baseline is completely flat during the pause with no isoelectric line'},
+          {id:'b', text:'QRS complexes appear during the pause confirming the heart continued to beat'},
+          {id:'c', text:'The P waves before the pause are wider than normal'},
+          {id:'d', text:'The baseline remains stable (isoelectric) during the pause with the same appearance as surrounding rhythm — suggesting no motion artifact'}
+        ],
+        correct:'d',
+        explain:'True sinus arrest produces a stable, flat isoelectric baseline during the pause — the monitoring system is working and sensing correctly. Artifact typically shows baseline wandering, irregular noise, or completely chaotic signal during the pause. A clean, flat line = real pause; noisy/wandering = check electrodes.'
+      }
+    ]
+  },
+  {
+    id: 'F6',
+    name: 'Patient F6',
+    age: 46, sex: 'F',
+    dx: 'Sick Sinus Syndrome — Bradycardia-Tachycardia Variant',
+    cc: 'Intermittent palpitations followed by slow heart rate; documented on event monitor',
+    vitals: { hr: '34–148 (variable)', bp: '110/72', spo2: '97%', rr: 16 },
+    strip: { rate: 'Variable — episodes of SVT alternating with sinus pauses', rhythm: 'Irregular — paroxysmal tachycardia followed by prolonged post-conversion pause', p: 'Variable morphology — sinus during bradycardia, abnormal during tachycardia', pr: 'Variable', qrs: '0.08s', qt: 'Variable', axis: 'Normal' },
+    stripType: 'sss',
+    color: '#e3b341',
+    questions: [
+      {
+        qid:'W7Q1-F1', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sick-sinus-syndrome',
+        stem:'Patient F6\'s strip shows a burst of tachycardia (rate ~148 bpm) that abruptly terminates, followed by a 3.2-second pause before the sinus rhythm resumes at 38 bpm. This pattern is MOST consistent with:',
+        opts:[
+          {id:'a', text:'Sick Sinus Syndrome — bradycardia-tachycardia variant'},
+          {id:'b', text:'Normal sinus rhythm with PVCs'},
+          {id:'c', text:'Complete AV block with junctional escape'},
+          {id:'d', text:'Atrial flutter with variable block'}
+        ],
+        correct:'a',
+        explain:'Sick Sinus Syndrome (SSS), bradycardia-tachycardia variant: characterized by paroxysmal supraventricular tachyarrhythmias (often AFib or SVT) that terminate into prolonged pauses followed by inappropriately slow sinus rates. The SA node cannot recover rapidly after the tachycardia suppresses it.'
+      },
+      {
+        qid:'W7Q1-F2', exam:'CCT', qtype:'mcq', domain:1,
+        topic:'sick-sinus-syndrome',
+        stem:'What is the pathophysiology of the prolonged post-tachycardia pause in Sick Sinus Syndrome?',
+        opts:[
+          {id:'a', text:'Atrial muscle fatigue from rapid firing damages the AV node temporarily'},
+          {id:'b', text:'Elevated adenosine levels from rapid firing block SA node firing'},
+          {id:'c', text:'The rapid tachycardia overdrive-suppresses the dysfunctional SA node; when tachycardia terminates, the SA node is slow to recover automaticity due to underlying sick sinus disease'},
+          {id:'d', text:'The bundle of His is refractory after rapid conduction, delaying the next beat'}
+        ],
+        correct:'c',
+        explain:'Overdrive suppression: rapid atrial firing during tachycardia suppresses SA node automaticity. In a normal SA node, recovery is quick. In SSS, underlying SA node disease (fibrosis, ischemia, aging) means the SA node is slow to recover automaticity, producing prolonged post-conversion pauses.'
+      },
+      {
+        qid:'W7Q1-F3', exam:'CRAT', qtype:'mcq', domain:1,
+        topic:'sick-sinus-syndrome',
+        stem:'Patient F6 needs treatment for both her tachycardia episodes AND her bradycardia. Why does this create a therapeutic dilemma with drug therapy?',
+        opts:[
+          {id:'a', text:'There are no drugs available to treat tachycardia'},
+          {id:'b', text:'Only IV medications can treat both conditions simultaneously'},
+          {id:'c', text:'Drug therapy is contraindicated in all SSS patients'},
+          {id:'d', text:'Drugs that slow tachycardia (beta-blockers, calcium channel blockers, antiarrhythmics) worsen the bradycardia; drugs that speed the heart (atropine) can worsen tachycardia'}
+        ],
+        correct:'d',
+        explain:'The classic therapeutic dilemma of SSS: antiarrhythmic drugs for tachycardia worsen bradycardia; agents for bradycardia may precipitate tachycardia. The standard solution is permanent pacemaker implantation (protects against bradycardia) + antiarrhythmic drug therapy for the tachycardia.'
+      },
+      {
+        qid:'W7Q1-F4', exam:'BOTH', qtype:'mcq', domain:4,
+        topic:'ambulatory-monitoring-event',
+        stem:'To document the full spectrum of Patient F6\'s arrhythmia burden, which monitoring strategy is MOST appropriate?',
+        opts:[
+          {id:'a', text:'Standard 12-lead ECG at rest only'},
+          {id:'b', text:'30-day event monitor or implantable loop recorder to capture both tachycardia episodes and prolonged pauses over time'},
+          {id:'c', text:'30-minute exercise stress test'},
+          {id:'d', text:'Single-lead telemetry strip for 1 hour'}
+        ],
+        correct:'b',
+        explain:'SSS episodes are intermittent — a standard ECG or even a 24-hour Holter may miss them. A 30-day event monitor or implantable loop recorder (ILR) captures events over weeks to months, correlating symptoms with rhythm events. This is the standard approach for documenting intermittent dysrhythmias. ILRs can record for up to 3 years continuously.'
+      },
+      {
+        qid:'W7Q1-F5', exam:'CRAT', qtype:'mcq', domain:3,
+        topic:'artifact-troubleshoot',
+        stem:'During monitoring of Patient F6, the telemetry screen suddenly shows a completely flat line for 4 seconds during which the patient continues speaking normally. What is the MOST likely explanation?',
+        opts:[
+          {id:'a', text:'Lead artifact — a loose or displaced electrode causing signal loss, not a true cardiac pause'},
+          {id:'b', text:'Sudden complete cardiac arrest requiring immediate CPR'},
+          {id:'c', text:'The patient died and was resuscitated without anyone noticing'},
+          {id:'d', text:'Sinus arrest requiring immediate transcutaneous pacing'}
+        ],
+        correct:'a',
+        explain:'A patient who is alert, talking, and hemodynamically stable cannot have true asystole. A flat line during a clinical interview is almost certainly a lead artifact — loose electrode, patient movement, or lead displacement. Confirm with a different lead and check electrode placement before escalating. Always assess the patient, not just the monitor.'
+      },
+      {
+        qid:'W7Q1-F6', exam:'CCT', qtype:'mcq', domain:4,
+        topic:'pacemaker-ddd-mode',
+        stem:'Patient F6 receives a dual-chamber pacemaker (DDD mode). On her post-implant ECG, you note pacemaker spikes followed by both P waves and QRS complexes. What does this DDD pacemaker setting indicate?',
+        opts:[
+          {id:'a', text:'The pacemaker senses and paces only the ventricle'},
+          {id:'b', text:'DDD mode means asynchronous pacing at a fixed rate regardless of intrinsic activity'},
+          {id:'c', text:'The pacemaker paces and senses both atria and ventricles, and can inhibit or trigger pacing based on sensed events'},
+          {id:'d', text:'The pacemaker is malfunctioning and producing extra beats'}
+        ],
+        correct:'c',
+        explain:'DDD pacemaker: D = Dual chamber paced (both A and V), D = Dual chamber sensed (both A and V), D = Dual response (inhibits or triggers). It senses intrinsic atrial and ventricular activity and responds appropriately — the most physiologic pacing mode, maintaining AV synchrony for SSS patients.'
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+// SVG ECG GENERATORS
+// ═══════════════════════════════════════════════════════
+function generateNSR() {
+  const w=700,h=80,beats=5,bw=w/beats;
+  let p='M 0,40 ';
+  for(let i=0;i<beats;i++){const x=i*bw;p+=`L ${x+bw*.1},40 L ${x+bw*.2},36 L ${x+bw*.25},44 L ${x+bw*.3},40 L ${x+bw*.38},38 L ${x+bw*.42},10 L ${x+bw*.46},70 L ${x+bw*.5},38 L ${x+bw*.55},40 L ${x+bw*.62},34 L ${x+bw*.72},40 `;}
+  p+=`L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="#2ea043" stroke-width="1.5"/></svg>`;
+}
+function generateBrady() {
+  const w=700,h=80,beats=3,bw=w/beats;
+  let p='M 0,40 ';
+  for(let i=0;i<beats;i++){const x=i*bw;p+=`L ${x+bw*.08},40 L ${x+bw*.14},36 L ${x+bw*.18},44 L ${x+bw*.22},40 L ${x+bw*.3},38 L ${x+bw*.34},8 L ${x+bw*.38},72 L ${x+bw*.42},38 L ${x+bw*.48},40 L ${x+bw*.55},34 L ${x+bw*.65},40 `;}
+  p+=`L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="#388bfd" stroke-width="1.5"/></svg>`;
+}
+function generateTachy() {
+  const w=700,h=80,beats=8,bw=w/beats;
+  let p='M 0,40 ';
+  for(let i=0;i<beats;i++){const x=i*bw;p+=`L ${x+bw*.05},40 L ${x+bw*.1},37 L ${x+bw*.14},43 L ${x+bw*.18},40 L ${x+bw*.25},38 L ${x+bw*.3},6 L ${x+bw*.35},74 L ${x+bw*.4},38 L ${x+bw*.45},40 L ${x+bw*.52},35 L ${x+bw*.6},40 `;}
+  p+=`L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="#f85149" stroke-width="1.5"/></svg>`;
+}
+function generateArrhythmia() {
+  const w=700,h=80,gaps=[0,.18,.14,.21,.13,.19,.15,.22];
+  let p='M 0,40 ',x=0;
+  gaps.forEach((g,i)=>{if(i===0){x=0;return;}const bw=w*g;p+=`L ${x+bw*.1},40 L ${x+bw*.18},37 L ${x+bw*.22},43 L ${x+bw*.26},40 L ${x+bw*.34},38 L ${x+bw*.4},8 L ${x+bw*.46},72 L ${x+bw*.52},38 L ${x+bw*.58},40 L ${x+bw*.65},34 L ${x+bw*.75},40 `;x+=bw;});
+  p+=`L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="#a371f7" stroke-width="1.5"/></svg>`;
+}
+function generateArrest() {
+  const w=700,h=80;
+  let p='M 0,40 ';
+  for(let i=0;i<2;i++){const x=i*140;p+=`L ${x+14},40 L ${x+25},37 L ${x+30},43 L ${x+35},40 L ${x+48},38 L ${x+56},8 L ${x+63},72 L ${x+70},38 L ${x+78},40 L ${x+90},35 L ${x+105},40 `;}
+  p+=`L 280,40 L 540,40 `;
+  for(let i=0;i<2;i++){const x=540+i*140;p+=`L ${x+14},40 L ${x+25},37 L ${x+30},43 L ${x+35},40 L ${x+48},38 L ${x+56},8 L ${x+63},72 L ${x+70},38 L ${x+78},40 L ${x+90},35 L ${x+105},40 `;}
+  p+=`L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><rect x="280" y="0" width="260" height="${h}" fill="rgba(210,153,34,0.08)"/><path d="${p}" fill="none" stroke="#d29922" stroke-width="1.5"/><text x="410" y="20" fill="#d29922" font-size="9" text-anchor="middle" font-family="monospace">2.8s PAUSE</text></svg>`;
+}
+function generateSSS() {
+  const w=700,h=80;
+  let p='M 0,40 ';
+  for(let i=0;i<2;i++){const x=i*160;p+=`L ${x+16},40 L ${x+28},36 L ${x+34},44 L ${x+40},40 L ${x+54},38 L ${x+62},8 L ${x+70},72 L ${x+78},38 L ${x+86},40 L ${x+100},34 L ${x+120},40 `;}
+  for(let i=0;i<6;i++){const x=320+i*42;p+=`L ${x+4},40 L ${x+9},38 L ${x+12},8 L ${x+16},72 L ${x+20},38 L ${x+24},40 `;}
+  p+=`L 572,40 L 640,40 L 648,40 L 658,36 L 663,44 L 668,40 L 680,38 L 688,8 L ${w},40`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><rect x="572" y="0" width="68" height="${h}" fill="rgba(227,179,65,0.1)"/><path d="${p}" fill="none" stroke="#e3b341" stroke-width="1.5"/><text x="606" y="18" fill="#e3b341" font-size="8" text-anchor="middle" font-family="monospace">PAUSE</text></svg>`;
+}
+function getStripSvg(type) {
+  if(type==='nsr') return generateNSR();
+  if(type==='brady') return generateBrady();
+  if(type==='tachy') return generateTachy();
+  if(type==='arrhythmia') return generateArrhythmia();
+  if(type==='arrest') return generateArrest();
+  if(type==='sss') return generateSSS();
+  return generateNSR();
+}
+
+// ═══════════════════════════════════════════════════════
+// SHUFFLE & BUILD RUNTIME PATIENTS
+// ═══════════════════════════════════════════════════════
+const PATIENTS = shuffle(PATIENTS_RAW).map(pt => ({
+  ...pt,
+  stripSvg: getStripSvg(pt.stripType),
+  questions: shuffle(pt.questions).map(q => {
+    const shuffledOpts = shuffle(q.opts);
+    return { ...q, opts: shuffledOpts };
+  })
+}));
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let currentPatient = 0;
+let answers = {}; // { qid: 'a'|'b'|'c'|'d' }
+let submitted = false;
+let db = null;
+let adaptiveQuestions = []; // extra questions from carry-forward
+
+// ═══════════════════════════════════════════════════════
+// ADAPTIVE ENGINE — carry-forward pool
+// ═══════════════════════════════════════════════════════
+const ADAPTIVE_POOL = [
+  {
+    qid:'W7Q1-ADP-1', exam:'CRAT', qtype:'mcq', domain:2,
+    topic:'NSR-criteria', adaptive:true,
+    stem:'[Carry-Forward] A rhythm strip shows rate 78 bpm, regular, upright P waves before every QRS, PR 0.14s, QRS 0.08s. Which criterion, if violated, would FIRST disqualify this from NSR?',
+    opts:[
+      {id:'a', text:'PR interval — NSR requires PR 0.12–0.20s; 0.14s is within range'},
+      {id:'b', text:'Rate — 78 bpm is within the 60–100 bpm range'},
+      {id:'c', text:'P wave before every QRS — if any QRS lacks a P wave, NSR is disqualified'},
+      {id:'d', text:'QRS duration — 0.08s is within the <0.12s range'}
+    ],
+    correct:'c',
+    explain:'Of all NSR criteria, the absence of a P wave before any single QRS is the most immediate disqualifier. All other values on this strip are within normal range.'
+  },
+  {
+    qid:'W7Q1-ADP-2', exam:'CCT', qtype:'mcq', domain:4,
+    topic:'ambulatory-monitoring-holter', adaptive:true,
+    stem:'[Carry-Forward] A patient wears a Holter monitor for 24 hours. The technician reviewing the report notes the patient pressed the event button 3 times but only 1 of 3 events shows a rhythm abnormality. What does this indicate?',
+    opts:[
+      {id:'a', text:'The monitor malfunctioned twice'},
+      {id:'b', text:'The patient\'s symptoms during the other 2 events were not cardiac in origin — the monitor was recording normal sinus rhythm at those times'},
+      {id:'c', text:'Holter monitors only capture 1 event per recording session'},
+      {id:'d', text:'The other 2 events were automatically deleted by the monitor software'}
+    ],
+    correct:'b',
+    explain:'Holter event correlation is the key diagnostic value: when a patient presses the event button during symptoms and the concurrent rhythm is normal, it effectively rules out arrhythmia as the cause of those symptoms — an equally important finding.'
+  },
+  {
+    qid:'W7Q1-ADP-3', exam:'BOTH', qtype:'mcq', domain:1,
+    topic:'sinus-bradycardia', adaptive:true,
+    stem:'[Carry-Forward] An asymptomatic marathon runner has a resting HR of 42 bpm, regular rhythm, normal P waves, PR 0.17s, QRS 0.08s. What is the CORRECT interpretation?',
+    opts:[
+      {id:'a', text:'This is pathologic sinus bradycardia requiring pacemaker evaluation'},
+      {id:'b', text:'This is sinus arrest — the rate is too slow to be sinus bradycardia'},
+      {id:'c', text:'This is likely physiologic sinus bradycardia from athletic conditioning — normal and requires no intervention'},
+      {id:'d', text:'This indicates complete heart block'}
+    ],
+    correct:'c',
+    explain:'Physiologic sinus bradycardia from athletic training is common and normal. The key is ASYMPTOMATIC + all sinus criteria met + known athletic conditioning. No intervention is indicated. Symptomatic bradycardia with the same rate would require workup.'
+  },
+  {
+    qid:'W7Q1-ADP-4', exam:'CRAT', qtype:'mcq', domain:3,
+    topic:'artifact-troubleshoot', adaptive:true,
+    stem:'[Carry-Forward] The telemetry strip shows a sudden burst of high-frequency irregular activity for 3 seconds, then returns to normal sinus rhythm. The patient is brushing his teeth. What is this MOST likely?',
+    opts:[
+      {id:'a', text:'Atrial fibrillation with spontaneous conversion'},
+      {id:'b', text:'Ventricular tachycardia — call a code immediately'},
+      {id:'c', text:'Muscle artifact (somatic tremor) from tooth-brushing activity'},
+      {id:'d', text:'Pacemaker malfunction with runaway pacing'}
+    ],
+    correct:'c',
+    explain:'Muscle artifact (also called somatic tremor or EMG artifact) mimics high-frequency irregular activity. The correlation with physical activity (tooth brushing) and return to baseline NSR are the key clues. Always check the patient clinically before escalating a monitor alarm.'
+  }
+];
+
+async function initDB() {
+  try { db = await claude.use('db'); } catch(e) { db = null; }
+  await loadAdaptiveQuestions();
+  renderWard();
+  showPatient(0);
+  document.getElementById('loading').style.display = 'none';
+}
+
+async function loadAdaptiveQuestions() {
+  if (!db) return;
+  try {
+    // Get carry-forward topics from previous sessions
+    const cfTopics = [];
+    for (const q of ADAPTIVE_POOL) {
+      try {
+        const doc = await db.collection('carry_forward').doc(q.topic).get();
+        if (doc && doc.data() && !doc.data().mastered) {
+          cfTopics.push(q.topic);
+        }
+      } catch(e) {}
+    }
+    // Add adaptive questions for unmastered carry-forward topics
+    adaptiveQuestions = ADAPTIVE_POOL.filter(q => cfTopics.includes(q.topic));
+    if (adaptiveQuestions.length > 0) {
+      const banner = document.getElementById('adaptive-banner-container');
+      banner.innerHTML = `<div class="adaptive-banner">⚡ ${adaptiveQuestions.length} carry-forward topic${adaptiveQuestions.length>1?'s':''} from previous sessions added to this exam</div>`;
+      // Inject adaptive questions into last patient
+      const lastPt = PATIENTS[PATIENTS.length - 1];
+      adaptiveQuestions.forEach(q => {
+        const shuffledOpts = shuffle(q.opts);
+        lastPt.questions.push({ ...q, opts: shuffledOpts });
+      });
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+// WARD GRID
+// ═══════════════════════════════════════════════════════
+function renderWard() {
+  const grid = document.getElementById('ward-grid');
+  grid.innerHTML = PATIENTS.map((p,i) => {
+    const answered = p.questions.filter(q => answers[q.qid] !== undefined).length;
+    const done = answered === p.questions.length;
+    return `<div class="ward-pt ${done?'done':''} ${i===currentPatient?'active':''}" onclick="showPatient(${i})">
+      <div class="pt-id">${p.id}</div>
+      <div class="pt-name">${p.dx}</div>
+      <div class="pt-dx">HR: ${p.vitals.hr}</div>
+      <div class="pt-status" style="color:${done?'var(--green)':'var(--fg3)'}">${answered}/${p.questions.length} answered</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// PATIENT VIEW
+// ═══════════════════════════════════════════════════════
+function showPatient(idx) {
+  currentPatient = idx;
+  const p = PATIENTS[idx];
+  const area = document.getElementById('patient-area');
+  document.getElementById('ward-overview').style.display = 'none';
+  area.style.display = 'block';
+
+  const qsHTML = p.questions.map((q, qi) => {
+    const isAdaptive = q.adaptive;
+    const examClass = isAdaptive ? 'adaptive-q' : (q.exam==='CRAT'?'crat-q':q.exam==='CCT'?'cct-q':'both-q');
+    const tagClass = isAdaptive ? 'tag-adaptive' : (q.exam==='CRAT'?'tag-crat':q.exam==='CCT'?'tag-cct':'tag-both');
+    const tagLabel = isAdaptive ? '⚡ CARRY-FORWARD' : q.exam;
+    const optHTML = q.opts.map(o =>
+      `<div class="opt" id="opt-${q.qid}-${o.id}" onclick="selectOpt('${q.qid}','${o.id}',${idx})">
+        <span class="opt-letter">${o.id.toUpperCase()}</span><span>${o.text}</span>
+      </div>`
+    ).join('');
+    return `<div class="q-block ${examClass}" id="qblock-${q.qid}">
+      <div class="q-num">
+        Q${qi+1}
+        <span class="q-exam-tag ${tagClass}">[${tagLabel}]</span>
+        <span style="color:var(--fg3);font-size:9px">${q.topic}</span>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options" id="opts-${q.qid}">${optHTML}</div>
+    </div>`;
+  }).join('');
+
+  area.innerHTML = `<div class="patient-card">
+    <div class="patient-header">
+      <div class="pt-info">
+        <div class="pt-id-large">${p.id}</div>
+        <div class="pt-name-large">${p.dx}</div>
+        <div class="pt-vitals"><strong>${p.age}${p.sex==='M'?'yo M':'yo F'}</strong> · ${p.cc}</div>
+        <div class="pt-vital-row">
+          <div class="vital"><span class="vital-label">HR</span><span class="vital-val">${p.vitals.hr}</span></div>
+          <div class="vital"><span class="vital-label">BP</span><span class="vital-val">${p.vitals.bp}</span></div>
+          <div class="vital"><span class="vital-label">SpO₂</span><span class="vital-val">${p.vitals.spo2}</span></div>
+          <div class="vital"><span class="vital-label">RR</span><span class="vital-val">${p.vitals.rr}/min</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip-container">
+      <div class="strip-label">Lead II  <span>CONTINUOUS MONITORING</span></div>
+      ${p.stripSvg}
+    </div>
+    <div class="strip-info">
+      <div class="strip-detail"><span class="sd-label">Rate</span><span class="sd-val">${p.strip.rate} bpm</span></div>
+      <div class="strip-detail"><span class="sd-label">Rhythm</span><span class="sd-val">${p.strip.rhythm}</span></div>
+      <div class="strip-detail"><span class="sd-label">P wave</span><span class="sd-val">${p.strip.p}</span></div>
+      <div class="strip-detail"><span class="sd-label">PR interval</span><span class="sd-val">${p.strip.pr}</span></div>
+      <div class="strip-detail"><span class="sd-label">QRS</span><span class="sd-val">${p.strip.qrs}</span></div>
+      <div class="strip-detail"><span class="sd-label">QT</span><span class="sd-val">${p.strip.qt}</span></div>
+    </div>
+    <div class="questions">
+      <div class="section-header">📋 Assessment Questions</div>
+      ${qsHTML}
+    </div>
+  </div>`;
+
+  // Restore selections
+  p.questions.forEach(q => {
+    if (answers[q.qid] !== undefined) {
+      restoreSelection(q.qid, answers[q.qid]);
+    }
+  });
+
+  updateNav();
+  renderWard();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showWard() {
+  document.getElementById('ward-overview').style.display = 'block';
+  document.getElementById('patient-area').innerHTML = '';
+  updateNav();
+  renderWard();
+}
+
+function restoreSelection(qid, optId) {
+  document.querySelectorAll(`#opts-${qid} .opt`).forEach(el => {
+    const id = el.querySelector('.opt-letter').textContent.trim().toLowerCase();
+    el.className = 'opt' + (id === optId ? ' selected' : '');
+  });
+}
+
+function selectOpt(qid, optId, ptIdx) {
+  if (submitted) return;
+  answers[qid] = optId;
+  restoreSelection(qid, optId);
+  updateNav();
+  renderWard();
+}
+
+function prevPatient() { if (currentPatient > 0) showPatient(currentPatient - 1); }
+function nextPatient() { if (currentPatient < PATIENTS.length - 1) showPatient(currentPatient + 1); }
+
+function updateNav() {
+  const totalQ = PATIENTS.reduce((s,p) => s + p.questions.length, 0);
+  const answered = Object.keys(answers).length;
+  document.getElementById('btn-prev').disabled = currentPatient === 0;
+  document.getElementById('btn-next').disabled = currentPatient === PATIENTS.length - 1;
+  document.getElementById('q-counter').textContent = `${answered}/${totalQ} answered`;
+  document.getElementById('prog-text').textContent = `Patient ${currentPatient+1} of ${PATIENTS.length}`;
+  document.getElementById('prog-fill').style.width = (answered/totalQ*100) + '%';
+  const submitBtn = document.getElementById('btn-submit');
+  const nextBtn = document.getElementById('btn-next');
+  if (answered === totalQ) { submitBtn.style.display='block'; nextBtn.style.display='none'; }
+  else { submitBtn.style.display='none'; nextBtn.style.display='block'; }
+}
+
+// ═══════════════════════════════════════════════════════
+// GRADING — key-by-content-id
+// ═══════════════════════════════════════════════════════
+function scaleScore(pct) { return Math.round(100 + (pct/100) * 800); }
+
+function gradeAnswer(q) { return answers[q.qid] === q.correct; }
+
+function submitExam() {
+  submitted = true;
+  document.getElementById('main-content').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'none';
+  const panel = document.getElementById('results-panel');
+  panel.style.display = 'block';
+
+  let total=0,correct=0,cratTotal=0,cratCorrect=0,cctTotal=0,cctCorrect=0,bothTotal=0,bothCorrect=0;
+  const misses=[],wrongQs=[],cfTopics=[];
+
+  PATIENTS.forEach(p => {
+    p.questions.forEach(q => {
+      total++;
+      const isCorrect = gradeAnswer(q);
+      if (isCorrect) correct++;
+      if (q.exam==='CRAT') { cratTotal++; if(isCorrect) cratCorrect++; }
+      else if (q.exam==='CCT') { cctTotal++; if(isCorrect) cctCorrect++; }
+      else { bothTotal++; if(isCorrect) bothCorrect++; }
+      if (!isCorrect) {
+        misses.push({topic:q.topic, exam:q.exam});
+        cfTopics.push(q.topic);
+        wrongQs.push({q, selId:answers[q.qid], patient:p.dx});
+      }
+    });
+  });
+
+  const overallPct = Math.round(correct/total*100);
+  const cratRaw = cratTotal>0 ? Math.round(cratCorrect/cratTotal*100) : null;
+  const cctRaw = cctTotal>0 ? Math.round(cctCorrect/cctTotal*100) : null;
+  const cratScore = cratRaw!==null ? scaleScore(cratRaw) : null;
+  const cctScore = cctRaw!==null ? scaleScore(cctRaw) : null;
+
+  saveResult({total,correct,overallPct,cratCorrect,cratTotal,cctCorrect,cctTotal,bothCorrect,bothTotal,misses,cfTopics});
+
+  const sc = s => s>=650?'var(--green)':s>=550?'var(--orange)':'var(--red)';
+  const reviewHTML = wrongQs.map(({q,selId,patient}) => {
+    const selOpt = q.opts.find(o=>o.id===selId);
+    const correctOpt = q.opts.find(o=>o.id===q.correct);
+    return `<div class="review-q">
+      <div style="font-size:11px;color:var(--fg2);margin-bottom:4px">${patient} · <span style="font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px;background:var(--teal-bg);color:var(--teal)">[${q.exam}]</span> ${q.topic}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">${q.stem}</div>
+      <div class="review-your">✗ Your answer: ${selOpt?selOpt.id.toUpperCase()+'. '+selOpt.text:'(unanswered)'}</div>
+      <div class="review-correct">✓ Correct: ${correctOpt.id.toUpperCase()}. ${correctOpt.text}</div>
+      <div class="review-explain">${q.explain}</div>
+    </div>`;
+  }).join('');
+
+  const missGroups={};
+  misses.forEach(m => { if(!missGroups[m.topic]) missGroups[m.topic]={count:0,exam:m.exam}; missGroups[m.topic].count++; });
+
+  panel.innerHTML = `
+  <div class="result-card">
+    <div class="result-title">📊 W7Q1 — Sinus Rhythm Ward Results</div>
+    <div style="font-size:13px;color:var(--fg2);margin-bottom:12px">Assessment complete · ${new Date().toLocaleDateString()}</div>
+    <div class="score-row">
+      <div class="score-box">
+        <div class="score-val">${overallPct}%</div>
+        <div class="score-label">Overall Score</div>
+        <div class="score-sub">${correct}/${total} correct</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cratScore?sc(cratScore):'var(--fg3)'}">${cratScore||'—'}</div>
+        <div class="score-label">CRAT Readiness Score</div>
+        <div class="score-sub" style="color:${cratScore?sc(cratScore):'var(--fg3)'}">${cratRaw!==null?cratRaw+'% raw':''} · ${cratScore?(cratScore>=650?'✓ Passing pace':'Need improvement'):''}</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cctScore?sc(cctScore):'var(--fg3)'}">${cctScore||'—'}</div>
+        <div class="score-label">CCT Readiness Score</div>
+        <div class="score-sub" style="color:${cctScore?sc(cctScore):'var(--fg3)'}">${cctRaw!==null?cctRaw+'% raw':''} · ${cctScore?(cctScore>=650?'✓ Passing pace':'Need improvement'):''}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--fg2)">Scaled score: 100+(pct/100)×800 · Passing = 650/900</div>
+  </div>
+  ${misses.length ? `<div class="result-card">
+    <div class="result-title" style="font-size:16px">🔁 Carry-Forward Topics (${misses.length} miss${misses.length!==1?'es':''})</div>
+    <div style="font-size:12px;color:var(--fg2);margin-bottom:12px">These topics will appear as bonus questions in your next assessment until mastered (2 consecutive correct answers).</div>
+    <div class="miss-list">
+      ${Object.entries(missGroups).map(([t,m])=>`<div class="miss-item">
+        <span class="miss-topic">${t}</span>
+        <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:var(--teal-bg);color:var(--teal)">[${m.exam}]</span>
+        <span style="font-size:11px;color:var(--fg2)">×${m.count}</span>
+      </div>`).join('')}
+    </div>
+  </div>` : '<div class="result-card" style="border-color:var(--green)"><div style="font-size:16px;font-weight:700;color:var(--green)">🏆 Perfect Score! No carry-forward topics.</div></div>'}
+  ${wrongQs.length ? `<div class="result-card">
+    <div class="result-title" style="font-size:16px">📖 Review — Missed Questions</div>
+    ${reviewHTML}
+  </div>` : ''}
+  <div style="text-align:center;padding:16px">
+    <button class="btn btn-teal btn-lg" onclick="restartExam()">🔄 Restart Ward</button>
+  </div>`;
+}
+
+function restartExam() {
+  answers={};submitted=false;currentPatient=0;
+  document.getElementById('results-panel').style.display='none';
+  document.getElementById('results-panel').innerHTML='';
+  document.getElementById('main-content').style.display='block';
+  document.getElementById('nav-bar').style.display='block';
+  renderWard();showPatient(0);
+}
+
+async function saveResult(data) {
+  if (!db) return;
+  try {
+    await db.collection('assessments').doc('w7q1_latest').set({
+      date: new Date().toISOString(), ward:'W7Q1',
+      overallPct: data.overallPct,
+      correct: data.correct, total: data.total,
+      crat: { correct:data.cratCorrect, total:data.cratTotal, pct:data.cratTotal?Math.round(data.cratCorrect/data.cratTotal*100):null, score:data.cratTotal?scaleScore(Math.round(data.cratCorrect/data.cratTotal*100)):null },
+      cct: { correct:data.cctCorrect, total:data.cctTotal, pct:data.cctTotal?Math.round(data.cctCorrect/data.cctTotal*100):null, score:data.cctTotal?scaleScore(Math.round(data.cctCorrect/data.cctTotal*100)):null }
+    });
+    // Update carry-forward collection
+    for (const topic of [...new Set(data.cfTopics)]) {
+      try {
+        const docRef = db.collection('carry_forward').doc(topic);
+        const existing = await docRef.get().catch(()=>null);
+        const cur = (existing&&existing.data()) ? existing.data() : {seen:0,correct_streak:0,mastered:false};
+        cur.seen = (cur.seen||0) + 1;
+        cur.correct_streak = 0; // missed it this session
+        cur.mastered = false;
+        await docRef.set(cur);
+      } catch(e){}
+    }
+    // For carry-forward questions answered correctly, increment streak
+    for (const q of PATIENTS.flatMap(p=>p.questions)) {
+      if (q.adaptive && gradeAnswer(q)) {
+        try {
+          const docRef = db.collection('carry_forward').doc(q.topic);
+          const existing = await docRef.get().catch(()=>null);
+          if (existing && existing.data()) {
+            const cur = existing.data();
+            cur.correct_streak = (cur.correct_streak||0) + 1;
+            cur.mastered = cur.correct_streak >= 2;
+            await docRef.set(cur);
+          }
+        } catch(e){}
+      }
+    }
+  } catch(e){}
+}
+
+window.addEventListener('DOMContentLoaded', ()=>initDB());
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+
+  function getQuizName(){
+    var t = document.querySelector('title');
+    return t ? t.textContent.trim() : document.title || 'CRAT Quiz';
+  }
+
+  function sendQuizReport(score, total, missed){
+    if(window._emailjsReportSent) return;
+    window._emailjsReportSent = true;
+    var missedTopics = missed.length > 0 ? missed.join(', ') : 'None — Perfect Score!';
+    var details = missed.length > 0
+      ? missed.map(function(m,i){ return (i+1)+'. '+m; }).join('\n')
+      : 'All questions answered correctly.';
+
+    emailjs.send(
+      "service_9lx4v36",
+      "template_1lxkzb8",
+      {
+        quiz_name: getQuizName(),
+        date: new Date().toLocaleString('en-US', {timeZone:'America/New_York'}),
+        score: score + ' / ' + total + ' (' + Math.round(score/total*100) + '%)',
+        missed_topics: missedTopics,
+        details: details
+      }
+    ).then(function(){ console.log('Quiz report sent.'); },
+           function(err){ console.warn('EmailJS error:', err); });
+  }
+
+  function extractMissed(){
+    var missed = [];
+    document.querySelectorAll('.question-item, .q-item, [class*="question"]').forEach(function(q){
+      if(q.classList.contains('incorrect') || q.classList.contains('wrong') || q.querySelector('.incorrect,.wrong')){
+        var topicEl = q.querySelector('[data-topic], .topic, .q-topic, .question-topic');
+        var topic = topicEl
+          ? (topicEl.getAttribute('data-topic') || topicEl.textContent.trim())
+          : (q.querySelector('.question-text, .q-text, p') ? q.querySelector('.question-text, .q-text, p').textContent.trim().substring(0,80) : 'Unknown Topic');
+        missed.push(topic);
+      }
+    });
+    // Also check data-correct="false"
+    document.querySelectorAll('[data-correct="false"], .incorrect, .wrong').forEach(function(q){
+      var txt = q.querySelector('.question-text, .q-text, p, h3, h4');
+      if(txt && missed.indexOf(txt.textContent.trim().substring(0,80)) === -1)
+        missed.push(txt.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+
+  function tryReport(){
+    var scoreEl = document.querySelector('.score-value, .final-score, .result-score, #scoreDisplay, #finalScore, [class*="score-display"], [id*="score"]');
+    if(scoreEl){
+      var txt = scoreEl.textContent || '';
+      var nums = txt.match(/\d+/g) || [];
+      var score = parseInt(nums[0]||0);
+      var total = parseInt(nums[1]||nums[0]||10);
+      sendQuizReport(score, total, extractMissed());
+    }
+  }
+
+  // Universal observer: fires when a score/results element appears
+  var observer = new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType !== 1) return;
+        var cls = typeof node.className === 'string' ? node.className : '';
+        if(cls.match(/results|complete|finish|summary|score/i) || (node.id && node.id.match(/results|complete|finish|summary|score/i))){
+          setTimeout(tryReport, 500);
+        }
+        if(node.querySelector){
+          var inner = node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');
+          if(inner) setTimeout(tryReport, 500);
+        }
+      });
+    });
+  });
+  observer.observe(document.body || document.documentElement, {childList:true, subtree:true});
+
+  // Hook finish/submit buttons
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('button, [role="button"], .btn, input[type="submit"]');
+    if(btn && btn.textContent && btn.textContent.match(/finish|submit|complete|done|see results|check/i)){
+      setTimeout(tryReport, 2000);
+    }
+  });
+})();
+</script>
+</body></html>

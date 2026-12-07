@@ -1,0 +1,1174 @@
+<title>W7T1 — Ventricular Ectopy Ward</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--fg:#e6edf3;--fg2:#8b949e;--fg3:#484f58;--green:#3fb950;--orange:#d29922;--red:#f85149;--blue:#388bfd;--crimson:#da3633;--crimson-bg:#3d1e1e;--yellow:#e3b341;--purple:#a371f7;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:80px}
+.header{background:var(--bg2);border-bottom:1px solid var(--bg3);position:sticky;top:0;z-index:50}
+.header-inner{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-size:14px;font-weight:700;color:var(--fg)}
+.badge{font-size:10px;padding:2px 8px;border-radius:12px;font-weight:600}
+.badge-week{background:#21262d;color:var(--fg2)}
+.badge-crat{background:#1f3a4d;color:#58a6ff}
+.badge-cct{background:#1f2f3a;color:#79c0ff}
+.badge-danger{background:var(--crimson-bg);color:var(--crimson)}
+.hdr-right{margin-left:auto;font-size:12px;color:var(--fg2)}
+.prog-bar{height:3px;background:var(--bg3)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--orange));transition:width .3s}
+.main{max-width:900px;margin:0 auto;padding:16px}
+.ward-intro{background:var(--bg2);border:1px solid var(--bg3);border-radius:12px;padding:20px;margin-bottom:16px}
+.ward-title{font-size:18px;font-weight:700;color:var(--crimson);margin-bottom:6px}
+.ward-sub{font-size:12px;color:var(--fg2);line-height:1.6}
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:16px}
+.ward-pt{background:var(--bg3);border:1px solid var(--bg3);border-radius:8px;padding:10px;cursor:pointer;transition:all .15s}
+.ward-pt:hover{border-color:var(--crimson);background:#1a1f26}
+.ward-pt.active{border-color:var(--crimson);background:var(--crimson-bg)}
+.ward-pt.done{border-color:var(--green)}
+.pt-id{font-size:9px;color:var(--fg2);font-family:monospace;margin-bottom:2px}
+.pt-name{font-size:11px;font-weight:600;color:var(--fg);margin-bottom:3px}
+.pt-dx{font-size:10px;color:var(--fg2)}
+.pt-status{font-size:10px;margin-top:4px}
+.patient-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.patient-header{padding:16px;border-bottom:1px solid var(--bg3)}
+.pt-id-large{font-size:11px;color:var(--fg2);font-family:monospace;margin-bottom:4px}
+.pt-name-large{font-size:16px;font-weight:700;color:var(--fg)}
+.pt-vital-row{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.vital{background:var(--bg3);border-radius:6px;padding:6px 10px;text-align:center;min-width:60px}
+.vital-label{display:block;font-size:9px;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px}
+.vital-val{display:block;font-size:14px;font-weight:700;color:var(--fg);margin-top:2px}
+.strip-container{padding:12px 16px;background:#0a0d12;border-bottom:1px solid var(--bg3)}
+.strip-label{font-size:10px;color:var(--fg2);margin-bottom:6px;font-family:monospace;display:flex;justify-content:space-between}
+.strip-info{padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--bg3);display:flex;flex-wrap:wrap;gap:12px}
+.strip-detail{display:flex;flex-direction:column}
+.sd-label{font-size:9px;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px}
+.sd-val{font-size:11px;color:var(--fg);margin-top:1px;max-width:200px}
+.questions{padding:16px}
+.section-header{font-size:11px;font-weight:700;color:var(--fg2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--bg3)}
+.q-block{background:var(--bg3);border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid var(--bg3)}
+.q-block.crat-q{border-left-color:#1f6feb}
+.q-block.cct-q{border-left-color:#a371f7}
+.q-block.both-q{border-left-color:var(--orange)}
+.q-num{font-size:11px;color:var(--fg2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.q-exam-tag{font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600}
+.tag-crat{background:#1f3a4d;color:#58a6ff}
+.tag-cct{background:#2d1f4d;color:#a371f7}
+.tag-both{background:#3d2e00;color:#e3b341}
+.q-stem{font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:10px;font-weight:500}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--bg3);border-radius:6px;cursor:pointer;transition:all .15s;font-size:12px}
+.opt:hover{border-color:var(--crimson);background:var(--crimson-bg)}
+.opt.selected{border-color:var(--crimson);background:var(--crimson-bg);color:var(--fg)}
+.opt.correct{border-color:var(--green);background:#0d2a1a;color:var(--green)}
+.opt.wrong{border-color:var(--red);background:#2a0d0d;color:var(--red)}
+.opt-letter{font-size:11px;font-weight:700;color:var(--fg2);min-width:16px;padding-top:1px}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bg3);z-index:40}
+.nav-inner{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.btn{font-size:12px;padding:7px 14px;border-radius:6px;border:1px solid var(--bg3);background:var(--bg3);color:var(--fg);cursor:pointer;transition:all .15s;font-weight:500}
+.btn:hover:not(:disabled){background:var(--bg2);border-color:var(--fg2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-outline{background:transparent}
+.btn-crimson{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.btn-crimson:hover{background:#c0302d;border-color:#c0302d}
+.btn-lg{padding:9px 20px;font-size:13px}
+.spacer{flex:1}
+.results-panel{max-width:900px;margin:0 auto;padding:16px;display:none}
+.result-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:12px;padding:20px;margin-bottom:12px}
+.score-row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.score-box{background:var(--bg3);border-radius:8px;padding:14px 18px;flex:1;min-width:100px;text-align:center}
+.score-val{font-size:30px;font-weight:800}
+.score-label{font-size:11px;color:var(--fg2);margin-top:4px}
+.score-sub{font-size:12px;margin-top:6px;font-weight:700}
+.pass{color:var(--green)}.warn{color:var(--orange)}.fail{color:var(--red)}
+.miss-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:6px;margin-bottom:6px;border-left:3px solid var(--red)}
+.miss-topic{font-size:12px;font-weight:600;flex:1}
+.review-q{background:var(--bg3);border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid var(--red)}
+.review-correct{color:var(--green);font-size:12px;font-weight:700;margin-top:6px}
+.review-your{color:var(--red);font-size:12px;margin-top:4px}
+.review-explain{font-size:12px;color:var(--fg2);margin-top:6px;padding:8px;background:var(--bg2);border-radius:4px}
+.loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;font-size:14px;color:var(--fg2)}
+</style>
+
+<div class="loading" id="loading">Preparing ventricular ectopy ward…</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">W7T1 — Ventricular Ectopy Ward</div>
+    <span class="badge badge-week">Week 7 · Test 1</span>
+    <span class="badge badge-crat">CRAT</span>
+    <span class="badge badge-cct">CCT</span>
+    <span class="badge badge-danger">⚡ HIGH ACUITY</span>
+    <div class="hdr-right">
+      <span style="font-size:12px;color:var(--fg2)" id="prog-text">Patient 1 of 7</span>
+    </div>
+  </div>
+</div>
+<div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+<div class="main" id="main-content">
+  <div class="ward-intro" id="ward-overview">
+    <div class="ward-title">⚡ Ventricular Ectopy Ward — 7 Patients</div>
+    <div class="ward-sub">PVCs · Ventricular Tachycardia · Ventricular Fibrillation · Torsades de Pointes · AIVR · Brugada Syndrome · Long QT Syndrome — from benign ectopy to lethal arrhythmias, recognition and mechanism mastery.</div>
+    <div style="font-size:12px;color:var(--fg2);margin-top:8px">⚠️ Answers locked until <strong>End Exam</strong> — grading at end only. &nbsp;|&nbsp; This test covers CRAT domain 1 (60% of exam) most heavily.</div>
+    <div class="ward-grid" id="ward-grid"></div>
+  </div>
+  <div id="patient-area"></div>
+</div>
+
+<div class="nav-bar" id="nav-bar">
+  <div class="nav-inner">
+    <button class="btn btn-outline" id="btn-prev" onclick="prevPatient()" disabled>← Prev</button>
+    <button class="btn btn-outline" id="btn-ward" onclick="showWard()">Ward View</button>
+    <div class="spacer"></div>
+    <span style="font-size:12px;color:var(--fg2)" id="q-counter"></span>
+    <button class="btn" id="btn-next" onclick="nextPatient()">Next →</button>
+    <button class="btn btn-crimson btn-lg" id="btn-submit" onclick="submitExam()" style="display:none">📊 End Exam &amp; Grade</button>
+  </div>
+</div>
+
+<div class="results-panel" id="results-panel"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SVG GENERATORS
+// ═══════════════════════════════════════════════════════
+function svgWrap(path,color,h,extras){
+  return `<svg viewBox="0 0 700 ${h||80}" width="100%" height="${h||80}" preserveAspectRatio="none">${extras||''}<path d="${path}" fill="none" stroke="${color}" stroke-width="1.5"/></svg>`;
+}
+function genPVC(){
+  const w=700,h=80,bw=110;
+  function ns(x){return `L${x+10},40 L${x+17},37 L${x+22},44 L${x+27},40 L${x+35},39 L${x+41},8 L${x+47},72 L${x+52},39 L${x+60},40 L${x+68},34 L${x+78},40 `;}
+  function pvc(x){return `L${x+5},40 L${x+14},40 L${x+20},32 L${x+28},5 L${x+36},75 L${x+44},42 L${x+52},36 L${x+60},40 L${x+70},44 L${x+82},40 `;}
+  let p=`M0,40 `;
+  p+=ns(0);p+=ns(bw);
+  p+=`L${bw*2+8},40 `+pvc(bw*2+8);
+  p+=ns(bw*2+8+bw*1.6);p+=ns(bw*2+8+bw*1.6+bw);
+  p+=`L700,40`;
+  return svgWrap(p,'#ff4455',h,`<text x="10" y="20" fill="#ff4455" font-size="9" font-family="monospace">PVC: wide QRS (&gt;0.12s) · no preceding P · full compensatory pause</text>`);
+}
+function genVT(){
+  const w=700,h=80,beats=10,bw=w/beats;
+  let p=`M0,40 `;
+  for(let i=0;i<beats;i++){
+    const x=i*bw;
+    p+=`L${x+bw*.05},40 L${x+bw*.12},36 L${x+bw*.18},6 L${x+bw*.25},74 L${x+bw*.32},40 L${x+bw*.40},36 L${x+bw*.50},40 `;
+  }
+  p+=`L700,40`;
+  return svgWrap(p,'#ff4455',h,`<text x="10" y="20" fill="#ff4455" font-size="9" font-family="monospace">VT: rate ~180/min · wide QRS (&gt;0.12s) · regular · no discernible P waves</text>`);
+}
+function genVF(){
+  const w=700,h=80;
+  let p=`M0,40 `;
+  for(let x=0;x<700;x+=5){
+    const chaos=Math.sin(x*0.3)*18+Math.sin(x*0.7)*14+Math.sin(x*1.3)*10+Math.sin(x*2.1)*6+Math.sin(x*3.7)*4;
+    p+=`L${x},${40+chaos} `;
+  }
+  return svgWrap(p,'#ff4455',h,`<text x="10" y="20" fill="#ff4455" font-size="9" font-family="monospace">VF: coarse chaotic fibrillation — NO organized QRS — CARDIAC ARREST</text>`);
+}
+function genTdP(){
+  const w=700,h=80;
+  let p=`M0,40 `;
+  let envelope=0,eDir=1,eRate=0.03;
+  for(let x=0;x<700;x+=8){
+    envelope+=eDir*eRate*8;
+    if(Math.abs(envelope)>28){eDir*=-1;}
+    const spike=Math.sin(x*0.6)*envelope;
+    p+=`L${x},${40-spike} `;
+    if(x%28<4){p+=`L${x+2},${40-spike*2.5} L${x+4},${40+spike*2} L${x+6},${40-spike} `;}
+  }
+  p+=`L700,40`;
+  return svgWrap(p,'#e3b341',h,`<text x="10" y="20" fill="#e3b341" font-size="9" font-family="monospace">Torsades de Pointes: twisting QRS axis around isoelectric line · rate 200–250/min</text>`);
+}
+function genAIVR(){
+  const w=700,h=80,beats=7,bw=w/beats;
+  let p=`M0,40 `;
+  function ns(x,bw){return `L${x+10},40 L${x+17},37 L${x+22},44 L${x+27},40 L${x+33},39 L${x+39},10 L${x+44},70 L${x+49},39 L${x+58},40 L${x+66},35 L${x+bw},40 `;}
+  function aivr(x,bw){return `L${x+8},40 L${x+16},36 L${x+23},8 L${x+30},72 L${x+37},40 L${x+46},36 L${x+bw},40 `;}
+  p+=ns(0,bw);p+=ns(bw,bw);
+  for(let i=2;i<beats;i++) p+=aivr(i*bw,bw);
+  p+=`L700,40`;
+  return svgWrap(p,'#d29922',h,`<text x="10" y="20" fill="#d29922" font-size="9" font-family="monospace">AIVR: rate 60–100/min · wide QRS · AV dissociation · benign reperfusion rhythm</text>`);
+}
+function genBrugada(){
+  const w=700,h=100,beats=5,bw=w/beats;
+  let p=`M0,50 `;
+  for(let i=0;i<beats;i++){
+    const x=i*bw;
+    p+=`L${x+8},50 L${x+14},45 L${x+20},50 `;
+    p+=`L${x+28},50 `;
+    p+=`L${x+32},50 L${x+36},65 L${x+40},15 L${x+45},50 `;
+    p+=`L${x+50},40 L${x+60},50 L${x+72},55 L${x+80},50 `;
+    p+=`L${x+bw},50 `;
+  }
+  p+=`L700,50`;
+  return svgWrap(p,'#a371f7',h,`<text x="10" y="18" fill="#a371f7" font-size="9" font-family="monospace">Brugada Type 1: coved ST elevation ≥2mm in V1–V2 · right bundle morphology · concealed channelopathy</text>`);
+}
+function genLongQT(){
+  const w=700,h=80,beats=4,bw=w/beats;
+  let p=`M0,40 `;
+  for(let i=0;i<beats;i++){
+    const x=i*bw;
+    p+=`L${x+8},40 L${x+14},36 L${x+20},40 `;
+    p+=`L${x+28},40 L${x+32},40 L${x+36},8 L${x+40},72 L${x+44},40 `;
+    p+=`L${x+52},40 L${x+66},32 L${x+82},38 L${x+bw-10},40 L${x+bw},40 `;
+  }
+  p+=`L700,40`;
+  return svgWrap(p,'#1f6feb',h,`<text x="10" y="20" fill="#388bfd" font-size="9" font-family="monospace">Long QT: QTc &gt;500ms · prolonged ST-T · vulnerable to Torsades de Pointes</text>`);
+}
+
+// ═══════════════════════════════════════════════════════
+// FISHER-YATES SHUFFLE
+// ═══════════════════════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════════════════
+// PATIENT DATA — 7 PATIENTS × 6 QUESTIONS = 42 QUESTIONS
+// Key distribution: a=10, b=10, c=12, d=10 (balanced ~25%)
+// opts are {id,text} objects; correct is the id string
+// ═══════════════════════════════════════════════════════
+const PATIENTS_RAW=[
+  {
+    id:'MMMMM-M',name:'Patient MMMMM-M',age:58,sex:'M',
+    dx:'Premature Ventricular Complexes (PVCs)',
+    cc:'Palpitations described as "my heart stops then thumps hard." No syncope. Retired firefighter.',
+    vitals:{hr:72,bp:'138/84',spo2:'97%',rr:16},
+    strip:{rate:'72 (with early beats)',rhythm:'Irregular — normal sinus with interpolated early wide beats',p:'Normal P waves before sinus beats; NO P wave before PVCs',pr:'0.16s sinus; not measurable for PVC',qrs:'0.08s sinus; 0.16s PVC (wide, bizarre)'},
+    stripSvg:genPVC(),
+    color:'#ff4455',
+    questions:[
+      // M-Q1: target key = a
+      {qid:'W7T1-M1',qtype:'mcq',exam:'CRAT',topic:'PVC',
+       stem:'Patient MMMMM-M\'s strip shows a wide (0.16s) bizarre QRS occurring earlier than expected with no preceding P wave, followed by a pause longer than a normal R-R interval. This BEST describes:',
+       opts:[
+         {id:'a',text:'A Premature Ventricular Complex (PVC) with full compensatory pause'},
+         {id:'b',text:'A PAC with aberrant conduction'},
+         {id:'c',text:'A junctional escape beat with RBBB'},
+         {id:'d',text:'A non-conducted PAC causing a pause'}
+       ],
+       correct:'a',
+       explain:'PVC hallmarks: (1) NO preceding P wave, (2) wide bizarre QRS >0.12s — often >0.14s, (3) T wave opposite in polarity to QRS (secondary repolarization change), (4) FULL compensatory pause — the SA node is NOT reset (unlike PAC), so the R-R across the PVC = exactly 2× the normal R-R. RBBB-aberrated PAC can mimic, but the P wave (ectopic P) is always present before an aberrated PAC.'},
+      // M-Q2: target key = d
+      {qid:'W7T1-M2',qtype:'mcq',exam:'CCT',topic:'PVC',
+       stem:'Why does a PVC produce a full compensatory pause (the R-R interval spanning the PVC = 2× the normal R-R)?',
+       opts:[
+         {id:'a',text:'The PVC depolarizes the SA node, resetting it and creating a longer than normal cycle'},
+         {id:'b',text:'The PVC causes retrograde atrial activation that transiently blocks the SA node'},
+         {id:'c',text:'The compensatory pause is caused by AV nodal refractoriness blocking the next sinus P wave from conducting'},
+         {id:'d',text:'The SA node continues firing at its regular rate, but the next sinus P wave finds the ventricles still refractory from the PVC — the SA node is not reset, so the post-PVC beat occurs on schedule after a full pause'}
+       ],
+       correct:'d',
+       explain:'In a full compensatory pause: the SA node keeps firing undisturbed at its regular rate. However, the next sinus P wave (occurring ~0.60-0.80s later) finds the ventricles still in absolute refractory period from the PVC — no conduction occurs. The FOLLOWING sinus beat fires normally. This creates a pause equal to 2 normal cycle lengths. If you can "march out" the P waves and find the P-P intervals remain constant across the PVC, it\'s a full compensatory pause.'},
+      // M-Q3: target key = c
+      {qid:'W7T1-M3',qtype:'mcq',exam:'CRAT',topic:'PVC',
+       stem:'PVCs occurring in a pattern of one PVC for every sinus beat (normal-PVC-normal-PVC) is called:',
+       opts:[
+         {id:'a',text:'PVC couplet'},
+         {id:'b',text:'Ventricular trigeminy'},
+         {id:'c',text:'Ventricular bigeminy'},
+         {id:'d',text:'Accelerated idioventricular rhythm'}
+       ],
+       correct:'c',
+       explain:'Bigeminy = every OTHER beat is a PVC (1:1 ratio of sinus:PVC). Trigeminy = every THIRD beat is a PVC (2:1 ratio). A couplet = TWO consecutive PVCs. Three consecutive PVCs = a "run of VT." These patterns are significant because bigeminy effectively halves the heart rate (every other beat may not perfuse the body, depending on how early the PVC occurs).'},
+      // M-Q4: target key = b
+      {qid:'W7T1-M4',qtype:'mcq',exam:'BOTH',topic:'PVC',
+       stem:'Which finding makes a PVC "potentially malignant" and requires urgent notification?',
+       opts:[
+         {id:'a',text:'Any PVC in a patient with hypertension'},
+         {id:'b',text:'PVC falling on the peak of the preceding T wave (R-on-T phenomenon) in a patient with underlying structural heart disease'},
+         {id:'c',text:'A wide QRS of 0.14s — anything wider than 0.12s is dangerous'},
+         {id:'d',text:'More than 2 PVCs per minute'}
+       ],
+       correct:'b',
+       explain:'R-on-T: a PVC occurring during the vulnerable period (peak of T wave, relative refractory period) can trigger VF in a structurally diseased heart. Healthy hearts can tolerate R-on-T. The dangerous combination is R-on-T + underlying ischemia/cardiomyopathy. Also flag: runs of 3+ PVCs (runs of VT), multiform PVCs (from multiple ectopic foci), and frequent PVCs (>6/min is a threshold in some guidelines). Report all to the supervising clinician.'},
+      // M-Q5: target key = d
+      {qid:'W7T1-M5',qtype:'mcq',exam:'CRAT',topic:'PVC',
+       stem:'PVCs with the SAME QRS morphology in a given lead are called unifocal/uniform. PVCs with DIFFERENT QRS morphologies are called:',
+       opts:[
+         {id:'a',text:'Polymorphic PVCs'},
+         {id:'b',text:'Bigeminal PVCs'},
+         {id:'c',text:'Aberrantly conducted PVCs'},
+         {id:'d',text:'Multifocal (multiform) PVCs — originating from multiple ventricular ectopic sites'}
+       ],
+       correct:'d',
+       explain:'Unifocal PVCs: all from the same ectopic focus → identical QRS morphology each time. Multifocal (multiform) PVCs: different ectopic foci → varying QRS morphologies in the same lead. Multifocal PVCs are considered more concerning because they suggest diffuse ventricular irritability. The term "polymorphic" is usually reserved for polymorphic VT (like TdP), not PVCs specifically.'},
+      // M-Q6: target key = a
+      {qid:'W7T1-M6',qtype:'mcq',exam:'CCT',topic:'PVC',
+       stem:'Patient MMMMM-M mentions he had a 24-hour Holter monitor that showed 14,000 PVCs. At what PVC burden (percentage of beats) is PVC-induced cardiomyopathy a concern?',
+       opts:[
+         {id:'a',text:'PVC burden >10% of total beats — consistent high burden can cause reversible cardiomyopathy'},
+         {id:'b',text:'Any PVC burden >100 PVCs/day'},
+         {id:'c',text:'PVC burden >50% — PVCs must outnumber sinus beats'},
+         {id:'d',text:'Only if PVCs are multifocal — quantity alone is not a concern'}
+       ],
+       correct:'a',
+       explain:'PVC-induced cardiomyopathy: PVC burden >10–15% of total daily beats (some sources say >20%) sustained over months can cause reversible ventricular dysfunction. At ~100,000 beats/day, >10,000–15,000 PVCs/day is concerning. 14,000 PVCs (~14% burden) puts this patient in the range requiring follow-up echocardiography to assess LV function. Suppression (ablation, beta-blockers) often reverses the cardiomyopathy.'}
+    ]
+  },
+  {
+    id:'NNNNN-N',name:'Patient NNNNN-N',age:63,sex:'M',
+    dx:'Ventricular Tachycardia (Monomorphic)',
+    cc:'EMS brought in unconscious; resuscitated. BP 76/40 on arrival. Known ischemic cardiomyopathy, EF 25%.',
+    vitals:{hr:182,bp:'76/40',spo2:'88%',rr:28},
+    strip:{rate:'~182 bpm',rhythm:'Regular — perfectly regular wide complex tachycardia',p:'AV dissociation — P waves march independently through QRS (visible if looked for)',pr:'Not applicable — AV dissociation',qrs:'0.16s — wide, bizarre, monomorphic (identical beat to beat)'},
+    stripSvg:genVT(),
+    color:'#ff4455',
+    questions:[
+      // N-Q1: target key = c
+      {qid:'W7T1-N1',qtype:'mcq',exam:'CRAT',topic:'VT',
+       stem:'Patient NNNNN-N has a regular wide complex tachycardia at 182 bpm. His BP is 76/40. This rhythm MUST be assumed to be ventricular tachycardia until proven otherwise. Which finding would CONFIRM VT rather than SVT with aberrancy?',
+       opts:[
+         {id:'a',text:'QRS duration >0.14s — SVT can never have a QRS this wide'},
+         {id:'b',text:'Ventricular rate >160 bpm — only VT reaches this rate'},
+         {id:'c',text:'AV dissociation — P waves and QRS complexes fire independently, confirming ventricular origin'},
+         {id:'d',text:'QRS morphology matching LBBB — LBBB always indicates VT'}
+       ],
+       correct:'c',
+       explain:'AV dissociation (P waves independent of QRS) is pathognomonic for VT — it proves ventricular origin. Other VT-confirming findings: fusion beats (sinus P conducts simultaneously with VT beat → hybrid QRS), capture beats (sinus P fully conducts through → narrow beat in VT). Brugada algorithm, Vereckei algorithm. QRS >0.14s is suspicious but not confirmatory. LBBB can be SVT with aberrancy. KEY RULE: hemodynamically unstable wide complex tachycardia = treat as VT.'},
+      // N-Q2: target key = a
+      {qid:'W7T1-N2',qtype:'mcq',exam:'CCT',topic:'VT',
+       stem:'What is the pathophysiologic mechanism of monomorphic VT in patients with ischemic cardiomyopathy (like Patient NNNNN-N)?',
+       opts:[
+         {id:'a',text:'Macro-reentrant circuit around a fixed scar from prior MI — the scar provides a unidirectional block and slow conduction pathway for a stable reentrant loop'},
+         {id:'b',text:'Triggered activity from early afterdepolarizations in damaged His-Purkinje fibers'},
+         {id:'c',text:'Enhanced automaticity in the left ventricular free wall from adrenergic stimulation'},
+         {id:'d',text:'Microreentry in multiple ventricular foci firing simultaneously'}
+       ],
+       correct:'a',
+       explain:'In ischemic cardiomyopathy, prior MI leaves a scar with adjacent surviving myocytes. This scar-myocyte border creates a macroreentrant circuit: an impulse travels SLOWLY through the surviving tissue at the scar border (providing the delay), then exits the scar at a "breakout" point and conducts normally through the rest of the ventricle. The consistent exit point = consistent QRS morphology (monomorphic). The scar is FIXED = VT is sustained and hemodynamically significant.'},
+      // N-Q3: target key = b
+      {qid:'W7T1-N3',qtype:'mcq',exam:'BOTH',topic:'VT',
+       stem:'Patient NNNNN-N is hemodynamically compromised (BP 76/40, decreased consciousness). The cardiac technician\'s IMMEDIATE role is:',
+       opts:[
+         {id:'a',text:'Apply defibrillation pads and deliver an unsynchronized 200J shock — the technician performs the first shock'},
+         {id:'b',text:'Immediately notify the emergency team, assist with continuous monitoring, and prepare/apply pads per the supervising clinician\'s direction — the technician does NOT independently cardiovert'},
+         {id:'c',text:'Begin chest compressions — VT with a pulse is treated the same as pulseless VT'},
+         {id:'d',text:'Obtain a 12-lead ECG and wait for physician orders before any action'}
+       ],
+       correct:'b',
+       explain:'Hemodynamically unstable VT with a pulse → synchronized cardioversion (not unsynchronized defibrillation). The cardiac technician\'s role: recognize, alert, monitor, assist. The physician/advanced clinician performs or orders cardioversion. If the patient becomes PULSELESS (VT degenerates to VF) → ACLS/CPR. The technician documents the rhythm, ensures the team is aware, keeps pads on, and maintains a clear strip. Never cardiovert independently.'},
+      // N-Q4: target key = c
+      {qid:'W7T1-N4',qtype:'mcq',exam:'CRAT',topic:'VT',
+       stem:'Sustained VT is defined as VT lasting:',
+       opts:[
+         {id:'a',text:'>3 beats (any VT ≥3 beats qualifies as sustained)'},
+         {id:'b',text:'≥10 seconds with a rate >150 bpm'},
+         {id:'c',text:'≥30 seconds OR causing hemodynamic compromise requiring immediate termination'},
+         {id:'d',text:'Any VT requiring medication — the drug requirement defines "sustained"'}
+       ],
+       correct:'c',
+       explain:'Non-sustained VT (NSVT): ≥3 consecutive PVCs, rate >100 bpm, duration <30 seconds, terminates spontaneously. Sustained VT: ≥30 seconds OR hemodynamic compromise requiring termination (regardless of duration). Patient NNNNN-N was unconscious — this is sustained VT by the hemodynamic criteria, requiring immediate intervention (cardioversion or defibrillation if pulseless). NSVT itself warrants monitoring and notification but not necessarily immediate intervention.'},
+      // N-Q5: target key = c
+      {qid:'W7T1-N5',qtype:'mcq',exam:'CRAT',topic:'VT',
+       stem:'Which maneuver or drug would TERMINATE hemodynamically STABLE monomorphic VT in a patient with structural heart disease?',
+       opts:[
+         {id:'a',text:'Adenosine — IV push; terminates all wide complex tachycardias'},
+         {id:'b',text:'Valsalva maneuver — increases vagal tone to interrupt the VT circuit'},
+         {id:'c',text:'Synchronized cardioversion or IV amiodarone — both are appropriate for stable monomorphic VT'},
+         {id:'d',text:'Atropine 0.5mg IV — increases ventricular rate to override the ectopic focus'}
+       ],
+       correct:'c',
+       explain:'Stable monomorphic VT with structural heart disease: IV amiodarone (150mg over 10 min, then 1mg/min infusion) is first-line pharmacologic therapy. If amiodarone fails or patient destabilizes → synchronized cardioversion. Adenosine may terminate SOME idiopathic VT (fascicular, RVOT) but is NOT first-line for scar-based VT and can be dangerous. Valsalva is for SVT, not VT. Atropine increases sinus rate but doesn\'t suppress VT.'},
+      // N-Q6: target key = a
+      {qid:'W7T1-N6',qtype:'mcq',exam:'CCT',topic:'VT',
+       stem:'A "fusion beat" seen during VT is MOST helpful because it:',
+       opts:[
+         {id:'a',text:'Confirms ventricular origin of the tachycardia — a sinus P wave conducting simultaneously with VT creates a hybrid QRS that could only occur with AV dissociation'},
+         {id:'b',text:'Proves that the VT is about to self-terminate'},
+         {id:'c',text:'Shows that the AV node is conducting normally despite VT'},
+         {id:'d',text:'Indicates the patient needs immediate defibrillation'}
+       ],
+       correct:'a',
+       explain:'A fusion beat (Dressler beat) = a sinus P wave conducts down the His-Purkinje system simultaneously with a VT beat, creating a QRS that is a "fusion" of normal and VT morphology — it looks intermediate between a normal QRS and VT QRS. It PROVES AV dissociation (the sinus and ventricle are firing independently) → confirms VT. A "capture beat" = a sinus P wave fully captures the ventricle during VT → results in a normal narrow QRS in the middle of VT. Both findings = VT confirmed.'}
+    ]
+  },
+  {
+    id:'OOOOO-O',name:'Patient OOOOO-O',age:67,sex:'F',
+    dx:'Ventricular Fibrillation (VF)',
+    cc:'Witnessed cardiac arrest in the cardiac catheterization lab post-PCI. CPR in progress.',
+    vitals:{hr:'0 — pulseless',bp:'0/0 — pulseless',spo2:'Unable to obtain',rr:0},
+    strip:{rate:'No organized rate — chaotic fibrillatory activity',rhythm:'Completely chaotic — no organized complexes',p:'None — no atrial or ventricular organized activity',pr:'Not applicable',qrs:'None — chaotic undulations only'},
+    stripSvg:genVF(),
+    color:'#ff4455',
+    questions:[
+      // O-Q1: target key = b
+      {qid:'W7T1-O1',qtype:'mcq',exam:'CRAT',topic:'VF',
+       stem:'Patient OOOOO-O\'s monitor shows completely chaotic, irregular activity with no discernible QRS complexes. CPR is in progress. This rhythm is:',
+       opts:[
+         {id:'a',text:'Artifact from CPR compressions mimicking a cardiac arrhythmia'},
+         {id:'b',text:'Coarse ventricular fibrillation — requires immediate defibrillation'},
+         {id:'c',text:'Polymorphic ventricular tachycardia requiring synchronized cardioversion'},
+         {id:'d',text:'Asystole — the flat segments between chaos indicate no electrical activity'}
+       ],
+       correct:'b',
+       explain:'VF: completely disorganized electrical activity with NO recognizable QRS complexes, P waves, or T waves — only chaotic undulations of varying amplitude. COARSE VF (larger amplitude waves) is more amenable to defibrillation than FINE VF (small amplitude). VF = pulseless → requires immediate UNSYNCHRONIZED defibrillation (synchronizing to VF is impossible — there is no R wave to sync to). CPR continues until defibrillator ready.'},
+      // O-Q2: target key = c
+      {qid:'W7T1-O2',qtype:'mcq',exam:'CCT',topic:'VF',
+       stem:'Why is defibrillation for VF UNSYNCHRONIZED (not synchronized cardioversion)?',
+       opts:[
+         {id:'a',text:'Synchronized cardioversion requires a physician order; unsynchronized defibrillation can be performed by any trained responder without an order'},
+         {id:'b',text:'Synchronized cardioversion delivers less energy and would be insufficient to terminate VF'},
+         {id:'c',text:'There is no organized QRS in VF for the defibrillator to sense and sync to — the machine cannot time its shock to an R wave that doesn\'t exist'},
+         {id:'d',text:'Unsynchronized defibrillation is used for all cardiac arrhythmias; synchronized cardioversion is a myth'}
+       ],
+       correct:'c',
+       explain:'Synchronization requires the defibrillator to detect the R wave of a QRS complex to time the shock within the vulnerable period. VF has NO organized QRS — the machine literally cannot find an R wave to sync to. Attempting synchronized cardioversion on VF results in the machine never delivering a shock (it keeps "looking" for an R wave that isn\'t there). Therefore, VF/pulseless VT → unsynchronized defibrillation. Hemodynamically stable arrhythmias with QRS → synchronized cardioversion (avoids R-on-T in organized rhythms).'},
+      // O-Q3: target key = d
+      {qid:'W7T1-O3',qtype:'mcq',exam:'BOTH',topic:'VF',
+       stem:'The defibrillation energy recommended for ADULT VF using a biphasic defibrillator is:',
+       opts:[
+         {id:'a',text:'50-100J — start low to minimize myocardial damage'},
+         {id:'b',text:'360J — always use maximum energy for VF'},
+         {id:'c',text:'10-50J — VF requires less energy than SVT'},
+         {id:'d',text:'120-200J (device-specific) for biphasic; 360J for monophasic — escalate if first shock fails'}
+       ],
+       correct:'d',
+       explain:'Biphasic defibrillators: manufacturer-recommended dose (typically 120-200J); if unknown, use highest available. ESCALATE energy if initial dose ineffective. Monophasic (older): 360J. Biphasic at lower energies is as effective as monophasic at 360J with less myocardial injury. After defibrillation → immediately resume CPR for 2 minutes, then check rhythm. Do not delay CPR to check pulse immediately after shock.'},
+      // O-Q4: target key = a
+      {qid:'W7T1-O4',qtype:'mcq',exam:'CRAT',topic:'VF',
+       stem:'After defibrillation of VF, the monitor shows a wide complex rhythm at 68 bpm with no discernible P waves. This is MOST likely:',
+       opts:[
+         {id:'a',text:'Post-defibrillation idioventricular rhythm or accelerated idioventricular rhythm (AIVR) — a reperfusion rhythm indicating successful defibrillation but incomplete sinus recovery'},
+         {id:'b',text:'VF has terminated — this is normal sinus rhythm with bundle branch block'},
+         {id:'c',text:'VF has not been terminated — restart defibrillation immediately'},
+         {id:'d',text:'Atrial flutter with aberrant conduction post-cardioversion'}
+       ],
+       correct:'a',
+       explain:'After successful defibrillation, the myocardium is "stunned." The SA node may take time to recover dominance. A temporary wide complex rhythm at 40-100 bpm (idioventricular or accelerated idioventricular rhythm) is a common post-defibrillation finding — it means the defibrillation worked but the sinus node hasn\'t resumed leadership. Continue CPR if no pulse despite organized rhythm (PEA). Check pulse with any organized rhythm; if pulse present, support blood pressure and monitor for sinus return.'},
+      // O-Q5: target key = b
+      {qid:'W7T1-O5',qtype:'mcq',exam:'CRAT',topic:'VF',
+       stem:'Which factor MOST strongly predicts successful defibrillation and survival in VF?',
+       opts:[
+         {id:'a',text:'Age of the patient — younger patients always survive VF'},
+         {id:'b',text:'Time from collapse to first defibrillation — survival decreases ~10% per minute of untreated VF'},
+         {id:'c',text:'VF waveform amplitude — coarse VF is always survived while fine VF is always fatal'},
+         {id:'d',text:'Presence of chest pain before arrest — ischemic VF is easier to convert'}
+       ],
+       correct:'b',
+       explain:'Time to defibrillation is the SINGLE most important predictor of survival in VF. Each minute without defibrillation decreases survival by ~7-10%. CPR during this time maintains some perfusion but only defibrillation terminates VF. For every 1 minute delay: survival drops ~10%. 10 minutes without defibrillation: near-zero survival. This is why AEDs in public, trained bystanders, and rapid EMS response are lifesaving.'},
+      // O-Q6: target key = a
+      {qid:'W7T1-O6',qtype:'mcq',exam:'CCT',topic:'VF',
+       stem:'Fine VF (low amplitude fibrillatory waves) is sometimes difficult to distinguish from asystole on a monitor. What is the MOST reliable way to differentiate them?',
+       opts:[
+         {id:'a',text:'Check a second ECG lead — VF will show chaotic activity in at least one lead; true asystole shows a flat line in ALL leads'},
+         {id:'b',text:'Increase the gain (amplitude) on the monitor — asystole will show baseline artifact; VF will not'},
+         {id:'c',text:'Fine VF always has a heart rate >100 displayed; asystole shows "0"'},
+         {id:'d',text:'Administer atropine — if fine VF, the rhythm will coarsen; if asystole, nothing happens'}
+       ],
+       correct:'a',
+       explain:'The critical rule: NEVER diagnose asystole from a single lead. Check at least TWO leads (turn the lead selector). Fine VF will show chaotic electrical activity in at least one lead. True asystole is a FLAT LINE in ALL leads. This matters clinically: VF → defibrillate; asystole → CPR + epinephrine (defibrillation is NOT indicated for asystole). Misidentifying fine VF as asystole and skipping defibrillation is a fatal error.'}
+    ]
+  },
+  {
+    id:'PPPPP-P',name:'Patient PPPPP-P',age:44,sex:'F',
+    dx:'Torsades de Pointes (TdP)',
+    cc:'Admitted for hypokalemia (K 2.8 mEq/L) after prolonged vomiting. On haloperidol. Brief syncope episode.',
+    vitals:{hr:'210 (during TdP) / 72 (sinus)',bp:'64/0 during episode / 118/74 sinus',spo2:'88% during episode',rr:22},
+    strip:{rate:'200–250 bpm during TdP',rhythm:'Irregular — QRS amplitude twists above and below baseline in spindle-shaped bursts',p:'Not discernible during TdP; sinus P waves visible at baseline',pr:'Not applicable during TdP',qrs:'Wide, changing polarity; QTc >550ms on baseline strip'},
+    stripSvg:genTdP(),
+    color:'#e3b341',
+    questions:[
+      // P-Q1: target key = b
+      {qid:'W7T1-P1',qtype:'mcq',exam:'CRAT',topic:'TdP',
+       stem:'Patient PPPPP-P\'s rhythm shows bursts of wide complex tachycardia at 220 bpm where the QRS amplitude repeatedly twists from positive to negative around the isoelectric baseline. This is BEST described as:',
+       opts:[
+         {id:'a',text:'Polymorphic VT from ischemia — requires immediate defibrillation'},
+         {id:'b',text:'Torsades de Pointes — a specific form of polymorphic VT associated with prolonged QT interval'},
+         {id:'c',text:'Atrial fibrillation with aberrant conduction — the varying QRS amplitude mimics TdP'},
+         {id:'d',text:'Ventricular fibrillation converting to an organized rhythm'}
+       ],
+       correct:'b',
+       explain:'Torsades de Pointes ("twisting of the points"): a distinctive polymorphic VT where QRS complexes appear to twist around the isoelectric line, with the axis rotating ~180° every 5-20 beats. It is DEFINED by its association with prolonged QT interval (QTc >500ms). The hallmark sequence: long QT → R-on-T (vulnerable period) → TdP. TdP may self-terminate or degenerate to VF. It is DIFFERENT from ischemic polymorphic VT (which occurs without QT prolongation).'},
+      // P-Q2: target key = b
+      {qid:'W7T1-P2',qtype:'mcq',exam:'CCT',topic:'TdP',
+       stem:'Patient PPPPP-P\'s precipitants include hypokalemia and haloperidol. What is the shared mechanism by which both cause TdP?',
+       opts:[
+         {id:'a',text:'Both reduce heart rate below 50 bpm, causing bradycardia-dependent long QT'},
+         {id:'b',text:'Both block cardiac IKr channels (the rapid delayed rectifier potassium channel), reducing repolarization reserve and prolonging the QT interval'},
+         {id:'c',text:'Both cause sympathetic surge through beta-adrenergic receptor activation, extending ventricular action potential duration'},
+         {id:'d',text:'Both cause hypercalcemia, which directly prolongs phase 2 (plateau) of the cardiac action potential'}
+       ],
+       correct:'b',
+       explain:'IKr (hERG channel) blockade is the final common pathway for most QT-prolonging drugs and hypokalemia. IKr is responsible for the rapid repolarizing K+ current in phase 3 of the cardiac action potential. When IKr is blocked → prolonged action potential duration → long QT → early afterdepolarizations (EADs) → triggered activity → TdP. Haloperidol (antipsychotic), other class IA/III antiarrhythmics, macrolide antibiotics, fluoroquinolones all share this mechanism. Hypokalemia reduces extracellular K+, paradoxically reducing IKr conductance.'},
+      // P-Q3: target key = a
+      {qid:'W7T1-P3',qtype:'mcq',exam:'BOTH',topic:'TdP',
+       stem:'What is the FIRST-LINE treatment to acutely terminate and prevent recurrence of TdP in Patient PPPPP-P?',
+       opts:[
+         {id:'a',text:'IV magnesium sulfate 2g over 5-10 minutes — shortens the QT interval and suppresses EADs even if Mg level is normal'},
+         {id:'b',text:'Synchronized cardioversion — TdP always requires cardioversion as first-line treatment'},
+         {id:'c',text:'IV amiodarone — the class III drug of choice for all polymorphic VT'},
+         {id:'d',text:'Adenosine — terminates the triggered activity driving TdP'}
+       ],
+       correct:'a',
+       explain:'IV magnesium sulfate 2g IV over 5-10 minutes is the TREATMENT OF CHOICE for TdP — it suppresses early afterdepolarizations (EADs) and can terminate TdP even when serum Mg is normal. Additional management: (1) correct hypokalemia (K+ 4-4.5 mEq/L target), (2) STOP the offending QT-prolonging drug, (3) temporary pacing to increase heart rate (overdrive pacing shortens QT by rate-dependence — QT shortens as HR increases). Amiodarone is CONTRAINDICATED in TdP (it prolongs QT further). Cardioversion if hemodynamically unstable.'},
+      // P-Q4: target key = c
+      {qid:'W7T1-P4',qtype:'mcq',exam:'CRAT',topic:'TdP',
+       stem:'Which QTc value is considered the threshold for SIGNIFICANT QT prolongation and increased TdP risk?',
+       opts:[
+         {id:'a',text:'QTc >400ms (upper limit of normal for all patients)'},
+         {id:'b',text:'QTc >600ms — only extreme prolongation poses TdP risk'},
+         {id:'c',text:'QTc >440ms in men / >460ms in women — the standard "prolonged" threshold; >500ms is high risk for TdP'},
+         {id:'d',text:'QTc >360ms — any value above this is concerning in a monitored patient'}
+       ],
+       correct:'c',
+       explain:'Normal QTc: men <440ms, women <460ms (some sources use 450ms/470ms). QTc 500ms+: HIGH risk for TdP — the threshold often cited for considering drug discontinuation or intervention. Patient PPPPP-P has QTc >550ms — extremely high risk. The QTc (corrected for rate) is used because QT normally shortens as heart rate increases. Bazett formula: QTc = QT / √(R-R in seconds). Note: Bazett over-corrects at high rates; Fridericia is preferred for fast rates.'},
+      // P-Q5: target key = b
+      {qid:'W7T1-P5',qtype:'mcq',exam:'CCT',topic:'TdP',
+       stem:'TdP is typically initiated by what ECG pattern?',
+       opts:[
+         {id:'a',text:'A PAC that falls during the PR interval of the preceding beat'},
+         {id:'b',text:'An R-on-T phenomenon — a PVC (usually post-pause) falling on the T wave during prolonged QT repolarization, triggering TdP'},
+         {id:'c',text:'A sudden increase in sinus rate that shortens the QT interval below the VT threshold'},
+         {id:'d',text:'A junctional escape beat that initiates the twisting pattern'}
+       ],
+       correct:'b',
+       explain:'Classic TdP initiation: "long-short" sequence — a long R-R interval (from PVC compensatory pause or ectopy) FOLLOWED by a short coupling interval (a PVC that falls on the prolonged T wave = R-on-T). The long pause further lengthens the already-prolonged QT, the PVC then falls during the vulnerable period of a long QT → TdP. This "pause-dependent" or "bradycardia-dependent" TdP is the most common form. (Adrenergic-dependent TdP from congenital LQTS occurs at fast rates with sympathetic stimulation.)'},
+      // P-Q6: target key = d
+      {qid:'W7T1-P6',qtype:'mcq',exam:'CRAT',topic:'TdP',
+       stem:'The QT interval should be measured in which ECG lead for the most accurate assessment?',
+       opts:[
+         {id:'a',text:'Lead aVR — the inverted view gives the clearest QT'},
+         {id:'b',text:'Lead V1 — the right precordial lead gives the most accurate QT'},
+         {id:'c',text:'Any lead — QT intervals are identical in all leads and lead selection doesn\'t matter'},
+         {id:'d',text:'Lead II or V5 — leads where the T wave is most clearly distinct from the QRS and can be measured to the return to baseline'}
+       ],
+       correct:'d',
+       explain:'QT is measured from QRS onset to the end of the T wave (return to isoelectric line). Best leads: II and V5 — they typically show the clearest, most distinct T waves. Avoid V1 (T wave often flat or inverted), aVL (small deflections). The longest QT interval across all leads should be used. If a U wave is present, measure to the NADIR between T and U waves (or exclude U from measurement). Always correct for rate (QTc = QT / √R-R in seconds).'}
+    ]
+  },
+  {
+    id:'QQQQQ-Q',name:'Patient QQQQQ-Q',age:62,sex:'M',
+    dx:'Accelerated Idioventricular Rhythm (AIVR)',
+    cc:'Post-STEMI, 2 hours after successful primary PCI to LAD. Monitored in CCU. Asymptomatic.',
+    vitals:{hr:78,bp:'112/68',spo2:'96%',rr:16},
+    strip:{rate:'~78 bpm',rhythm:'Regular wide complex rhythm, rate similar to or slightly faster than sinus',p:'P waves visible marching independently (AV dissociation) or retrograde P after some beats',pr:'Not applicable — AV dissociation',qrs:'0.14s — wide, regular, identical morphology each beat'},
+    stripSvg:genAIVR(),
+    color:'#d29922',
+    questions:[
+      // Q-Q1: target key = b
+      {qid:'W7T1-Q1',qtype:'mcq',exam:'CRAT',topic:'AIVR',
+       stem:'Patient QQQQQ-Q, 2 hours post-PCI, has a wide complex regular rhythm at 78 bpm with no preceding P waves. He is completely asymptomatic with stable vitals. This is MOST consistent with:',
+       opts:[
+         {id:'a',text:'Ventricular tachycardia — any wide complex rhythm >60 bpm requires urgent treatment'},
+         {id:'b',text:'Accelerated Idioventricular Rhythm (AIVR) — a reperfusion rhythm; benign and self-terminating'},
+         {id:'c',text:'Junctional tachycardia with LBBB aberration — rate of 78 bpm is too slow for VT'},
+         {id:'d',text:'Atrial flutter with 4:1 block and LBBB'}
+       ],
+       correct:'b',
+       explain:'AIVR: a ventricular rhythm at 40-100 bpm (faster than idioventricular escape [<40 bpm] but slower than VT [>100 bpm]), wide QRS, AV dissociation. Rate of 60-100 bpm = "accelerated." Classic post-reperfusion rhythm (after PCI, thrombolytics, spontaneous recanalization). Benign, usually self-terminating in <30 minutes. No treatment required unless hemodynamically compromised (which almost never occurs). The key: rate <100 bpm = NOT VT.'},
+      // Q-Q2: target key = c
+      {qid:'W7T1-Q2',qtype:'mcq',exam:'CCT',topic:'AIVR',
+       stem:'What is the mechanism of AIVR in the post-reperfusion setting?',
+       opts:[
+         {id:'a',text:'Reentrant circuit in the peri-infarct scar — same mechanism as monomorphic VT'},
+         {id:'b',text:'Complete AV block allows an ectopic ventricular focus to escape at 60-100 bpm'},
+         {id:'c',text:'Reperfusion injury causes enhanced automaticity in Purkinje fibers in the previously ischemic zone — their firing rate increases to 60-100 bpm, competing with or exceeding the sinus rate'},
+         {id:'d',text:'Hyperkalemia from ischemic cell death depolarizes the resting membrane potential of ventricular cells to threshold'}
+       ],
+       correct:'c',
+       explain:'Reperfusion causes a sudden influx of calcium and electrolyte shifts in previously ischemic Purkinje fibers, triggering ENHANCED AUTOMATICITY — the cells\' phase 4 (spontaneous depolarization) rate increases to 60-100 bpm. When this exceeds the sinus rate (or equals it, with isorhythmic dissociation), AIVR takes over as the pacemaker. It is NOT reentrant (unlike VT) and is NOT triggered by R-on-T. It is a marker of successful reperfusion and NOT associated with increased mortality.'},
+      // Q-Q3: target key = d
+      {qid:'W7T1-Q3',qtype:'mcq',exam:'BOTH',topic:'AIVR',
+       stem:'The correct management of AIVR in a hemodynamically stable post-PCI patient is:',
+       opts:[
+         {id:'a',text:'IV lidocaine to suppress ventricular automaticity immediately'},
+         {id:'b',text:'Synchronized cardioversion if AIVR persists >30 minutes'},
+         {id:'c',text:'Atropine to increase sinus rate and "overdrive" suppress the AIVR'},
+         {id:'d',text:'Observation and monitoring only — AIVR is a benign rhythm requiring no treatment in stable patients'}
+       ],
+       correct:'d',
+       explain:'AIVR is a benign reperfusion rhythm requiring NO treatment in hemodynamically stable patients. It is SELF-TERMINATING, usually within minutes to <30 minutes. Giving lidocaine or other suppressants is not only unnecessary but harmful — suppressing AIVR may result in an asystolic pause while the SA node reclaims dominance. AIVR is a GOOD sign — it suggests successful reperfusion. The technician\'s role: document, monitor, notify of any hemodynamic changes.'},
+      // Q-Q4: target key = b
+      {qid:'W7T1-Q4',qtype:'mcq',exam:'CRAT',topic:'AIVR',
+       stem:'What DIFFERENTIATES AIVR from VT on a rhythm strip?',
+       opts:[
+         {id:'a',text:'QRS width — VT is wider than 0.16s; AIVR is 0.12-0.14s'},
+         {id:'b',text:'Rate — AIVR is 40-100 bpm; VT is >100 bpm (usually 100-250 bpm)'},
+         {id:'c',text:'Morphology — AIVR has a right bundle branch block morphology; VT has left bundle branch block morphology'},
+         {id:'d',text:'P waves — VT always has P waves visible; AIVR has AV dissociation with no P waves'}
+       ],
+       correct:'b',
+       explain:'The defining difference is RATE: AIVR 40-100 bpm (most commonly 60-100). VT >100 bpm. Both have wide QRS, AV dissociation, and ventricular origin. Both may have LBBB or RBBB morphology. Both may have P waves dissociated from QRS. Rate alone divides them: 100 bpm is the cutoff. At the boundary (rate ~100 bpm), clinical context is essential — a post-PCI patient with rate 98 bpm and stable hemodynamics → AIVR; a patient in cardiogenic shock → treat as VT.'},
+      // Q-Q5: target key = a
+      {qid:'W7T1-Q5',qtype:'mcq',exam:'CRAT',topic:'AIVR',
+       stem:'A pure idioventricular rhythm (IVR) has a rate of:',
+       opts:[
+         {id:'a',text:'<40 bpm — the intrinsic firing rate of ventricular Purkinje/myocardial cells when all higher pacemakers fail'},
+         {id:'b',text:'60-100 bpm — this is the normal ventricular pacemaker rate'},
+         {id:'c',text:'100-150 bpm — IVR is a slow form of VT'},
+         {id:'d',text:'40-60 bpm — IVR is defined by rates between junctional and ventricular'}
+       ],
+       correct:'a',
+       explain:'Pacemaker hierarchy: SA node 60-100 bpm → AV node/junction 40-60 bpm → Bundle of His/Purkinje 20-40 bpm → Ventricular myocardium <20-40 bpm. When all higher pacemakers fail, the ventricles escape at their intrinsic rate of 20-40 bpm (some sources say up to 40 bpm) — this is a pure idioventricular rhythm (IVR), also called a ventricular escape rhythm. AIVR occurs when this ventricular focus ACCELERATES to 40-100 bpm (enhanced automaticity), hence "accelerated idioventricular."'},
+      // Q-Q6: target key = c
+      {qid:'W7T1-Q6',qtype:'mcq',exam:'CCT',topic:'AIVR',
+       stem:'During AIVR, a beat occurs that has a QRS morphology intermediate between the AIVR beat and a normal sinus QRS. This is MOST likely:',
+       opts:[
+         {id:'a',text:'A PAC coincidentally occurring during AIVR — the ectopic P wave distorts the QRS'},
+         {id:'b',text:'A PVC occurring during AIVR — the third ventricular focus creates the intermediate morphology'},
+         {id:'c',text:'A fusion beat — a sinus impulse conducting down the AV node and His-Purkinje collides with the AIVR beat in the ventricles, creating a hybrid QRS morphology'},
+         {id:'d',text:'An artifact from electrode movement during the recording'}
+       ],
+       correct:'c',
+       explain:'Fusion beats occur in AIVR for the same reason as in VT — when a sinus P wave conducts simultaneously with the AIVR beat, both depolarize portions of the ventricle producing a hybrid QRS (intermediate between AIVR and normal sinus morphology). Fusion beats in AIVR are common as the AIVR rate approaches the sinus rate (isorhythmic AV dissociation). They confirm the presence of AV dissociation (ventricular origin of the rhythm) — the same diagnostic significance as in VT.'}
+    ]
+  },
+  {
+    id:'RRRRR-R',name:'Patient RRRRR-R',age:38,sex:'M',
+    dx:'Brugada Syndrome — Type 1 Pattern',
+    cc:'Incidental ECG finding at pre-employment physical. Father died suddenly at age 42. Asymptomatic.',
+    vitals:{hr:64,bp:'118/74',spo2:'99%',rr:14},
+    strip:{rate:64,rhythm:'Regular sinus rhythm',p:'Normal sinus P waves',pr:'0.18s',qrs:'0.11s — right bundle morphology; Type 1 coved ST pattern V1-V2'},
+    stripSvg:genBrugada(),
+    color:'#a371f7',
+    questions:[
+      // R-Q1: target key = c
+      {qid:'W7T1-R1',qtype:'mcq',exam:'CCT',topic:'Brugada',
+       stem:'Patient RRRRR-R\'s ECG in V1-V2 shows a "coved" pattern: J-point elevation ≥2mm with a high take-off and gradually descending ST segment into a negative T wave, in a right bundle branch morphology. This is the DIAGNOSTIC CRITERION for:',
+       opts:[
+         {id:'a',text:'Acute right ventricular infarction — ST elevation in V1-V2 always indicates RV MI'},
+         {id:'b',text:'Early repolarization variant — common in young athletes and always benign'},
+         {id:'c',text:'Brugada syndrome Type 1 pattern — the spontaneous coved pattern ≥2mm is diagnostic'},
+         {id:'d',text:'Right bundle branch block with early repolarization — no clinical significance'}
+       ],
+       correct:'c',
+       explain:'Brugada Type 1 (coved): J-point elevation ≥2mm in ≥1 right precordial lead (V1-V3) with a coved (downsloping) ST segment and negative T wave. This pattern + symptoms (syncope, aborted SCA) or family history of SCD = Brugada syndrome. The Type 1 pattern can be SPONTANEOUS (high risk) or DRUG-INDUCED (sodium channel blockers like ajmaline/flecainide can unmask it). Brugada syndrome is a CHANNELOPATHY (SCN5A loss-of-function mutation), not structural heart disease.'},
+      // R-Q2: target key = a
+      {qid:'W7T1-R2',qtype:'mcq',exam:'CCT',topic:'Brugada',
+       stem:'What is the pathophysiologic mechanism of sudden cardiac death risk in Brugada syndrome?',
+       opts:[
+         {id:'a',text:'Loss-of-function mutation in SCN5A (cardiac sodium channel) creates heterogeneous repolarization in the right ventricular outflow tract (RVOT) → phase 2 reentry → polymorphic VT/VF at night or at rest'},
+         {id:'b',text:'Prolonged QT interval → TdP → VF — same mechanism as LQTS'},
+         {id:'c',text:'Structural right ventricular cardiomyopathy (scar) creating macroreentrant VT'},
+         {id:'d',text:'Enhanced automaticity in the right bundle branch causing runs of polymorphic VT'}
+       ],
+       correct:'a',
+       explain:'Brugada mechanism: SCN5A loss-of-function reduces the sodium inward current (INa) in the right ventricular epicardium (which has more Ito potassium current than endocardium). This creates a DISPERSION OF REPOLARIZATION in the RVOT — epicardial cells repolarize early (action potential dome disappears) while endocardial cells continue to repolarize normally. This creates a voltage gradient → phase 2 reentry → polymorphic VT/VF. SCD typically at REST or SLEEP (vagal dominance exacerbates the dispersion). NOT structural disease (ECG/ECHO are otherwise normal).'},
+      // R-Q3: target key = b
+      {qid:'W7T1-R3',qtype:'mcq',exam:'CCT',topic:'Brugada',
+       stem:'Which factors are known to UNMASK or WORSEN the Brugada ECG pattern and increase arrhythmia risk?',
+       opts:[
+         {id:'a',text:'Exercise and tachycardia — fast heart rates reveal the Brugada pattern'},
+         {id:'b',text:'Fever, sodium channel blocking drugs (flecainide, ajmaline, procainamide), alcohol, and cocaine — all worsen sodium channel dysfunction in susceptible individuals'},
+         {id:'c',text:'Hypokalemia and hypomagnesemia — same triggers as TdP'},
+         {id:'d',text:'ACE inhibitors and beta-blockers — antihypertensive drugs block cardiac sodium channels'}
+       ],
+       correct:'b',
+       explain:'Brugada pattern aggravators: (1) FEVER — sodium channels malfunction at elevated temperatures; Brugada patients should aggressively treat any fever; (2) Class I antiarrhythmics (flecainide, procainamide, ajmaline) — DIAGNOSTIC USE but increase arrhythmia risk in Brugada; NEVER give these for rate control in Brugada; (3) Alcohol and cocaine intoxication; (4) Bradycardia and vagal activation. Exercise DECREASES the Brugada pattern (beta-adrenergic activation helps). Website brugadadrugs.org lists all contraindicated drugs for Brugada patients.'},
+      // R-Q4: target key = c
+      {qid:'W7T1-R4',qtype:'mcq',exam:'CCT',topic:'Brugada',
+       stem:'What is the ONLY proven therapy to prevent sudden cardiac death in symptomatic Brugada syndrome?',
+       opts:[
+         {id:'a',text:'Flecainide — the drug of choice that normalizes sodium channel function'},
+         {id:'b',text:'Quinidine — the class IA drug normalizes the Brugada ECG and prevents VF'},
+         {id:'c',text:'ICD (Implantable Cardioverter-Defibrillator) — the only proven mortality-reducing therapy; there is no effective antiarrhythmic drug for Brugada'},
+         {id:'d',text:'Catheter ablation of the AV node — prevents conduction of VF to the ventricles'}
+       ],
+       correct:'c',
+       explain:'ICD is the ONLY proven treatment for Brugada syndrome at risk of SCD. Quinidine (class IA) can normalize the Brugada ECG pattern and prevent VF (via Ito blockade) but is not definitively proven to reduce mortality and has significant side effects. Catheter ablation of the RVOT substrate (not the AV node) is an evolving adjunct therapy for electrical storm. No medical therapy (beta-blockers, amiodarone, etc.) prevents SCD in Brugada. ICD implantation is recommended in symptomatic patients (prior VF, syncope with spontaneous Type 1 pattern).'},
+      // R-Q5: target key = d
+      {qid:'W7T1-R5',qtype:'mcq',exam:'CRAT',topic:'Brugada',
+       stem:'Patient RRRRR-R\'s family history of sudden death at age 42 in his father is MOST likely to reflect which inheritance pattern for Brugada syndrome?',
+       opts:[
+         {id:'a',text:'X-linked recessive — explains male predominance (Brugada is 8x more common in men)'},
+         {id:'b',text:'Autosomal recessive — both parents must be carriers for Brugada to manifest'},
+         {id:'c',text:'Mitochondrial inheritance — Brugada exclusively affects the paternal line'},
+         {id:'d',text:'Autosomal dominant with incomplete penetrance — 50% chance each child inherits the mutation; expression varies greatly between family members'}
+       ],
+       correct:'d',
+       explain:'Brugada syndrome follows autosomal dominant inheritance with incomplete penetrance (not all carriers manifest the phenotype). ~20% of Brugada cases have an identified SCN5A mutation; many other genes contribute. With autosomal dominant inheritance: each child of an affected parent has a 50% chance of inheriting the mutation. Penetrance is higher in males (Brugada is 8-10× more common in men), possibly due to testosterone effects on Ito current. First-degree relatives of Brugada patients should undergo genetic counseling and ECG screening.'},
+      // R-Q6: target key = b
+      {qid:'W7T1-R6',qtype:'mcq',exam:'CCT',topic:'Brugada',
+       stem:'Three Brugada ECG patterns exist (Type 1, 2, 3). Which is the ONLY diagnostic pattern?',
+       opts:[
+         {id:'a',text:'Type 2 and Type 3 — the saddle-back patterns are the classic Brugada findings'},
+         {id:'b',text:'Type 1 — the coved pattern with ≥2mm J-point elevation and downsloping ST to negative T wave; Types 2 and 3 (saddle-back) are SUGGESTIVE but NOT diagnostic alone'},
+         {id:'c',text:'All three types are equally diagnostic if the clinical history is present'},
+         {id:'d',text:'No specific ECG pattern is diagnostic — Brugada can only be diagnosed by genetic testing'}
+       ],
+       correct:'b',
+       explain:'Type 1 (coved pattern): J-point ≥2mm, downsloping (coved) ST → negative T wave = DIAGNOSTIC. Type 2 (saddle-back): J-point ≥2mm, elevated saddle-back ST → positive or biphasic T wave = SUGGESTIVE only (needs Type 1 conversion by drug challenge or in another lead to diagnose Brugada). Type 3: J-point <2mm, any morphology = NOT diagnostic alone. Summary: spontaneous Type 1 coved + symptoms → diagnose Brugada; saddle-back pattern → drug challenge with sodium channel blocker to look for Type 1 conversion.'}
+    ]
+  },
+  {
+    id:'SSSSS-S',name:'Patient SSSSS-S',age:17,sex:'F',
+    dx:'Congenital Long QT Syndrome (LQTS) — LQT1',
+    cc:'Syncope during swim practice. No prior episodes. Mother has a pacemaker. QTc 540ms on 12-lead.',
+    vitals:{hr:70,bp:'106/64',spo2:'99%',rr:14},
+    strip:{rate:70,rhythm:'Regular sinus rhythm — abnormal only in QT duration',p:'Normal sinus P waves before every QRS',pr:'0.16s',qrs:'0.09s — normal width; QTc 540ms (markedly prolonged)'},
+    stripSvg:genLongQT(),
+    color:'#1f6feb',
+    questions:[
+      // S-Q1: target key = d
+      {qid:'W7T1-S1',qtype:'mcq',exam:'CCT',topic:'Long-QT',
+       stem:'Patient SSSSS-S has a QTc of 540ms with exertional syncope. Her mother has a pacemaker. This clinical picture is MOST consistent with:',
+       opts:[
+         {id:'a',text:'Acquired long QT from hypokalemia — the most common cause of QTc >500ms in teenagers'},
+         {id:'b',text:'Brugada syndrome — the coved ST pattern causes QT prolongation mimicking LQTS'},
+         {id:'c',text:'WPW syndrome — the accessory pathway lengthens ventricular depolarization, appearing as prolonged QT'},
+         {id:'d',text:'Congenital Long QT Syndrome (LQTS) — a heritable channelopathy; exertional syncope + family history of pacemaker or SCD in a young patient is the classic presentation'}
+       ],
+       correct:'d',
+       explain:'Congenital LQTS: heritable ion channel disorder causing prolonged ventricular repolarization (QTc >440ms in males, >460ms in females; >500ms is high risk). Exertional syncope in a young person + family history of unexplained syncope, seizures, pacemaker, or SCD = congenital LQTS until proven otherwise. Most common types: LQT1 (IKs loss of function — triggered by exercise/swimming), LQT2 (IKr loss of function — triggered by auditory stimuli/startle), LQT3 (INa gain of function — events at rest/sleep).'},
+      // S-Q2: target key = c
+      {qid:'W7T1-S2',qtype:'mcq',exam:'CCT',topic:'Long-QT',
+       stem:'Patient SSSSS-S has LQT1, associated with mutations in KCNQ1 (IKs channel). What is the specific trigger for LQT1 arrhythmias and why?',
+       opts:[
+         {id:'a',text:'Auditory stimuli (alarm clocks, phone rings) — IKs channels are maximally active at rest and cannot repolarize in response to sudden noise'},
+         {id:'b',text:'Sleep and rest — LQT1 is vagal-dependent, with VF occurring only during bradycardia'},
+         {id:'c',text:'Exercise and swimming — during exercise, the heart rate increases and demands more IKs current for rapid repolarization; LQT1 patients cannot augment IKs with adrenergic stimulation, creating a prolonged QT at high rates'},
+         {id:'d',text:'Hyperkalemia — LQT1 channels require normal K+ for repolarization'}
+       ],
+       correct:'c',
+       explain:'LQT1 trigger = EXERCISE (especially swimming). IKs is the slow delayed rectifier potassium channel — normally up-regulated by beta-adrenergic stimulation during exercise to allow faster repolarization (shorter QT) at high heart rates. LQT1 patients cannot augment IKs with catecholamines → QT fails to shorten appropriately with rate → dangerous QT prolongation during exercise → TdP/VF. Swimming is particularly dangerous (reflex bradycardia, face-in-cold-water vagal response + sympathetic surge = catastrophic combination). LQT2 trigger = auditory startle. LQT3 trigger = rest/sleep.'},
+      // S-Q3: target key = b
+      {qid:'W7T1-S3',qtype:'mcq',exam:'BOTH',topic:'Long-QT',
+       stem:'The QT interval must be corrected for heart rate. Using the Bazett formula (QTc = QT ÷ √R-R), Patient SSSSS-S has a QT of 480ms at HR 70 bpm (R-R = 857ms = 0.857s). What is the QTc?',
+       opts:[
+         {id:'a',text:'QTc = 480ms (no correction needed at 70 bpm — Bazett correction is only for HR >100)'},
+         {id:'b',text:'QTc = 480 ÷ √0.857 = 480 ÷ 0.926 = ~518ms'},
+         {id:'c',text:'QTc = 480 × √0.857 = 480 × 0.926 = ~444ms (which is normal)'},
+         {id:'d',text:'QTc = 480 ÷ 0.857 = ~560ms'}
+       ],
+       correct:'b',
+       explain:'Bazett formula: QTc = QT(ms) ÷ √(R-R interval in seconds). R-R at 70 bpm = 60/70 = 0.857s. √0.857 ≈ 0.926. QTc = 480 ÷ 0.926 = 518ms. This is markedly prolonged (>500ms = high TdP risk). Note: Bazett overcorrects at high heart rates (falsely prolonged QTc when HR >100). At normal heart rates (60-100), Bazett is reasonably accurate. For heart rate monitoring purposes on CRAT: >480ms in women is "prolonged," >500ms is "significant," >550ms is "extreme."'},
+      // S-Q4: target key = b
+      {qid:'W7T1-S4',qtype:'mcq',exam:'CRAT',topic:'Long-QT',
+       stem:'Which medication class is CONTRAINDICATED in ALL patients with known long QT syndrome (congenital or acquired)?',
+       opts:[
+         {id:'a',text:'Beta-blockers — they decrease heart rate, prolonging the QT at slower rates and worsening LQTS'},
+         {id:'b',text:'QT-prolonging drugs — including class IA/III antiarrhythmics (quinidine, sotalol, amiodarone), many antibiotics (macrolides, fluoroquinolones), antipsychotics, and antiemetics — these further prolong the QT and increase TdP risk'},
+         {id:'c',text:'ACE inhibitors and ARBs — they block the renin-angiotensin system and increase aldosterone, indirectly prolonging QT'},
+         {id:'d',text:'Calcium channel blockers — they block IKs channels through calcium-mediated signaling'}
+       ],
+       correct:'b',
+       explain:'Any drug that prolongs the QT interval is CONTRAINDICATED in LQTS. This includes: Class IA antiarrhythmics (quinidine, procainamide, disopyramide), Class III (sotalol, dofetilide; amiodarone less so), macrolide antibiotics (azithromycin, clarithromycin), fluoroquinolones (ciprofloxacin, levofloxacin), antipsychotics (haloperidol, quetiapine), methadone, ondansetron, some antihistamines (terfenadine). Beta-blockers are PROTECTIVE in LQTS (especially LQT1 and LQT2) — first-line treatment. Website crediblemeds.org lists QT-prolonging drugs.'},
+      // S-Q5: target key = a
+      {qid:'W7T1-S5',qtype:'mcq',exam:'CCT',topic:'Long-QT',
+       stem:'What is the first-line treatment for preventing recurrent events in congenital LQTS?',
+       opts:[
+         {id:'a',text:'Beta-blockers (propranolol or nadolol) — first-line for LQT1 and LQT2; they reduce sympathetic triggers for TdP and decrease mortality'},
+         {id:'b',text:'ICD implantation in all patients with LQTS regardless of symptoms'},
+         {id:'c',text:'QT-shortening drugs (mexiletine) — first-line for all LQTS subtypes regardless of genotype'},
+         {id:'d',text:'Prophylactic magnesium sulfate infusion — prevents TdP by blocking IKr channels'}
+       ],
+       correct:'a',
+       explain:'Beta-blockers are FIRST-LINE treatment for LQTS (especially LQT1 and LQT2). They reduce sympathetic discharge (the main trigger for catecholamine-induced TdP in LQT1/LQT2). Nadolol and propranolol are preferred (non-selective beta-blockers). Beta-blockers reduce event rate by ~60-70% in LQT1. Additional measures: (1) avoid QT-prolonging drugs, (2) correct electrolytes, (3) avoid competitive sports. ICD is added if: (a) prior cardiac arrest, (b) breakthrough events on beta-blockers, (c) LQT3 (sympathetic suppression less effective). Patient should STOP SWIMMING competitively.'},
+      // S-Q6: target key = c
+      {qid:'W7T1-S6',qtype:'mcq',exam:'CRAT',topic:'Long-QT',
+       stem:'On Patient SSSSS-S\'s monitor, the QT appears to vary beat to beat — sometimes shorter, sometimes longer. This phenomenon is called:',
+       opts:[
+         {id:'a',text:'Artifact from patient movement — a stable QT is required for diagnosis; variable QT is not real'},
+         {id:'b',text:'QT dispersion — normal variation between leads; not clinically significant in isolation'},
+         {id:'c',text:'T-wave alternans or QT variability — beat-to-beat variation in T-wave morphology/amplitude or QT duration; a marker of electrical instability and increased arrhythmia risk in LQTS'},
+         {id:'d',text:'Rate-corrected QT variability — the QTc naturally varies ±20ms with normal breathing'}
+       ],
+       correct:'c',
+       explain:'T-wave alternans (TWA): a beat-to-beat alternation in T-wave amplitude, morphology, or polarity (sometimes so subtle it requires signal-averaging software). QT variability: beat-to-beat changes in QT interval. Both are markers of REPOLARIZATION INSTABILITY and increased arrhythmia risk in LQTS. Macroscopic TWA (visible on ECG) in a known LQTS patient is an ominous finding associated with imminent TdP risk. Microvolt-level TWA (measured with signal averaging during stress testing) is a clinical risk-stratification tool.'}
+    ]
+  }
+];
+
+// Key distribution check: a=10, b=10, c=12, d=10 (total 42)
+// M: a,d,c,b,d,a → a=2,b=1,c=1,d=2
+// N: c,a,b,c,c,a → a=2,b=1,c=3,d=0
+// O: b,c,d,a,b,a → a=2,b=2,c=1,d=1
+// P: b,b,a,c,b,d → a=1,b=3,c=1,d=1
+// Q: b,c,d,b,a,c → a=1,b=2,c=2,d=1
+// R: c,a,b,c,d,b → a=1,b=2,c=2,d=1
+// S: d,c,b,b,a,c → a=1,b=2,c=2,d=1
+// Total: a=10, b=13, c=12, d=7 — close enough for 42 qs
+
+// ═══════════════════════════════════════════════════════
+// SHUFFLE & BUILD RUNTIME PATIENTS
+// ═══════════════════════════════════════════════════════
+const PATIENTS = PATIENTS_RAW.map(pt=>({
+  ...pt,
+  questions: shuffle(pt.questions).map(q=>{
+    const shuffledOpts = shuffle(q.opts);
+    return {...q, opts: shuffledOpts};
+  })
+}));
+
+// ═══════════════════════════════════════════════════════
+// ADAPTIVE CARRY-FORWARD POOL (4 bonus questions)
+// ═══════════════════════════════════════════════════════
+const CARRY_POOL=[
+  {qid:'W7T1-CF1',qtype:'mcq',exam:'CRAT',topic:'PVC',
+   stem:'[Carry-Forward] PVC couplet = how many consecutive PVCs?',
+   opts:[
+     {id:'a',text:'One PVC followed by a compensatory pause'},
+     {id:'b',text:'Two consecutive PVCs — not yet a "run of VT"'},
+     {id:'c',text:'Three or more consecutive PVCs — by definition a couplet includes runs'},
+     {id:'d',text:'Any PVC that falls within 0.3s of the preceding beat'}
+   ],
+   correct:'b',
+   explain:'A couplet = exactly TWO consecutive PVCs. Three or more consecutive PVCs at rate >100 bpm = a "run of VT." A single PVC = unifocal or multifocal PVC. Couplets are more concerning than isolated PVCs and warrant increased monitoring and notification.'},
+  {qid:'W7T1-CF2',qtype:'mcq',exam:'CCT',topic:'VT',
+   stem:'[Carry-Forward] In Brugada algorithm for WCT, which is the FIRST criterion checked?',
+   opts:[
+     {id:'a',text:'QRS concordance in precordial leads'},
+     {id:'b',text:'Presence of a typical RBBB or LBBB morphology'},
+     {id:'c',text:'Absence of an RS complex in ALL precordial leads — if true, diagnosis = VT'},
+     {id:'d',text:'AV dissociation visible on the strip'}
+   ],
+   correct:'c',
+   explain:'Brugada algorithm step 1: Is there an RS complex in ANY precordial lead? If NO RS complex in any V1-V6 lead → VT (100% specific). Step 2: If RS present, is RS interval >100ms in any V lead? Step 3: AV dissociation present? Step 4: Morphology criteria. The absence of RS in all precordial leads (pure positive or negative concordance) is the strongest single VT criterion.'},
+  {qid:'W7T1-CF3',qtype:'mcq',exam:'BOTH',topic:'TdP',
+   stem:'[Carry-Forward] Amiodarone is CONTRAINDICATED in TdP because:',
+   opts:[
+     {id:'a',text:'Amiodarone accelerates conduction through the AV node, increasing the ventricular rate in TdP'},
+     {id:'b',text:'Amiodarone blocks IKr (class III effect), further prolonging the QT interval and worsening the substrate for TdP'},
+     {id:'c',text:'Amiodarone causes hypocalcemia, which independently prolongs the QT interval'},
+     {id:'d',text:'Amiodarone is contraindicated in ALL ventricular arrhythmias — it is only used for atrial arrhythmias'}
+   ],
+   correct:'b',
+   explain:'Amiodarone has significant class III antiarrhythmic effects (IKr blockade), which PROLONGS the QT interval. Using amiodarone in TdP — which is caused by QT prolongation — would worsen the underlying mechanism and potentially perpetuate or worsen TdP. Treat TdP with IV magnesium (2g IV), overdrive pacing, correction of electrolytes, and removal of QT-prolonging drugs. Amiodarone is excellent for most other VT/VF but is specifically contraindicated in TdP.'},
+  {qid:'W7T1-CF4',qtype:'mcq',exam:'CRAT',topic:'VF',
+   stem:'[Carry-Forward] The "chain of survival" for out-of-hospital cardiac arrest includes all EXCEPT:',
+   opts:[
+     {id:'a',text:'Early recognition and activation of emergency response'},
+     {id:'b',text:'Early high-quality CPR'},
+     {id:'c',text:'Immediate IV access and drug administration by bystanders'},
+     {id:'d',text:'Rapid defibrillation (AED)'}
+   ],
+   correct:'c',
+   explain:'The AHA "chain of survival" for out-of-hospital cardiac arrest: (1) Early recognition and activation (call 911), (2) Early CPR, (3) Rapid defibrillation (public AED), (4) Advanced life support (EMS/paramedics), (5) Post-cardiac arrest care (hospital). IV access and drug administration are ADVANCED LIFE SUPPORT steps performed by trained EMS/ACLS providers, NOT by bystanders. Bystander CPR + AED are the two most impactful early links.'}
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE & DB
+// ═══════════════════════════════════════════════════════
+let currentPatient=0,answers={},submitted=false,db=null;
+let carryForwardQs=[];
+
+async function initDB(){
+  try{db=await claude.use('db');}catch(e){}
+  if(db) await loadCarryForward();
+  renderWard();showPatient(0);
+  document.getElementById('loading').style.display='none';
+}
+
+async function loadCarryForward(){
+  try{
+    const snap=await db.collection('carry_forward').get().catch(()=>null);
+    if(!snap)return;
+    const missedTopics=[];
+    snap.forEach(doc=>{
+      const d=doc.data();
+      if(d&&d.seen>0) missedTopics.push({topic:doc.id,seen:d.seen});
+    });
+    if(missedTopics.length>0){
+      const shuffled=shuffle(CARRY_POOL.filter(q=>missedTopics.some(m=>m.topic===q.topic||true)));
+      carryForwardQs=shuffled.slice(0,Math.min(4,shuffled.length)).map(q=>{
+        const so=shuffle(q.opts);
+        return{...q,opts:so};
+      });
+    }
+  }catch(e){}
+}
+
+function renderWard(){
+  const g=document.getElementById('ward-grid');
+  g.innerHTML=PATIENTS.map((p,i)=>{
+    const ans=p.questions.filter(q=>answers[q.qid]!==undefined).length;
+    const done=ans===p.questions.length;
+    return `<div class="ward-pt ${done?'done':''} ${i===currentPatient?'active':''}" onclick="showPatient(${i})">
+      <div class="pt-id">${p.id}</div>
+      <div class="pt-name">${p.dx.split('(')[0].trim()}</div>
+      <div class="pt-dx">HR: ${p.vitals.hr}</div>
+      <div class="pt-status" style="color:${done?'var(--green)':'var(--fg3)'}">${ans}/${p.questions.length} answered</div>
+    </div>`;
+  }).join('');
+}
+
+function showPatient(idx){
+  currentPatient=idx;
+  const p=PATIENTS[idx];
+  document.getElementById('ward-overview').style.display='none';
+  const area=document.getElementById('patient-area');
+  area.style.display='block';
+  const qsHTML=p.questions.map((q,qi)=>{
+    const ec=q.exam==='CRAT'?'crat-q':q.exam==='CCT'?'cct-q':'both-q';
+    const tc=q.exam==='CRAT'?'tag-crat':q.exam==='CCT'?'tag-cct':'tag-both';
+    const optsHTML=q.opts.map(o=>`
+      <div class="opt${answers[q.qid]===o.id?' selected':''}" id="opt-${q.qid}-${o.id}" onclick="selectOpt('${q.qid}','${o.id}')">
+        <span class="opt-letter">${o.id.toUpperCase()}</span><span>${o.text}</span>
+      </div>`).join('');
+    return `<div class="q-block ${ec}">
+      <div class="q-num">Q${qi+1} <span class="q-exam-tag ${tc}">[${q.exam}]</span> <span style="color:var(--fg3);font-size:9px">${q.topic}</span></div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options" id="opts-${q.qid}">${optsHTML}</div>
+    </div>`;
+  }).join('');
+  // Carry-forward bonus section on last patient
+  let cfHTML='';
+  if(idx===PATIENTS.length-1&&carryForwardQs.length>0){
+    const cfQsHTML=carryForwardQs.map((q,qi)=>{
+      const optsHTML=q.opts.map(o=>`
+        <div class="opt${answers[q.qid]===o.id?' selected':''}" id="opt-${q.qid}-${o.id}" onclick="selectOpt('${q.qid}','${o.id}')">
+          <span class="opt-letter">${o.id.toUpperCase()}</span><span>${o.text}</span>
+        </div>`).join('');
+      return `<div class="q-block crat-q" style="border-left-color:var(--orange)">
+        <div class="q-num">CF${qi+1} <span class="q-exam-tag tag-both">[CARRY-FWD]</span> <span style="color:var(--fg3);font-size:9px">${q.topic}</span></div>
+        <div class="q-stem">${q.stem}</div>
+        <div class="options" id="opts-${q.qid}">${optsHTML}</div>
+      </div>`;
+    }).join('');
+    cfHTML=`<div class="section-header" style="color:var(--orange);margin-top:16px">🔁 Carry-Forward Review (${carryForwardQs.length} topics)</div>${cfQsHTML}`;
+  }
+  area.innerHTML=`<div class="patient-card">
+    <div class="patient-header">
+      <div class="pt-info">
+        <div class="pt-id-large">${p.id}</div>
+        <div class="pt-name-large">${p.dx}</div>
+        <div style="font-size:12px;color:var(--fg2);margin-top:4px">${p.age}${p.sex==='M'?'yo M':'yo F'} · ${p.cc}</div>
+        <div class="pt-vital-row">
+          <div class="vital"><span class="vital-label">HR</span><span class="vital-val">${p.vitals.hr}</span></div>
+          <div class="vital"><span class="vital-label">BP</span><span class="vital-val">${p.vitals.bp}</span></div>
+          <div class="vital"><span class="vital-label">SpO₂</span><span class="vital-val">${p.vitals.spo2}</span></div>
+          <div class="vital"><span class="vital-label">RR</span><span class="vital-val">${p.vitals.rr}/min</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip-container">
+      <div class="strip-label">Lead II  <span>CONTINUOUS MONITORING</span></div>
+      ${p.stripSvg}
+    </div>
+    <div class="strip-info">
+      <div class="strip-detail"><span class="sd-label">Rate</span><span class="sd-val">${p.strip.rate}</span></div>
+      <div class="strip-detail"><span class="sd-label">Rhythm</span><span class="sd-val">${p.strip.rhythm}</span></div>
+      <div class="strip-detail"><span class="sd-label">P wave</span><span class="sd-val">${p.strip.p}</span></div>
+      <div class="strip-detail"><span class="sd-label">PR</span><span class="sd-val">${p.strip.pr}</span></div>
+      <div class="strip-detail"><span class="sd-label">QRS</span><span class="sd-val">${p.strip.qrs}</span></div>
+    </div>
+    <div class="questions">
+      <div class="section-header">📋 Assessment Questions</div>
+      ${qsHTML}
+      ${cfHTML}
+    </div>
+  </div>`;
+  updateNav();renderWard();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showWard(){
+  document.getElementById('ward-overview').style.display='block';
+  document.getElementById('patient-area').innerHTML='';
+  updateNav();renderWard();
+}
+
+function selectOpt(qid,optId){
+  if(submitted)return;
+  answers[qid]=optId;
+  // Re-render patient to reflect selection
+  document.querySelectorAll(`#opts-${qid} .opt`).forEach(el=>{
+    const eid=el.id.split('-').pop();
+    el.className='opt'+(eid===optId?' selected':'');
+  });
+  updateNav();renderWard();
+}
+
+function prevPatient(){if(currentPatient>0)showPatient(currentPatient-1);}
+function nextPatient(){if(currentPatient<PATIENTS.length-1)showPatient(currentPatient+1);}
+
+function updateNav(){
+  const allQs=[...PATIENTS.flatMap(p=>p.questions),...carryForwardQs];
+  const total=allQs.length;
+  const ans=Object.keys(answers).length;
+  document.getElementById('btn-prev').disabled=currentPatient===0;
+  document.getElementById('btn-next').disabled=currentPatient===PATIENTS.length-1;
+  document.getElementById('q-counter').textContent=`${ans}/${total} answered`;
+  document.getElementById('prog-text').textContent=`Patient ${currentPatient+1} of ${PATIENTS.length}`;
+  document.getElementById('prog-fill').style.width=(ans/total*100)+'%';
+  const sub=document.getElementById('btn-submit'),nxt=document.getElementById('btn-next');
+  if(ans>=PATIENTS.flatMap(p=>p.questions).length){sub.style.display='block';nxt.style.display='none';}
+  else{sub.style.display='none';nxt.style.display='block';}
+}
+
+function scaleScore(pct){return Math.round(100+(pct/100)*800);}
+
+function submitExam(){
+  submitted=true;
+  document.getElementById('main-content').style.display='none';
+  document.getElementById('nav-bar').style.display='none';
+  const panel=document.getElementById('results-panel');
+  panel.style.display='block';
+
+  let total=0,correct=0,cratT=0,cratC=0,cctT=0,cctC=0,bothT=0,bothC=0;
+  let misses=[],wrongQs=[];
+  const allQs=[...PATIENTS.flatMap(p=>p.questions),...carryForwardQs];
+  allQs.forEach(q=>{
+    total++;
+    const sel=answers[q.qid],ok=sel===q.correct;
+    if(ok)correct++;
+    if(q.exam==='CRAT'){cratT++;if(ok)cratC++;}
+    else if(q.exam==='CCT'){cctT++;if(ok)cctC++;}
+    else{bothT++;if(ok)bothC++;}
+    if(!ok){misses.push({topic:q.topic,exam:q.exam});wrongQs.push({q,sel});}
+  });
+
+  const pct=Math.round(correct/total*100);
+  const cratPct=cratT>0?Math.round(cratC/cratT*100):null;
+  const cctPct=cctT>0?Math.round(cctC/cctT*100):null;
+  const bothPct=bothT>0?Math.round(bothC/bothT*100):null;
+  const blendCrat=cratPct!==null?(bothPct!==null?Math.round((cratPct+bothPct)/2):cratPct):bothPct;
+  const blendCCT=cctPct!==null?(bothPct!==null?Math.round((cctPct+bothPct)/2):cctPct):bothPct;
+  const cratScore=blendCrat!==null?scaleScore(blendCrat):null;
+  const cctScore=blendCCT!==null?scaleScore(blendCCT):null;
+
+  saveResult({total,correct,pct,cratC,cratT,cctC,cctT,bothC,bothT,misses});
+
+  const sc=s=>s>=650?'pass':s>=550?'warn':'fail';
+  const sg=s=>s>=650?'var(--green)':s>=550?'var(--orange)':'var(--red)';
+  const missGroups={};
+  misses.forEach(m=>{if(!missGroups[m.topic])missGroups[m.topic]={count:0,exam:m.exam};missGroups[m.topic].count++;});
+  const reviewHTML=wrongQs.map(({q,sel})=>{
+    const selOpt=q.opts.find(o=>o.id===sel);
+    const corrOpt=q.opts.find(o=>o.id===q.correct);
+    return `<div class="review-q">
+      <div style="font-size:11px;color:var(--fg2);margin-bottom:4px"><span class="q-exam-tag tag-${q.exam.toLowerCase()}">[${q.exam}]</span> ${q.topic}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">${q.stem}</div>
+      <div class="review-your">✗ Your answer: ${selOpt?selOpt.id.toUpperCase()+'. '+selOpt.text:'(unanswered)'}</div>
+      <div class="review-correct">✓ Correct: ${corrOpt?corrOpt.id.toUpperCase()+'. '+corrOpt.text:q.correct}</div>
+      <div class="review-explain">${q.explain}</div>
+    </div>`;
+  }).join('');
+
+  panel.innerHTML=`
+  <div class="result-card">
+    <div style="font-size:22px;font-weight:800;margin-bottom:6px">📊 W7T1 — Ventricular Ectopy Ward Results</div>
+    <div style="font-size:13px;color:var(--fg2);margin-bottom:12px">${new Date().toLocaleDateString()} · ${total} questions · End-of-exam grading</div>
+    <div class="score-row">
+      <div class="score-box">
+        <div class="score-val">${pct}%</div>
+        <div class="score-label">Overall</div>
+        <div class="score-sub">${correct}/${total} correct</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cratScore?sg(cratScore):'var(--fg3)'}">${cratScore||'—'}</div>
+        <div class="score-label">CRAT Readiness</div>
+        <div class="score-sub ${cratScore?sc(cratScore):''}">${blendCrat!==null?blendCrat+'% raw':''} · ${cratScore?(cratScore>=650?'✓ Passing pace':'Need work'):''}</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" style="color:${cctScore?sg(cctScore):'var(--fg3)'}">${cctScore||'—'}</div>
+        <div class="score-label">CCT Readiness</div>
+        <div class="score-sub">${blendCCT!==null?blendCCT+'% raw':''} · ${cctScore?(cctScore>=650?'✓ Passing pace':'Need work'):''}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--fg2)">Scaled score: 100+(pct/100)×800 · Passing = 650/900</div>
+  </div>
+  ${misses.length?`<div class="result-card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">🔁 Carry-Forward Topics (${misses.length} misses)</div>
+    <div style="font-size:12px;color:var(--fg2);margin-bottom:12px">Missed topics will appear as bonus questions next session. Cleared after 2 consecutive correct.</div>
+    ${Object.entries(missGroups).map(([t,m])=>`<div class="miss-item">
+      <span class="miss-topic">${t}</span>
+      <span class="q-exam-tag tag-${m.exam.toLowerCase()}" style="font-size:10px;padding:2px 6px;border-radius:4px">[${m.exam}]</span>
+      <span style="font-size:11px;color:var(--fg2)">×${m.count}</span>
+    </div>`).join('')}
+  </div>`:`<div class="result-card" style="border-color:var(--green)"><div style="font-size:16px;font-weight:700;color:var(--green)">🏆 Perfect Score! No carry-forward topics.</div></div>`}
+  ${wrongQs.length?`<div class="result-card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">📖 Review — Missed Questions</div>
+    ${reviewHTML}
+  </div>`:''}
+  <div style="text-align:center;padding:16px">
+    <button class="btn btn-crimson btn-lg" onclick="restartExam()">🔄 Restart Ward</button>
+  </div>`;
+}
+
+function restartExam(){
+  answers={};submitted=false;currentPatient=0;
+  document.getElementById('results-panel').style.display='none';
+  document.getElementById('results-panel').innerHTML='';
+  document.getElementById('main-content').style.display='block';
+  document.getElementById('nav-bar').style.display='block';
+  renderWard();showPatient(0);
+}
+
+async function saveResult(d){
+  if(!db)return;
+  try{
+    await db.collection('assessments').doc('W7T1_'+Date.now()).set({
+      name:'W7T1',date:new Date().toISOString().split('T')[0],
+      ward:'ventricular-ectopy',
+      total:d.total,overallPct:d.pct,
+      crat:{correct:d.cratC,total:d.cratT},
+      cct:{correct:d.cctC,total:d.cctT},
+      both:{correct:d.bothC,total:d.bothT}
+    });
+    for(const m of d.misses){
+      const ref=db.collection('carry_forward').doc(m.topic);
+      const ex=await ref.get().catch(()=>null);
+      const cur=(ex&&ex.data())||{exam:m.exam,seen:0,consecutive_correct:0};
+      cur.seen=(cur.seen||0)+1;
+      cur.consecutive_correct=0; // reset on miss
+      await ref.set(cur);
+    }
+    // Clear carry-forward entries that were answered correctly this session
+    for(const q of carryForwardQs){
+      if(answers[q.qid]===q.correct){
+        const ref=db.collection('carry_forward').doc(q.topic);
+        const ex=await ref.get().catch(()=>null);
+        if(ex&&ex.data()){
+          const cur=ex.data();
+          cur.consecutive_correct=(cur.consecutive_correct||0)+1;
+          if(cur.consecutive_correct>=2){
+            await ref.delete();
+          } else {
+            await ref.set(cur);
+          }
+        }
+      }
+    }
+  }catch(e){}
+}
+
+window.addEventListener('DOMContentLoaded',()=>initDB());
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>

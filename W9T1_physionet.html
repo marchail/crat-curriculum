@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W9T1 — Advanced Conduction Test</title>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1a1d2e; --card: #22263a; --border: #2e3350;
+  --accent: #4f8ef7; --accent2: #7c3aed; --green: #22c55e; --red: #ef4444;
+  --yellow: #f59e0b; --cyan: #06b6d4; --orange: #f97316; --pink: #ec4899;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --tag-crat: #1e3a5f; --tag-cct: #2d1b4e; --tag-both: #1a3a2a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+#loading { display: flex; align-items: center; justify-content: center; height: 100vh; flex-direction: column; gap: 16px; }
+.spinner { width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-size: 1.1rem; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+.exam-info { font-size: 0.75rem; color: var(--muted); text-align: right; }
+#progressBar { height: 4px; background: var(--border); }
+#progressFill { height: 4px; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.3s; }
+#wardGrid { display: none; padding: 20px; }
+.ward-title { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.ward-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 20px; }
+.patient-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.pt-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+.pt-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pt-card.complete { border-color: var(--green); }
+.pt-id { font-size: 0.68rem; font-weight: 700; color: var(--muted); letter-spacing: 1px; margin-bottom: 3px; }
+.pt-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+.pt-dx { font-size: 0.75rem; color: var(--cyan); margin-bottom: 8px; }
+.pt-badge { display: inline-block; font-size: 0.63rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.badge-pending { background: var(--border); color: var(--muted); }
+.badge-inprog { background: #1e3a5f; color: var(--accent); }
+.badge-done { background: #1a3a2a; color: var(--green); }
+.start-btn { margin-top: 20px; background: var(--accent); color: white; border: none; padding: 12px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.start-btn:hover { background: #3a7be8; }
+#examView { display: none; padding: 20px; max-width: 920px; margin: 0 auto; }
+.pt-header { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+.pt-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pt-header-info { flex: 1; }
+.pt-header-id { font-size: 0.7rem; color: var(--muted); font-weight: 700; letter-spacing: 1px; }
+.pt-header-name { font-size: 1.3rem; font-weight: 700; margin: 4px 0; }
+.pt-header-dx { font-size: 0.88rem; color: var(--cyan); font-weight: 600; }
+.rhythm-box { background: #0a0d1a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.rhythm-label { font-size: 0.63rem; color: var(--muted); margin-bottom: 6px; letter-spacing: 1px; font-weight: 700; }
+.vitals-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+.vital { text-align: center; }
+.vital-val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+.vital-lbl { font-size: 0.63rem; color: var(--muted); }
+.hx-block { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 18px; font-size: 0.83rem; line-height: 1.6; }
+.hx-block strong { color: var(--cyan); }
+.question-block { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.q-num { font-size: 0.68rem; font-weight: 700; color: var(--muted); letter-spacing: 1px; margin-bottom: 5px; }
+.q-tags { display: flex; gap: 5px; margin-bottom: 9px; flex-wrap: wrap; }
+.tag { font-size: 0.63rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.tag-crat { background: var(--tag-crat); color: #60a5fa; }
+.tag-cct { background: var(--tag-cct); color: #a78bfa; }
+.tag-both { background: var(--tag-both); color: #4ade80; }
+.q-text { font-size: 0.93rem; line-height: 1.6; margin-bottom: 10px; }
+.options { display: flex; flex-direction: column; gap: 7px; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.86rem; line-height: 1.4; transition: all 0.15s; }
+.opt:hover { border-color: var(--accent); background: rgba(79,142,247,0.08); }
+.opt.selected { border-color: var(--accent); background: rgba(79,142,247,0.15); }
+.opt.correct { border-color: var(--green); background: rgba(34,197,94,0.1); }
+.opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); }
+.opt-letter { font-weight: 700; color: var(--accent); min-width: 18px; text-transform: uppercase; }
+.opt.correct .opt-letter { color: var(--green); }
+.opt.wrong .opt-letter { color: var(--red); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.nav-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all 0.2s; }
+.nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.nav-btn:disabled { opacity: 0.4; cursor: default; }
+.nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.nav-btn.primary:hover { background: #3a7be8; }
+.nav-counter { font-size: 0.83rem; color: var(--muted); }
+#resultsView { display: none; padding: 20px; max-width: 760px; margin: 0 auto; }
+.results-title { font-size: 1.8rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; text-align: center; }
+.scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+.score-card { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; }
+.score-card.pass { border-color: var(--green); }
+.score-card.fail { border-color: var(--red); }
+.score-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); letter-spacing: 1px; margin-bottom: 7px; }
+.score-value { font-size: 2.4rem; font-weight: 800; }
+.score-value.pass { color: var(--green); }
+.score-value.fail { color: var(--red); }
+.score-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+.review-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.review-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 13px; margin-bottom: 9px; }
+.review-q { font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; }
+.review-your { font-size: 0.86rem; color: var(--red); margin-bottom: 3px; }
+.review-correct { font-size: 0.86rem; color: var(--green); margin-bottom: 7px; }
+.review-explain { font-size: 0.8rem; color: var(--muted); line-height: 1.6; padding: 9px; background: var(--surface); border-radius: 6px; }
+.cf-banner { background: #2d1b4e; border: 1px solid var(--accent2); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 0.83rem; }
+.cf-banner strong { color: var(--accent2); }
+.action-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Strip info hidden until graded */
+.strip-info{display:none}
+.graded .strip-info,.answered .strip-info{display:flex}
+
+/* Strip credits */
+.strip-credits{font-size:.72rem;color:#4a5a78;margin:24px auto 0;max-width:860px;padding:0 24px 24px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="loading"><div class="spinner"></div><div style="color:var(--muted);font-size:0.9rem">Initializing Test Ward…</div></div>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo">⚡ CRAT/CCT PREP</div>
+    <div class="exam-info">Week 9 · Test 1 · Advanced Conduction<br>11 Patients · 41 Questions</div>
+  </header>
+  <div id="progressBar"><div id="progressFill" style="width:0%"></div></div>
+
+  <div id="wardGrid">
+    <div class="ward-title">🏥 Advanced Conduction Test Ward — W9T1</div>
+    <div class="ward-sub">11 patients · Pacemakers, Bundle Branch Blocks, Hemiblocks, AV Conduction, Aberrancy · [CRAT] [CCT] [BOTH] · 41 Questions</div>
+    <div class="patient-grid" id="patientGrid"></div>
+    <button class="start-btn" onclick="startExam()">▶ Begin Test</button>
+  </div>
+
+  <div id="examView">
+    <div class="pt-header" id="ptHeader"></div>
+    <div class="hx-block" id="hxBlock"></div>
+    <div id="questionsBlock"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="btnPrev" onclick="prevPatient()">← Previous</button>
+      <span class="nav-counter" id="navCounter"></span>
+      <button class="nav-btn" id="btnNext" onclick="nextPatient()">Next →</button>
+      <button class="nav-btn primary" id="btnSubmit" onclick="submitExam()" style="display:none">Submit Test</button>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="nav-btn" onclick="showWard()" style="font-size:0.78rem">🏥 Ward Overview</button>
+    </div>
+  </div>
+
+  <div id="resultsView">
+    <div class="results-title">📊 Test Complete</div>
+    <div style="color:var(--muted);font-size:0.88rem;text-align:center;margin-bottom:22px">W9T1 · Advanced Conduction Test</div>
+    <div class="scores-grid" id="scoresGrid"></div>
+    <div id="cfBanner"></div>
+    <div id="reviewSection"></div>
+    <div class="action-row">
+      <button class="nav-btn primary" onclick="restartExam()">🔄 Restart Test</button>
+      <button class="nav-btn" onclick="showWard()">🏥 Ward Overview</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ SVG STRIP GENERATORS ═══════════════════
+function svgWrap(path, w=700, h=90) {
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="${w}" height="${h}" fill="#0a0d1a"/>
+    <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#141e14" stroke-width="1"/>
+    ${path}
+  </svg>`;
+}
+function genVVI() {
+  let p=''; const m=45,sp=120;
+  for(let i=0;i<5;i++){const x=20+i*sp;
+    p+=`<line x1="${x}" y1="${m-22}" x2="${x}" y2="${m+22}" stroke="#f97316" stroke-width="2.5"/>`;
+    p+=`<polyline points="${x},${m} ${x+4},${m+8} ${x+8},${m-28} ${x+14},${m+18} ${x+20},${m}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+    p+=`<polyline points="${x+20},${m} ${x+28},${m-10} ${x+40},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.4"/>`;
+  } return svgWrap(p);
+}
+function genDDD() {
+  let p=''; const m=45,sp=120;
+  for(let i=0;i<5;i++){const x=20+i*sp;
+    p+=`<polyline points="${x},${m} ${x+6},${m-8} ${x+12},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    p+=`<line x1="${x+14}" y1="${m-15}" x2="${x+14}" y2="${m+15}" stroke="#a78bfa" stroke-width="2"/>`;
+    p+=`<line x1="${x+34}" y1="${m-22}" x2="${x+34}" y2="${m+22}" stroke="#f97316" stroke-width="2.5"/>`;
+    p+=`<polyline points="${x+34},${m} ${x+38},${m+8} ${x+42},${m-28} ${x+48},${m+18} ${x+54},${m}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+    p+=`<polyline points="${x+54},${m} ${x+60},${m-9} ${x+70},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.3"/>`;
+  } return svgWrap(p);
+}
+function genRBBB() {
+  let p=''; const m=45,sp=115;
+  for(let i=0;i<5;i++){const x=18+i*sp;
+    p+=`<polyline points="${x},${m} ${x+8},${m-9} ${x+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+20;
+    p+=`<polyline points="${qx},${m} ${qx+2},${m+5} ${qx+5},${m-26} ${qx+9},${m-13} ${qx+13},${m-23} ${qx+18},${m+16} ${qx+26},${m}" fill="none" stroke="#4f8ef7" stroke-width="2.2"/>`;
+    p+=`<polyline points="${qx+26},${m} ${qx+32},${m+8} ${qx+42},${m+13} ${qx+52},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.4"/>`;
+  } return svgWrap(p);
+}
+function genLBBB() {
+  let p=''; const m=45,sp=115;
+  for(let i=0;i<5;i++){const x=18+i*sp;
+    p+=`<polyline points="${x},${m} ${x+8},${m-9} ${x+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+20;
+    p+=`<polyline points="${qx},${m} ${qx+5},${m-6} ${qx+11},${m-29} ${qx+16},${m-25} ${qx+21},${m-29} ${qx+28},${m}" fill="none" stroke="#06b6d4" stroke-width="2.2"/>`;
+    p+=`<polyline points="${qx+28},${m} ${qx+35},${m+10} ${qx+46},${m+17} ${qx+56},${m}" fill="none" stroke="#06b6d4" stroke-width="1.5"/>`;
+  } return svgWrap(p);
+}
+function genLAFB() {
+  let p=''; const m=45,sp=108;
+  for(let i=0;i<6;i++){const x=14+i*sp;
+    p+=`<polyline points="${x},${m} ${x+7},${m-8} ${x+14},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+18;
+    p+=`<polyline points="${qx},${m} ${qx+2},${m+6} ${qx+5},${m-25} ${qx+9},${m}" fill="none" stroke="#a78bfa" stroke-width="2"/>`;
+    p+=`<polyline points="${qx+9},${m} ${qx+15},${m-10} ${qx+24},${m}" fill="none" stroke="#a78bfa" stroke-width="1.4"/>`;
+  } return svgWrap(p);
+}
+function genBifasc() {
+  let p=''; const m=45,sp=115;
+  for(let i=0;i<5;i++){const x=18+i*sp;
+    p+=`<polyline points="${x},${m} ${x+8},${m-9} ${x+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+20;
+    p+=`<polyline points="${qx},${m} ${qx+2},${m+6} ${qx+5},${m-27} ${qx+9},${m-14} ${qx+13},${m-24} ${qx+19},${m+19} ${qx+27},${m}" fill="none" stroke="#f97316" stroke-width="2.2"/>`;
+    p+=`<polyline points="${qx+27},${m} ${qx+34},${m+9} ${qx+45},${m+15} ${qx+55},${m}" fill="none" stroke="#f97316" stroke-width="1.5"/>`;
+  } return svgWrap(p);
+}
+function genFailCap() {
+  let p=''; const m=45,sp=100;
+  for(let i=0;i<6;i++){const x=20+i*sp;
+    p+=`<line x1="${x}" y1="${m-20}" x2="${x}" y2="${m+20}" stroke="#ef4444" stroke-width="2.2"/>`;
+    if(i===1||i===3){
+      p+=`<polyline points="${x},${m} ${x+4},${m+7} ${x+7},${m-26} ${x+12},${m+16} ${x+18},${m}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+      p+=`<polyline points="${x+18},${m} ${x+24},${m-9} ${x+34},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.4"/>`;
+    }
+  } return svgWrap(p);
+}
+function genPMT() {
+  let p=''; const m=45,sp=65;
+  for(let i=0;i<9;i++){const x=18+i*sp;
+    p+=`<line x1="${x}" y1="${m-20}" x2="${x}" y2="${m+20}" stroke="#f97316" stroke-width="2"/>`;
+    p+=`<polyline points="${x},${m} ${x+3},${m+6} ${x+6},${m-24} ${x+10},${m+14} ${x+15},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.8"/>`;
+    p+=`<polyline points="${x+22},${m} ${x+26},${m+12} ${x+30},${m}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`;
+  } return svgWrap(p);
+}
+function genWenckebach() {
+  let p=''; const m=45;
+  const cycles=[{px:15,pr:14},{px:100,pr:22},{px:190,pr:30},{px:290,pr:38},{px:390,pr:0,drop:true},{px:470,pr:14},{px:558,pr:22},{px:648,pr:30}];
+  cycles.forEach(c=>{
+    p+=`<polyline points="${c.px},${m} ${c.px+8},${m-9} ${c.px+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;
+    if(!c.drop){const qx=c.px+16+c.pr;
+      p+=`<polyline points="${qx},${m} ${qx+2},${m+5} ${qx+5},${m-24} ${qx+8},${m+14} ${qx+12},${m}" fill="none" stroke="#22c55e" stroke-width="2"/>`;
+      p+=`<polyline points="${qx+12},${m} ${qx+16},${m-10} ${qx+24},${m}" fill="none" stroke="#22c55e" stroke-width="1.4"/>`;}
+  });
+  p+=`<text x="380" y="20" fill="#f59e0b" font-size="9" font-weight="bold">DROPPED</text>`;
+  return svgWrap(p);
+}
+function genMobitzII() {
+  let p=''; const m=45;
+  const beats=[{px:20,qrs:true},{px:110,qrs:true},{px:200,qrs:true},{px:290,qrs:false},{px:380,qrs:true},{px:470,qrs:true},{px:560,qrs:true}];
+  beats.forEach(b=>{
+    p+=`<polyline points="${b.px},${m} ${b.px+8},${m-9} ${b.px+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;
+    if(b.qrs){const qx=b.px+28;
+      p+=`<polyline points="${qx},${m} ${qx+2},${m+5} ${qx+5},${m-24} ${qx+8},${m+14} ${qx+12},${m}" fill="none" stroke="#22c55e" stroke-width="2"/>`;
+      p+=`<polyline points="${qx+12},${m} ${qx+16},${m-10} ${qx+24},${m}" fill="none" stroke="#22c55e" stroke-width="1.4"/>`;}
+    else{p+=`<text x="${b.px+10}" y="${m+35}" fill="#ef4444" font-size="10" font-weight="bold">DROP</text>`;}
+  });
+  return svgWrap(p);
+}
+function genComplete3() {
+  let p=''; const m=45;
+  for(let i=0;i<9;i++){const x=15+i*75;
+    p+=`<polyline points="${x},${m} ${x+8},${m-9} ${x+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;}
+  [[60,0],[245,0],[430,0],[615,0]].forEach(([x])=>{
+    p+=`<polyline points="${x},${m} ${x+3},${m+5} ${x+6},${m-26} ${x+11},${m+5} ${x+18},${m-26} ${x+24},${m}" fill="none" stroke="#f59e0b" stroke-width="2.2"/>`;
+    p+=`<polyline points="${x+24},${m} ${x+30},${m-9} ${x+40},${m}" fill="none" stroke="#f59e0b" stroke-width="1.4"/>`;
+  });
+  p+=`<text x="10" y="14" fill="#94a3b8" font-size="8">P waves (90 bpm)</text>`;
+  p+=`<text x="10" y="80" fill="#f59e0b" font-size="8">Ventricular escape (38 bpm) — AV dissociation</text>`;
+  return svgWrap(p);
+}
+function genLBBBwithSTEMI() {
+  let p=''; const m=45,sp=115;
+  for(let i=0;i<5;i++){const x=18+i*sp;
+    p+=`<polyline points="${x},${m} ${x+8},${m-9} ${x+16},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+20;
+    p+=`<polyline points="${qx},${m} ${qx+5},${m-6} ${qx+11},${m-29} ${qx+16},${m-25} ${qx+21},${m-29} ${qx+28},${m}" fill="none" stroke="#06b6d4" stroke-width="2.2"/>`;
+    p+=`<polyline points="${qx+28},${m-7} ${qx+36},${m-18} ${qx+48},${m-13} ${qx+56},${m}" fill="none" stroke="#ef4444" stroke-width="2"/>`;
+  }
+  p+=`<text x="10" y="14" fill="#ef4444" font-size="9" font-weight="bold">CONCORDANT ST ↑ — Sgarbossa (+)</text>`;
+  return svgWrap(p);
+}
+function genRateBBB() {
+  let p=''; const m=45;
+  [[20,false],[110,false]].forEach(([x])=>{
+    p+=`<polyline points="${x},${m} ${x+7},${m-8} ${x+14},${m}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    const qx=x+18;
+    p+=`<polyline points="${qx},${m} ${qx+2},${m+5} ${qx+5},${m-25} ${qx+8},${m+13} ${qx+12},${m}" fill="none" stroke="#22c55e" stroke-width="2"/>`;
+    p+=`<polyline points="${qx+12},${m} ${qx+17},${m-10} ${qx+26},${m}" fill="none" stroke="#22c55e" stroke-width="1.4"/>`;
+  });
+  p+=`<line x1="210" y1="10" x2="210" y2="${m+30}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3"/>`;
+  p+=`<text x="215" y="18" fill="#f59e0b" font-size="9" font-weight="bold">↑ RATE</text>`;
+  [245,315,385,455,525].forEach(x=>{
+    p+=`<polyline points="${x},${m} ${x+5},${m-7} ${x+10},${m}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+    const qx=x+13;
+    p+=`<polyline points="${qx},${m} ${qx+2},${m+4} ${qx+5},${m-23} ${qx+8},${m-12} ${qx+11},${m-21} ${qx+16},${m+15} ${qx+22},${m}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+    p+=`<polyline points="${qx+22},${m} ${qx+27},${m+7} ${qx+35},${m+12} ${qx+43},${m}" fill="none" stroke="#4f8ef7" stroke-width="1.4"/>`;
+  });
+  return svgWrap(p);
+}
+function genStrip(type) {
+  const map={vvi:genVVI,ddd:genDDD,rbbb:genRBBB,lbbb:genLBBB,lafb:genLAFB,
+    bifasc:genBifasc,fail_cap:genFailCap,pmt:genPMT,wenckebach:genWenckebach,
+    mobitz2:genMobitzII,complete3:genComplete3,lbbb_stemi:genLBBBwithSTEMI,rate_bbb:genRateBBB};
+  return (map[type]||genRBBB)();
+}
+
+// ═══════════════════ SHUFFLE ═══════════════════
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ═══════════════════ CARRY POOL ═══════════════════
+const CARRY_POOL = [
+  {qid:'W9T1-CP1',qtype:'mcq',exam:'BOTH',topic:'Pacemaker-Failure-To-Capture',
+   stem:'A patient with a VVI pacemaker shows regular pacing spikes that are NOT followed by QRS complexes. The patient has CKD and missed two dialysis sessions. What is the most likely cause of pacemaker failure to capture?',
+   opts:[
+     {id:'a',text:'Hyperkalemia — elevated K⁺ increases myocardial pacing threshold beyond programmed output'},
+     {id:'b',text:'Battery end-of-life — after several years the battery cannot generate enough voltage'},
+     {id:'c',text:'Lead dislodgement — the pacing lead migrated away from the myocardium'},
+     {id:'d',text:'Pacemaker syndrome — loss of AV synchrony causes retrograde conduction'}
+   ],
+   correct:'a',
+   explain:'Hyperkalemia is a critical and reversible cause of failure to capture. Elevated K⁺ partially depolarizes the myocardial resting membrane potential, raising the pacing threshold beyond the programmed output. STAT potassium is essential. Treat with calcium gluconate (membrane stabilization), then insulin/glucose, bicarbonate, and emergent dialysis for severe cases.'},
+  {qid:'W9T1-CP2',qtype:'mcq',exam:'BOTH',topic:'Ashman-Phenomenon',
+   stem:'In a patient with paroxysmal AF, the monitor shows a wide-complex beat with RBBB morphology that is immediately preceded by a long RR interval followed by a short RR interval. This is most consistent with:',
+   opts:[
+     {id:'a',text:'Ventricular tachycardia — wide complex beats in AF always represent VT until proven otherwise'},
+     {id:'b',text:'Ashman phenomenon — a long cycle lengthens bundle refractory period; the subsequent short-cycle beat conducts aberrantly with RBBB morphology'},
+     {id:'c',text:'WPW syndrome with antidromic conduction through an accessory pathway'},
+     {id:'d',text:'Failure to sense — pacemaker fires inappropriately creating a wide complex artifact'}
+   ],
+   correct:'b',
+   explain:'Ashman phenomenon: In AF, a long RR interval lengthens the right bundle\'s refractory period. When a short-cycle beat arrives immediately after, the right bundle has not fully repolarized → aberrant conduction → RBBB-pattern wide QRS. This is NOT a PVC. Key: long-short RR pattern + RBBB morphology + no compensatory pause = Ashman, not VT. Proper documentation: "wide complex beats in AF with long-short RR pattern consistent with Ashman phenomenon."'},
+  {qid:'W9T1-CP3',qtype:'mcq',exam:'CRAT',topic:'Sgarbossa-Criteria',
+   stem:'A patient with known LBBB presents with chest pain. The 12-lead ECG shows ST elevation in V3-V4 that goes in the SAME direction as the main QRS deflection (concordant). Per Sgarbossa criteria, this represents:',
+   opts:[
+     {id:'a',text:'Expected secondary ST change in LBBB — no action needed, ST elevation always occurs with LBBB'},
+     {id:'b',text:'Benign LBBB repolarization variant — concordant ST is normal in lateral precordial leads'},
+     {id:'c',text:'Sgarbossa Criterion #1 (concordant ST elevation ≥1mm in a lead with positive QRS) — the most specific criterion for STEMI; activate cath lab immediately'},
+     {id:'d',text:'Right bundle branch block developing alongside LBBB — bifascicular block requiring EP study'}
+   ],
+   correct:'c',
+   explain:'Sgarbossa Criterion #1 — concordant ST elevation (ST goes same direction as QRS, ≥1mm) — is the MOST SPECIFIC criterion for STEMI in LBBB, >99% specific. Normal LBBB has DISCORDANT ST changes (opposite to QRS). Concordant ST = abnormal = STEMI equivalent. Per AHA/ESC 2022 guidelines, Sgarbossa-positive LBBB should be treated as STEMI regardless of whether LBBB is new or old. Activate cath lab immediately.'},
+  {qid:'W9T1-CP4',qtype:'mcq',exam:'CCT',topic:'Complete-Heart-Block',
+   stem:'A patient has P waves at 90 bpm and wide QRS at 38 bpm with NO consistent PR relationship. The PR interval appears to vary randomly. What is the rhythm and the definitive treatment?',
+   opts:[
+     {id:'a',text:'Mobitz I Wenckebach — PR progressively lengthens; treat with observation and hold AV nodal drugs'},
+     {id:'b',text:'Junctional escape rhythm with complete SA node failure — treat with atropine 1mg IV push'},
+     {id:'c',text:'Accelerated idioventricular rhythm post-reperfusion — reassure and observe'},
+     {id:'d',text:'Complete (3rd degree) AV block with ventricular escape — absolute AV dissociation; emergent transcutaneous pacing → transvenous bridge → permanent pacemaker'}
+   ],
+   correct:'d',
+   explain:'Complete (3rd degree) AV block: P waves and QRS have NO relationship — both march independently at their own rates. Wide QRS at 38 bpm = ventricular escape (infranodal). AV dissociation is absolute. This is hemodynamically critical. Treatment: (1) TCP immediately if unstable. (2) Atropine 1mg (may not work at infranodal level). (3) Transvenous temporary pacing. (4) Permanent dual-chamber pacemaker. Wide escape + no atropine response = infranodal = almost always irreversible → permanent pacemaker.'}
+];
+
+// ═══════════════════ PATIENT DATA (RAW) ═══════════════════
+const PATIENTS_RAW = [
+{
+  id:'AAAAA-A3', name:'Howard Kimble', age:'73M',
+  dx:'VVI Single-Chamber Pacemaker + Pacemaker Syndrome',
+  stripType:'vvi',
+  vitals:{hr:'70 paced',bp:'102/64',spo2:'95%',rr:'19'},
+  hx:`<strong>HPI:</strong> 73M with VVI pacemaker (placed 2021 for sick sinus syndrome) presenting with fatigue, dyspnea on exertion, and dizziness when upright. No pre-syncope. Notes symptoms began ~6 months after pacemaker implant. BP 102/64 supine, drops to 88/58 sitting.<br><br>
+<strong>PMH:</strong> Sick sinus syndrome, HTN, mild MR, osteoarthritis.<br><strong>Meds:</strong> Losartan, amlodipine, low-dose furosemide.<br><br>
+<strong>Monitor:</strong> Regular paced rhythm at 70 bpm. LBBB-morphology QRS. No spontaneous atrial activity visible. Pacemaker spikes consistently precede wide QRS.`,
+  questions:[
+    {qid:'W9T1-A1',qtype:'mcq',exam:'BOTH',topic:'Pacemaker-Syndrome',
+     stem:"Howard's VVI pacemaker produces regular paced beats but he has persistent hypotension and fatigue. His BP drops with positional change. Which pacemaker complication best explains this clinical picture?",
+     opts:[
+       {id:'b',text:'Pacemaker syndrome — loss of AV synchrony with VVI pacing causes atrial kick against closed AV valves → retrograde VA conduction → reduced cardiac output'},
+       {id:'a',text:'Failure to capture — spikes not followed by QRS contraction'},
+       {id:'c',text:'Pacemaker-mediated tachycardia — the retrograde P re-enters the pacemaker circuit'},
+       {id:'d',text:'Battery end-of-life — reduced pacing output causes intermittent capture failure'}
+     ],
+     correct:'b',
+     explain:'Pacemaker syndrome: VVI pacing activates ventricles without coordinating atrial contraction. Atria may contract against closed AV valves (cannon A waves), or retrograde VA conduction occurs → atria contract against closed valves → drops venous return → symptoms of low output: fatigue, dyspnea, hypotension, dizziness. Incidence ~20% with VVI. Treatment: upgrade to dual-chamber (DDD) to restore AV synchrony. DIFFERENTIATION: Failure to capture has spikes without QRS. PMT has fast regular rate at upper rate limit. ERI/EOL shows rate drop or mode change.'},
+    {qid:'W9T1-A2',qtype:'mcq',exam:'CRAT',topic:'DDD-Physiology',
+     stem:"The pacemaker team is considering upgrading Howard's VVI to DDD. What is the PRIMARY physiologic advantage of DDD over VVI pacing?",
+     opts:[
+       {id:'a',text:'DDD allows faster maximum pacing rates, improving exercise tolerance'},
+       {id:'b',text:'DDD restores AV synchrony — atria pace first, then ventricles at a programmed AV delay → maintains atrial contribution (kick) to cardiac output (15-30% of CO)'},
+       {id:'c',text:'DDD eliminates the need for a sensing circuit — always paces regardless of native activity'},
+       {id:'d',text:'DDD prevents all ventricular arrhythmias by providing consistent biventricular activation'}
+     ],
+     correct:'b',
+     explain:'DDD physiologic advantage: AV synchrony — the atria contract first (AP or sensed native P) → AV delay (typically 120-200ms) → ventricular activation (VP). Atrial kick contributes ~15-30% to cardiac output — especially important at faster rates and in patients with reduced compliance (HTN, diastolic dysfunction). VVI pacing loses this contribution entirely when pacing rate exceeds sinus rate. The AV synchrony restoration resolves pacemaker syndrome in most patients, normalizes hemodynamics, and improves exercise capacity.',
+     _note:'A1→b already used b; this is also b — keeping per key plan'},
+    {qid:'W9T1-A3',qtype:'mcq',exam:'CCT',topic:'VVI-Rate-Hierarchy',
+     stem:"Howard's VVI pacemaker is programmed to 70 bpm. His native sinus rate is 65 bpm. What would you expect to see on the monitor?",
+     opts:[
+       {id:'c',text:'100% paced rhythm at 70 bpm — the pacemaker overdrives the sinus node because the pacemaker rate exceeds the native rate'},
+       {id:'a',text:'Competitive pacing with P waves and paced QRS at different rates (AV dissociation)'},
+       {id:'b',text:'Fusion beats alternating with native narrow QRS at 65 bpm'},
+       {id:'d',text:'Failure to sense — the pacemaker ignores native P waves and fires independently'}
+     ],
+     correct:'c',
+     explain:'Rate hierarchy: When the pacemaker rate (70 bpm) EXCEEDS the native sinus rate (65 bpm), the pacemaker fires before the native beat can occur → 100% paced rhythm. The ventricle never gets a chance to self-activate. If the native rate ever exceeded 70 bpm (e.g., during activity), the VVI would INHIBIT (sense the native QRS and withhold the pacing spike). This is the sensing mechanism: sense native → inhibit; fail to sense → fire. Howard at rest (65 bpm native < 70 pacemaker) = continuous pacing.'},
+    {qid:'W9T1-A4',qtype:'mcq',exam:'CRAT',topic:'Failure-To-Capture-Response',
+     stem:"Howard's ECG strip shows occasional pacing spikes WITHOUT a following QRS complex. This is intermittent and not consistent. What is the most likely cause, and what is the technician's priority action?",
+     opts:[
+       {id:'d',text:'Intermittent failure to capture — alert clinical team immediately, document the rhythm with timestamps, prepare for transcutaneous pacing if rate drops dangerously'},
+       {id:'a',text:'Normal fusion beat variation — a fusion beat occurs when native and paced impulses simultaneously depolarize the ventricles, producing a hybrid complex; a spike without any following QRS is never physiologically expected and always indicates a capture problem'},
+       {id:'b',text:'Oversensing causing inappropriate inhibition — oversensing would prevent the pacemaker from firing, so no spikes would appear; it does not cause loss of capture; here spikes ARE present but fail to capture'},
+       {id:'c',text:'Normal VVI operation where the pacemaker is inhibited by artifact, not a true failure — VVI inhibition suppresses output entirely and would eliminate visible spikes; the presence of pacing spikes without subsequent QRS complexes is failure to capture, not inhibition'}
+     ],
+     correct:'d',
+     explain:'Failure to capture: Pacing spikes present but NOT followed by QRS = failure to capture. Causes: elevated pacing threshold (fibrosis, hyperkalemia, drug effect), lead displacement, battery depletion, exit block. TECHNICIAN RESPONSE: (1) ALERT clinical team immediately — this is potentially dangerous. (2) Document with timestamps — capture which beats fail. (3) Document 12-lead if possible. (4) Monitor hemodynamics (HR/BP/SpO₂) for deterioration. (5) Be ready to assist with TCP setup. Do NOT confuse with fusion beats (occur when native depolarization and paced depolarization happen simultaneously — QRS is a hybrid morphology) — fusion beats ARE expected.'},
+    {qid:'W9T1-A5',qtype:'mcq',exam:'BOTH',topic:'Space-Medicine-Pacemaker-Radiation',
+     stem:'In space medicine, pacemaker-dependent patients face unique challenges during long-duration spaceflight. Which threat is considered the HIGHEST priority concern for pacemaker reliability beyond Earth\'s magnetosphere?',
+     opts:[
+       {id:'b',text:"Galactic cosmic radiation and solar particle events can damage pacemaker semiconductor circuits, alter device programming, or cause unexpected mode changes beyond Earth's protective magnetosphere"},
+       {id:'a',text:'Microgravity causes the pacemaker lead to float free from the myocardium, causing complete failure to capture'},
+       {id:'c',text:'Microgravity-induced bradycardia causes competitive pacing with sinus rhythm'},
+       {id:'d',text:'Zero-gravity prevents battery charging, causing premature end-of-life within 72 hours of launch'}
+     ],
+     correct:'b',
+     explain:"Space medicine — pacemaker risks: GCRs (galactic cosmic rays) and SPEs (solar particle events) deliver ionizing radiation at high fluence beyond Earth's magnetosphere (moon/Mars missions). Effects: (1) Single-event upsets (SEU) — bit-flip errors in device memory altering programmed parameters. (2) Total ionizing dose effects — cumulative damage to semiconductor junction. (3) Displacement damage in silicon. Ground-level radiation is shielded by Earth's magnetosphere and atmosphere; on the lunar surface or in deep space, pacemaker-dependent crew face unprecedented device reliability challenges. MAISS-relevant: crew medical screening must address cardiac implant limitations for deep-space missions."}
+  ]
+},
+{
+  id:'BBBBB-B3', name:'Annette Washington', age:'67F',
+  dx:'DDD Pacemaker — Upper Rate Behavior & Mode Switch',
+  stripType:'ddd',
+  vitals:{hr:'72 paced',bp:'130/80',spo2:'97%',rr:'15'},
+  hx:`<strong>HPI:</strong> 67F with DDD pacemaker (complete heart block, placed 2020) for routine device check. Currently pacing at 72 bpm (programmed LRL). URL set at 130 bpm. Mode switch ON (DDD→VVI during AF). Patient reports occasional palpitations and irregular rhythm episodes.<br><br>
+<strong>PMH:</strong> Complete heart block, paroxysmal AF, HTN, type 2 DM, mild diastolic dysfunction.<br><strong>Meds:</strong> Metoprolol succinate, apixaban, lisinopril, metformin.<br><br>
+<strong>Monitor:</strong> Regular DDD rhythm. AP-VP complexes at 72 bpm. Each cycle: purple atrial spike → P wave → 160ms → orange ventricular spike → wide QRS.`,
+  questions:[
+    {qid:'W9T1-B1',qtype:'mcq',exam:'CCT',topic:'DDD-Upper-Rate-Wenckebach',
+     stem:"Annette's DDD pacemaker URL is 130 bpm. Her sinus rate increases to 150 bpm during exertion. What pacemaker behavior will occur at the upper rate limit?",
+     opts:[
+       {id:'a',text:'The pacemaker switches to DOO (asynchronous) mode and paces at 130 bpm regardless of atrial activity — mode switch from DDD to DOO does not automatically occur at the upper rate limit; DOO requires deliberate magnet application or programming; the DDD response to URL crossing is Wenckebach behavior, not mode conversion'},
+       {id:'b',text:'Upper rate Wenckebach — the pacemaker cannot track 150 bpm atrial rate; some P waves fall in PVARP and are not tracked → progressive PR interval extension → dropped VP (Wenckebach-like pattern) while pacing stays at or below 130 bpm'},
+       {id:'c',text:'Mode switch from DDD to VVI because sinus tachycardia exceeds the URL — mode switch is triggered by detection of atrial tachyarrhythmias such as AF or flutter and changes to a non-tracking mode to prevent rapid ventricular tracking; sinus tachycardia exceeding the URL triggers Wenckebach pacing behavior, not mode switch to VVI'},
+       {id:'d',text:'Pacemaker-mediated tachycardia occurs whenever sinus rate exceeds URL — PMT is a reentrant loop initiated by retrograde VA conduction from a PVC or other event sensed in the atrial channel; it is not the physiological DDD response to sinus tachycardia exceeding the programmed upper rate limit'}
+     ],
+     correct:'b',
+     explain:"DDD Upper Rate Behavior: When the atrial rate exceeds the URL, the pacemaker cannot track every P wave (1:1 VP for each P) without exceeding the programmed URL. Result: Wenckebach-type upper rate response — the VP is progressively delayed relative to the tracked P wave until one P falls in PVARP (Post-Ventricular Atrial Refractory Period) → not tracked → no VP → pause → cycle resets. This produces a Wenckebach-like pattern with grouped paced beats and pauses. The MAXIMUM VP rate = URL = 130 bpm. This prevents the ventricle from being paced at dangerous tracking rates."},
+    {qid:'W9T1-B2',qtype:'mcq',exam:'CRAT',topic:'DDD-Mode-Switch',
+     stem:"Annette's monitor shows her regular DDD rhythm suddenly change to: irregular, variable-rate wide paced beats at ~90 bpm WITHOUT atrial spikes, coinciding with her feeling palpitations. What is the most likely explanation?",
+     opts:[
+       {id:'c',text:'Mode switch from DDD to VVI — the pacemaker detected AF (atrial rates >400 bpm sensed), classified it as a pathologic atrial tachyarrhythmia, and switched to VVI to avoid tracking AF at high rates'},
+       {id:'a',text:'Pacemaker-mediated tachycardia — retrograde P waves are driving the pacemaker'},
+       {id:'b',text:'Battery end-of-life causing mode reversion to VOO (asynchronous)'},
+       {id:'d',text:'Failure to sense — the atrial lead has dislodged and the pacemaker defaults to ventricular-only pacing'}
+     ],
+     correct:'c',
+     explain:'Mode switch: When DDD pacemaker detects AF or atrial flutter (atrial rate typically >180-220 bpm sustained), it switches to VVI mode to prevent 1:1 conduction of the rapid atrial activity to the ventricle. In VVI: NO atrial spikes (no atrial pacing), ventricular pacing at LRL (~90 bpm in this case), irregular if native ventricular activity occurs. CLINICAL: Mode switch protects the patient from pacemaker-mediated rapid ventricular pacing during AF. After AF terminates → redetects sinus → switches back to DDD. The pacemaker log records each mode switch episode — valuable for AF burden documentation.'},
+    {qid:'W9T1-B3',qtype:'mcq',exam:'CCT',topic:'PVARP',
+     stem:'What is PVARP (Post-Ventricular Atrial Refractory Period) and why is it critical to DDD pacemaker function?',
+     opts:[
+       {id:'d',text:'PVARP is a programmed period after a ventricular event during which the atrial channel is refractory — it prevents retrograde P waves (from VA conduction) from being sensed and triggering another VP, thereby preventing PMT'},
+       {id:'a',text:'PVARP is the minimum interval between two consecutive ventricular pacing outputs — prevents ventricular fibrillation from rapid pacing'},
+       {id:'b',text:'PVARP controls the AV delay — longer PVARP means longer PR interval on the ECG'},
+       {id:'c',text:'PVARP is the sensing threshold for the atrial lead — lower PVARP means smaller signals are detected'}
+     ],
+     correct:'d',
+     explain:'PVARP function: After every ventricular event (paced or sensed), the PVARP window begins. During PVARP, the atrial channel ignores ALL signals — including retrograde P waves traveling backwards from ventricle to atrium via VA conduction. WHY IT MATTERS: If a retrograde P wave were sensed after VP → pacemaker would interpret it as a sinus P → trigger another VP → that VP produces another retrograde P → infinite loop = PMT. PVARP prevents this by making the atrial channel refractory during the time window when retrograde Ps would arrive. PVARP extension is the primary PMT prevention tool. Longer PVARP = more protection from PMT but reduces maximum tracking rate (URL).'},
+    {qid:'W9T1-B4',qtype:'mcq',exam:'BOTH',topic:'PMT-Mechanism',
+     stem:"You observe: a regular DDD rhythm → then a PVC occurs → followed by a regular paced rhythm at exactly 130 bpm (Annette's URL) with retrograde P waves visible in the ST segments, rate unchanged, perfectly regular. What has occurred?",
+     opts:[
+       {id:'b',text:'Pacemaker-mediated tachycardia (PMT) — the PVC produced a retrograde P that fell outside PVARP → sensed as a sinus P → triggered VP → another retrograde P → locked into a loop at exactly the URL'},
+       {id:'a',text:'Atrial fibrillation with rapid ventricular response — AF would produce irregularly irregular rhythm without consistent pacing, whereas this rhythm is perfectly regular at exactly the URL, and the retrograde P waves in ST segments after each paced beat identify this as pacemaker-mediated tachycardia rather than AF with rapid ventricular response'},
+       {id:'c',text:'Appropriate upper rate Wenckebach behavior — PVC initiated normal upper rate response; Wenckebach behavior produces grouped beats and pauses, not a fixed regular rate, because it involves tracked pacing with progressive AV delay; PMT is a distinct reentrant loop at the URL with retrograde P waves in every ST segment'},
+       {id:'d',text:'Failure to capture — spikes at 130 bpm without true QRS following each; failure to capture produces spikes without subsequent QRS complexes; here each spike successfully captures the ventricle producing a wide paced QRS, but the resulting retrograde conduction sustains a tachycardia loop'}
+     ],
+     correct:'b',
+     explain:'PMT recognition and trigger: Classic PMT sequence: (1) PVC occurs → retrograde VA conduction → retrograde P wave travels from ventricle to atrium. (2) If retrograde P falls OUTSIDE PVARP → sensed by atrial channel as a "legitimate" P. (3) DDD tracks it → triggers VP at programmed AV delay. (4) That VP causes another retrograde P (outside PVARP) → sensed again → triggers VP → loop. Rate = URL (130 bpm here) because every sensed P triggers VP at AV delay, maxing at URL. DIAGNOSIS: Regular paced rhythm at EXACTLY URL + retrograde P in ST segment + initiated by PVC/PAC = PMT. MANAGEMENT: Magnet application (DOO) breaks the loop; then extend PVARP.'},
+    {qid:'W9T1-B5',qtype:'mcq',exam:'CRAT',topic:'DOO-Mode-Magnet',
+     stem:"Annette's DDD pacemaker switches to DOO mode when a magnet is applied. The rate changes to 85 bpm (magnetic rate). What does DOO mode mean, and why does magnet application terminate PMT?",
+     opts:[
+       {id:'a',text:'DOO: Demand mode — paces only when native rate drops below 85 bpm and terminates PMT by increasing rate; demand pacing is VVI or DDD behavior where sensing inhibits output; DOO by definition is asynchronous with NO sensing and NO inhibition, pacing at a fixed rate regardless of native activity'},
+       {id:'b',text:'DOO: Asynchronous dual-chamber pacing — paces atria and ventricles at fixed magnetic rate regardless of any sensed activity; eliminates sensing circuit that sustains PMT loop → no retrograde P can be sensed → loop breaks'},
+       {id:'c',text:'DOO: Dormant mode — pacemaker ceases all output for 10 beats to reset the sensing threshold; there is no dormant mode; DOO means asynchronous dual-chamber pacing, in which the pacemaker keeps firing at the fixed magnet rate, delivering stimuli regardless of native rhythm'},
+       {id:'d',text:'DOO: Double output mode — doubles pacing voltage to override high pacing threshold; voltage output is controlled by programmed amplitude settings, not by mode designation; DOO refers specifically to asynchronous dual-chamber pacing without sensing function'}
+     ],
+     correct:'b',
+     explain:'DOO mode (magnet application): D = dual chamber paced, O = no sensing (zero sensing), O = no inhibition/triggering (zero response). The pacemaker fires atria + ventricles at the fixed magnetic rate regardless of any intrinsic or retrograde activity. WHY THIS BREAKS PMT: PMT requires the atrial channel to SENSE the retrograde P → trigger VP. With sensing disabled (DOO), no retrograde P can be detected → loop is broken immediately. After magnet removal, pacemaker returns to programmed mode (DDD). DOCUMENTATION: Document magnet application, rate, rhythm response, and when normal DDD resumed.'}
+  ]
+},
+{
+  id:'CCCCC-C3', name:'Percival Rutherford', age:'81M',
+  dx:'Complete Heart Block (3rd Degree AV Block)',
+  stripType:'complete3',
+  vitals:{hr:'38 escape',bp:'72/44',spo2:'85%',rr:'22'},
+  hx:`<strong>HPI:</strong> 81M arriving via EMS with sudden-onset near-syncope and profound weakness. Paramedics note HR 38, BP 72/44. No prior pacemaker. Nitrates given for chest pressure but BP dropped further. EMS applied TCP pads en route.<br><br>
+<strong>PMH:</strong> CAD (prior inferior MI 2019), HTN, complete RBBB (prior ECGs), type 2 DM, CKD stage 3.<br><strong>Meds:</strong> Aspirin, metoprolol, lisinopril, atorvastatin, metformin.<br><br>
+<strong>Monitor:</strong> P waves at 90 bpm marching through completely independently of wide QRS at 38 bpm. No PR relationship. Wide ventricular escape (anterior RBBB-looking morphology, aberrant).`,
+  questions:[
+    {qid:'W9T1-C1',qtype:'mcq',exam:'BOTH',topic:'Complete-Heart-Block-Recognition',
+     stem:"Percival's rhythm shows P waves at 90 bpm and wide QRS at 38 bpm with NO consistent PR relationship. What is the rhythm, and what is the immediate priority?",
+     opts:[
+       {id:'d',text:'Complete (3rd degree) AV block with ventricular escape — absolute AV dissociation; immediate transcutaneous pacing, alert team, prepare for transvenous pacing'},
+       {id:'a',text:'2nd degree Mobitz I — PR progressively lengthens until a beat is dropped; treat with observation'},
+       {id:'b',text:'VVI pacemaker undersensing — P waves are sinus, QRS are pacemaker outputs at different rate'},
+       {id:'c',text:'Junctional rhythm with AV dissociation — rate 38 is too slow for junctional; treat with vagolytic'}
+     ],
+     correct:'d',
+     explain:'3rd degree (Complete) AV Block: Hallmarks: (1) P waves at their own regular rate (90 bpm here). (2) QRS at their own independent escape rate (38 bpm here — ventricular escape = wide/slow). (3) NO consistent PR relationship — P waves "march through" QRS complexes with ever-changing PR interval. BP 72/44 + rate 38 = hemodynamic emergency. IMMEDIATE: (1) Call rapid response/code. (2) Apply TCP pads if not done (EMS already did). (3) TCP at rate 70-80 bpm, threshold minimum mA for capture. (4) IV/IO access, atropine 1mg (may not work at infranodal block level). (5) Document strip, alert team. This patient needs emergent transvenous pacing → permanent pacemaker.'},
+    {qid:'W9T1-C2',qtype:'mcq',exam:'CCT',topic:'Trifascicular-Progression',
+     stem:'Percival has prior RBBB on old ECGs. Now he has complete heart block. What is the most likely anatomic mechanism for this progression?',
+     opts:[
+       {id:'a',text:'Progressive infranodal conduction disease — RBBB reflected right bundle disease; the left bundle (or its fascicles) have now also failed, leaving no intact infranodal pathway — complete trifascicular block'},
+       {id:'b',text:'The sinoatrial node has fibrosed, preventing impulse formation — the AV node is intact'},
+       {id:'c',text:'The AV node has completely failed due to inferior MI — a junctional escape should be present at 40-60 bpm (narrow QRS) but is absent'},
+       {id:'d',text:'Atrial fibrillation has caused complete AV block by overwhelming the AV node with impulses'}
+     ],
+     correct:'a',
+     explain:"Trifascicular progression to complete block: RBBB = right bundle blocked. Prior inferior MI potentially damaged left posterior fascicle (RCA supplies AV nodal branch and in some patients LPFB). Now: if the left anterior fascicle also fails → all three fascicles blocked = complete infranodal block. The escape rhythm is VENTRICULAR (wide, slow 20-40 bpm) because the HIS-Purkinje system is the pacemaker — the AV node is 'above' the block. This is worse than AV nodal block (which produces narrow junctional escape at 40-60 bpm and responds to atropine). CLINICAL: Wide escape + prior RBBB + hemodynamic collapse = infranodal complete block = pacemaker emergency."},
+    {qid:'W9T1-C3',qtype:'mcq',exam:'CRAT',topic:'TCP-Mechanical-Capture',
+     stem:'Transcutaneous pacing has been initiated at 70 bpm and 80mA. The monitor shows pacing spikes at 70 bpm but BP remains 70/42. The TCP spikes appear to have capture on the monitor (spikes followed by wide QRS). What is the most critical next step to confirm effective TCP capture?',
+     opts:[
+       {id:'b',text:'Assess for MECHANICAL capture — check for a pulse (femoral or carotid) corresponding to each pacing spike; electrical capture on the monitor does not confirm hemodynamic effectiveness'},
+       {id:'a',text:'Increase the TCP rate to 100 bpm — a faster rate will improve cardiac output; increasing the rate will not help a patient with persistent hypotension and is premature without confirming that the electrical stimulus is actually contracting the myocardium; electrical capture (QRS on monitor) does not guarantee mechanical contraction'},
+       {id:'c',text:'Obtain a 12-lead ECG to verify RBBB morphology of TCP beats — a 12-lead ECG does not confirm effective pacing; the priority is a pulse check to confirm that the electrical activity is producing mechanical cardiac contraction sufficient to generate a pulse; pulse assessment is the definitive confirmation of effective TCP'},
+       {id:'d',text:'Decrease pacing output to 60mA to reduce patient discomfort during TCP — comfort management is secondary to confirming effective therapy; reducing output before confirming mechanical capture risks loss of capture; output adjustments should follow confirmation of effective mechanical capture'}
+     ],
+     correct:'b',
+     explain:'MECHANICAL vs. ELECTRICAL capture: ELECTRICAL capture: spikes followed by wide QRS on monitor (pacemaker is depolarizing the ventricle). MECHANICAL capture: the depolarized ventricle actually CONTRACTS and produces a pulse. The two are NOT always the same — electrical artifact can mimic capture; a true QRS may be followed by a non-contractile beat (electromechanical dissociation). VERIFICATION: Palpate femoral/carotid pulse — feel for each paced beat. Use pulse oximetry plethysmography wave. Check BP response. If mechanical capture confirmed → continue TCP at minimum effective mA + 10mA safety margin. If not → increase mA, reposition pads.'},
+    {qid:'W9T1-C4',qtype:'mcq',exam:'CRAT',topic:'Atropine-Infranodal-Block',
+     stem:'Atropine 1mg IV is administered to Percival for the complete heart block. He shows no response — HR remains at 38 bpm. Why does atropine fail in this setting?',
+     opts:[
+       {id:'c',text:'Atropine works via vagal blockade at the AV NODE — this is infranodal (His-Purkinje) complete block; the AV node is not the problem; atropine has no effect below the bundle of His'},
+       {id:'a',text:'The dose was too low — atropine 2mg is required for complete heart block; the standard bradycardia dose is 1mg IV repeated to a maximum of 3mg, and atropine acts on the AV node via muscarinic blockade and cannot affect infranodal (His-Purkinje) conduction block regardless of the dose given'},
+       {id:'b',text:'Atropine is contraindicated in any bradyarrhythmia — dopamine should have been used first; atropine is first-line for symptomatic bradycardia per ACLS, but it is specifically INEFFECTIVE (not contraindicated) in infranodal complete heart block because the block is below the site of vagal innervation'},
+       {id:'d',text:'Atropine requires 10-15 minutes to take effect — the dose was given too early; atropine has rapid IV onset within 1-2 minutes; the lack of response after 3 minutes is not a timing issue but rather reflects the physiological inability of atropine to accelerate infranodal conduction that is completely blocked'}
+     ],
+     correct:'c',
+     explain:'Atropine mechanism and limits: Atropine blocks muscarinic (vagal) receptors → reduces AV nodal vagal tone → speeds AV conduction. WORKS IN: AV nodal (high) block — 1st degree, Mobitz I, AV block due to inferior MI (AV node often vagally mediated in inferior MI). DOES NOT WORK IN: Infranodal block — the site of block is below the AV node in the His-Purkinje system. Atropine can speed the sinus rate but cannot improve infranodal conduction. High-degree infranodal block → Atropine → may actually worsen by speeding atrial rate without improving AV conduction. KEY TEACHING: Wide escape + no atropine response = infranodal block = TCP + TVP + permanent pacemaker.'},
+    {qid:'W9T1-C5',qtype:'mcq',exam:'BOTH',topic:'Permanent-Pacemaker-Indication',
+     stem:"After TCP stabilization, what is the definitive treatment for Percival's complete heart block, and what ECG findings would guide the choice between temporary and permanent pacing?",
+     opts:[
+       {id:'a',text:'Permanent pacemaker implantation — complete heart block from trifascicular disease is irreversible; temporary transvenous pacing bridges to permanent device; reversible causes (hyperkalemia, drug toxicity) may allow temporary pacing only'},
+       {id:'b',text:'Cardioversion — synchronized cardioversion resets the AV node and restores normal conduction; cardioversion delivers a synchronized shock to terminate re-entrant tachyarrhythmias by interrupting their circuits; complete heart block from trifascicular disease is a conduction failure, not a tachyarrhythmia, and cannot be corrected by electrical cardioversion'},
+       {id:'c',text:'Amiodarone 300mg IV — antiarrhythmic therapy restores fascicular conduction; amiodarone is an antiarrhythmic that suppresses tachyarrhythmias and can further depress conduction; it does not restore conduction through structurally diseased or fibrosed fascicles; antiarrhythmic drugs cannot repair failed fascicular conduction pathways'},
+       {id:'d',text:'Increasing the TCP rate to 90 bpm until the AV block resolves spontaneously within 72 hours; complete heart block from trifascicular disease is irreversible structural conduction failure that will not resolve spontaneously; temporary pacing bridges to permanent device implantation and is not a definitive solution'}
+     ],
+     correct:'a',
+     explain:'Complete heart block management pathway: BRIDGE: TCP → transvenous temporary pacing (TVP) → more reliable, allows patient movement, avoids discomfort. DEFINITIVE: Permanent dual-chamber pacemaker (DDD) — standard for high-degree AV block. EXCEPTIONS where temporary-only may suffice: Reversible causes — hyperkalemia (dialyze), beta-blocker/calcium-channel blocker toxicity (reverse), Lyme carditis (antibiotics), inferior MI with transient vagal AV block (often resolves in 24-72h with narrow escape). ECG GUIDE: Narrow junctional escape (40-60 bpm) = AV nodal block = more likely reversible. Wide ventricular escape (<40 bpm, no atropine response) = infranodal = almost always permanent. Percival: infranodal (wide escape, prior RBBB, no atropine response) → permanent pacemaker.'}
+  ]
+},
+{
+  id:'DDDDD-D3', name:'Lenora Fitch', age:'60F',
+  dx:'RBBB — New Onset with Acute PE',
+  stripType:'rbbb',
+  vitals:{hr:'118',bp:'90/60',spo2:'88%',rr:'28'},
+  hx:`<strong>HPI:</strong> 60F presenting with sudden-onset dyspnea, chest pain, and hemoptysis. HR 118, BP 90/60, SpO₂ 88% on RA. Arrived via ED. No prior cardiac history. Last long-haul flight 5 days ago (12 hours). Left calf swelling noted. Prior ECGs (2023): narrow QRS, no conduction abnormality.<br><br>
+<strong>PMH:</strong> No cardiac history, factor V Leiden (diagnosed 2015), prior DVT 2015, oral contraceptives discontinued 2020, obesity (BMI 34).<br><br>
+<strong>Monitor:</strong> Sinus tachycardia 118 bpm. NEW RBBB (rSR\' in V1, wide S in I/V6). S1Q3T3 pattern on 12-lead. Sinus rate not atrial fibrillation.`,
+  questions:[
+    {qid:'W9T1-D1',qtype:'mcq',exam:'BOTH',topic:'PE-New-RBBB',
+     stem:'Lenora has NEW RBBB appearing with acute dyspnea, tachycardia, SpO₂ 88%, and S1Q3T3 on ECG. Prior ECG 1 year ago was normal. What is the most urgent diagnosis to consider, and what does the new RBBB represent?',
+     opts:[
+       {id:'a',text:'Massive/submassive pulmonary embolism — acute right heart strain from large PE → right bundle branch overloaded → new RBBB; S1Q3T3 pattern supports this; hemodynamic instability (BP 90/60) = massive PE'},
+       {id:'b',text:'Acute MI — RBBB is a STEMI equivalent requiring immediate cath lab activation; new RBBB is not by itself a STEMI equivalent; it warrants cath lab activation only with ST changes or symptoms suggesting anterior STEMI; new RBBB in the context of hypotension, tachycardia, and hypoxia in this presentation is most consistent with acute right heart strain from PE'},
+       {id:'c',text:'Spontaneous pneumothorax — hypoxia and sinus tachycardia with new RBBB from mediastinal shift; spontaneous pneumothorax causes hypoxia and tachycardia but rarely produces new RBBB with S1Q3T3; new RBBB from acute mechanical causes is a hallmark of right ventricular pressure overload from PE, not pneumothorax'},
+       {id:'d',text:'Hypertensive emergency — blood pressure 90/60 rules this out; reconsider the diagnosis; a BP of 90/60 represents hypotension, which is the opposite of hypertensive emergency; in the context of new RBBB, hypotension, tachycardia, and hypoxia, massive pulmonary embolism causing right ventricular failure must be the leading diagnosis'}
+     ],
+     correct:'a',
+     explain:"PE and new RBBB: Massive PE → acute pulmonary hypertension → RV pressure overload → right heart strain. Acutely overloaded right bundle → new RBBB on ECG. Classic PE ECG pattern: (1) Sinus tachycardia (most common), (2) NEW RBBB (right heart strain), (3) S1Q3T3 — S wave in I, Q wave and T-inversion in III, (4) Right axis deviation, (5) T inversions in V1-V4. DIFFERENTIATION from RBBB+MI: S1Q3T3 not seen in RBBB+MI. Clinical context: immobilization + flight + calf swelling + factor V Leiden = high DVT/PE pretest probability. NEW RBBB = right heart in distress until proven otherwise."},
+    {qid:'W9T1-D2',qtype:'mcq',exam:'CRAT',topic:'RBBB-T-Wave-Inversions',
+     stem:'In monitoring a patient with known RBBB who now develops new T-wave inversions in V1-V4, how should a technician correctly interpret this finding?',
+     opts:[
+       {id:'c',text:'T inversions in V1-V2 are SECONDARY (expected) in RBBB due to repolarization abnormality; T inversions extending to V3-V4 may indicate PRIMARY ischemia or right heart strain superimposed on RBBB — document and alert for clinical correlation'},
+       {id:'a',text:'T inversions in V1-V4 are always secondary (expected) in RBBB — no action needed; T inversions in V1-V2 are expected secondary changes from delayed right ventricular activation; T inversions extending to V3-V4 or beyond are PRIMARY changes requiring evaluation for anterior ischemia and cannot be dismissed as expected RBBB findings'},
+       {id:'b',text:'Any T inversion in RBBB indicates immediate defibrillation is needed; T inversions do not indicate defibrillation, which is reserved for ventricular fibrillation and pulseless ventricular tachycardia, not T-wave changes on a monitoring ECG'},
+       {id:'d',text:'T inversions in RBBB occur only in left-sided leads (I, V5, V6) — V1-V4 inversions are always normal; this is the opposite of the expected pattern; in RBBB, secondary T inversions occur in the RIGHT-sided and septal leads (V1-V2) where delayed right ventricular depolarization produces discordant repolarization; left-sided T inversions in RBBB are primary changes'}
+     ],
+     correct:'c',
+     explain:'T inversions in RBBB context: Secondary T-wave changes in RBBB: T inversions in V1-V2 (leads with rSR\' terminal R\') — these are expected (repolarization abnormality opposite to terminal QRS deflection). PRIMARY T inversions: T inversions extending beyond V1-V2 into V3-V4 may represent: (1) Anterior or right ventricular ischemia (superimposed on RBBB), (2) PE-related right heart strain (Wellens-like anterior pattern), (3) Pulmonary hypertension. KEY: Inversions in V1-V2 alone = likely secondary (expected in RBBB). Inversions in V3-V4+ = red flag requiring clinical correlation. Document the extent of inversions and timestamp — progression is a warning sign.'},
+    {qid:'W9T1-D3',qtype:'mcq',exam:'CCT',topic:'S1Q3T3-Mechanism',
+     stem:'S1Q3T3 is associated with acute PE. What does each component represent mechanically?',
+     opts:[
+       {id:'d',text:'S wave in I = broad terminal S (new rightward activation from RBBB/right strain); Q in III and T inversion in III = right heart strain/acute cor pulmonale shifting the electrical axis rightward and posteriorly'},
+       {id:'a',text:'S in I = left axis deviation; Q in III = inferior MI; T inversion in III = Wellens syndrome'},
+       {id:'b',text:'S in I = sinus tachycardia artifact; Q in III = prior inferior wall scar; T inversion in III = normal variant'},
+       {id:'c',text:'S1Q3T3 is a marker of left ventricular failure and not relevant to pulmonary embolism'}
+     ],
+     correct:'d',
+     explain:"S1Q3T3 mechanism: Acute massive PE → acute pulmonary hypertension → RV dilation and strain. Electrical axis shifts rightward and posteriorly (the dilated RV pushes the electrical center). RESULT on ECG: S wave in lead I (rightward forces produce a negative deflection in leftward lead I), Q wave in III and T inversion in III (posterior/rightward forces produce Q + T change in inferior lead III). This combination + new RBBB + tachycardia + clinical context = massive PE profile. S1Q3T3 is NEITHER sensitive nor specific alone — it appears in only ~20% of PE cases — but its COMBINATION with other findings is highly suggestive. Never rely on one finding for PE diagnosis."},
+    {qid:'W9T1-D4',qtype:'mcq',exam:'CRAT',topic:'Technician-Scope-Acute',
+     stem:"Lenora's SpO₂ drops to 82% and she becomes diaphoretic. The team is considering systemic thrombolysis. As a cardiac monitor technician, what is your IMMEDIATE documentation priority while the team responds?",
+     opts:[
+       {id:'b',text:'Continuous rhythm documentation — print/save rhythm strips with timestamps, capture any rhythm changes (arrhythmias, rate changes, axis shifts), have 12-lead printed and ready for team; support clinical team as directed without independent clinical interpretation'},
+       {id:'a',text:'Write a clinical interpretation of the ECG and document your RBBB diagnosis in the chart'},
+       {id:'c',text:'Adjust the monitoring lead to maximize P-wave visibility before the team arrives; optimizing the lead is reasonable but secondary; the immediate priority is capturing continuous rhythm strips with timestamps documenting the progression from Mobitz II to 2:1 to 3:1 block so the clinical team has the full rhythm history'},
+       {id:'d',text:'Administer IV fluids for the hypotension while awaiting physician orders; IV fluid administration requires physician orders and is a treatment decision, not an independent nursing/technician action; independent interventions are limited to documentation, alerting the clinical team, and ensuring monitoring equipment is functioning'}
+     ],
+     correct:'b',
+     explain:"Technician scope in acute deterioration: (1) DOCUMENT continuously — save strips with timestamps at every clinical change. (2) Print 12-lead and have it available — the team needs rapid access. (3) Note rhythm changes precisely: 'HR increased from 118 to 134; SpO₂ dropped from 88% to 82%.' (4) Support team as directed — position patient, ensure leads attached, monitor for VF/PEA. (5) NEVER independently interpret, treat, or delay alerting to perform additional diagnostics. The technician's documentation during acute PE deterioration is CRITICAL — it creates the legal/medical record of the clinical timeline and captures rhythm changes that occur during thrombolysis."}
+  ]
+},
+{
+  id:'EEEEE-E3', name:'Jerome Blackwood', age:'55M',
+  dx:'LBBB + Anterior STEMI (Sgarbossa Positive)',
+  stripType:'lbbb_stemi',
+  vitals:{hr:'88',bp:'96/58',spo2:'92%',rr:'22'},
+  hx:`<strong>HPI:</strong> 55M with LBBB (known for 2 years) presenting with 60 minutes of crushing chest pain, diaphoresis, nausea. BP 96/58, HR 88. SpO₂ 92%. EMS administered aspirin 325mg and two nitro without BP improvement. 12-lead shows LBBB morphology with CONCORDANT ST elevation ≥2mm in V3-V5. Sgarbossa Criterion #1 is positive.<br><br>
+<strong>PMH:</strong> Known LBBB (2024), HTN, hyperlipidemia, 35-pack-year smoking (active), type 2 DM, prior PCI (RCA 2021).<br><br>
+<strong>Monitor:</strong> LBBB morphology (QRS 164ms). Concordant ST elevation in V3-V5 (ST goes UP in leads where QRS is positive). Hemodynamically unstable.`,
+  questions:[
+    {qid:'W9T1-E1',qtype:'mcq',exam:'BOTH',topic:'Sgarbossa-Criterion-1',
+     stem:'Jerome has known LBBB for 2 years. His 12-lead today shows concordant ST elevation ≥2mm in V3-V5. Per Sgarbossa criteria, is this a STEMI equivalent? Should cath lab be activated?',
+     opts:[
+       {id:'d',text:'Yes — Sgarbossa Criterion #1 (concordant ST elevation ≥1mm in any lead where QRS is positive) is the MOST specific Sgarbossa criterion for STEMI; ≥2mm in V3-V5 strongly confirms STEMI equivalent; activate cath lab immediately'},
+       {id:'a',text:'No — LBBB always causes ST elevation; this is a secondary change and expected; ST elevation in LBBB is normally discordant, so this reasoning fails; LBBB produces discordant ST elevation (opposite to QRS direction) as a secondary change; concordant ST elevation is Sgarbossa Criterion #1 indicating acute myocardial infarction'},
+       {id:'b',text:'Wait for troponin results — STEMI cannot be diagnosed in LBBB without biomarkers; Sgarbossa criteria allow a STEMI diagnosis on the ECG in LBBB without waiting for biomarkers; concordant ST elevation ≥1mm is the most specific Sgarbossa criterion (scoring 5 points) and warrants immediate cath lab activation without waiting for troponin'},
+       {id:'c',text:'Defibrillate — concordant ST elevation indicates imminent ventricular fibrillation; concordant ST elevation is an ECG pattern indicating acute myocardial ischemia, not a shockable rhythm; defibrillation treats pulseless ventricular tachycardia and ventricular fibrillation, not ECG changes in a patient with a pulse'}
+     ],
+     correct:'d',
+     explain:'Sgarbossa Criterion #1 — most specific: Concordant ST elevation = ST goes in the SAME direction as the main QRS deflection. In leads V3-V5 where QRS is POSITIVE (tall R) → ST elevation is concordant → WRONG direction (normally LBBB has DISCORDANT = ST opposite QRS). Concordant ST elevation = ≥99% specific for STEMI. Criterion #1: ≥1mm concordant ST elevation in any lead with positive QRS = STEMI equivalent. 2mm in MULTIPLE leads (V3-V5) = overwhelming evidence. Per AHA/ESC 2022 guidelines: Sgarbossa-positive LBBB should be treated as STEMI regardless of whether LBBB is new or known. Activate cath lab immediately. Time is myocardium.'},
+    {qid:'W9T1-E2',qtype:'mcq',exam:'CCT',topic:'Smith-Modified-Sgarbossa',
+     stem:'The Smith Modified Sgarbossa criteria changed how Criterion #3 is applied. Using the Smith modification, which of the following ST/S ratios indicates an ABNORMAL discordant ST elevation in LBBB?',
+     opts:[
+       {id:'b',text:'ST elevation 4mm in a lead with S wave depth of 10mm → ST/S ratio = 0.40 (40%) — above the 25% threshold → abnormal → STEMI criteria met per Smith modification'},
+       {id:'a',text:'ST elevation 2mm in a lead with S wave depth of 20mm → ST/S ratio = 0.10 (10%) — below the 25% threshold → normal discordance for the QRS size'},
+       {id:'c',text:'ST elevation 5mm in a lead with S wave depth of 25mm → ST/S ratio = 0.20 (20%) — below threshold; meets original Sgarbossa ≥5mm but not Smith modification'},
+       {id:'d',text:'ST elevation 1mm in a lead with S wave depth of 5mm → ST/S ratio = 0.20 (20%) — below the 25% threshold → normal discordance for the QRS size; does NOT meet Smith modification criterion'}
+     ],
+     correct:'b',
+     explain:'Smith Modified Sgarbossa Criterion #3: Original: Discordant ST elevation ≥5mm absolute. Smith modification: ST elevation ÷ preceding S wave depth ≥0.25 (25%). OPTION B: 4/10 = 0.40 = 40% → ABNORMAL (above 25% threshold) → STEMI criteria met. OPTION A: 2/20 = 0.10 = 10% → below threshold → normal discordance. OPTION C: 5/25 = 0.20 = 20% → below 25% → not abnormal by Smith modification, BUT meets old absolute 5mm rule → old Sgarbossa positive. OPTION D: 1/5 = 0.20 = 20% → below 25% threshold → NOT abnormal by Smith modification. The Smith modification is more sensitive for MI while maintaining specificity, particularly in patients with large-amplitude LBBB QRS complexes where absolute thresholds may be misleading.'},
+    {qid:'W9T1-E3',qtype:'mcq',exam:'CRAT',topic:'VF-Recognition-Response',
+     stem:"Jerome's rhythm suddenly changes to irregular wide complex at 310 bpm with no discernible QRS. BP is unobtainable. What is happening, and what is your immediate action?",
+     opts:[
+       {id:'a',text:'Ventricular fibrillation — call code, CPR if no defibrillator ready, DEFIBRILLATE with UNSYNCHRONIZED shock at maximum energy (360J mono / 200J biphasic)'},
+       {id:'b',text:'Atrial fibrillation with aberrant LBBB conduction — administer amiodarone 150mg IV push'},
+       {id:'c',text:'Polymorphic VT (Torsades) — magnesium 2g IV, correct QT — do NOT defibrillate'},
+       {id:'d',text:'Artifact from patient movement — assess leads and reapply; no emergency action needed'}
+     ],
+     correct:'a',
+     explain:'VF recognition and response: Chaotic irregular baseline with NO organized QRS, NO discernible rate = Ventricular Fibrillation. Hemodynamically fatal in seconds (no cardiac output). IMMEDIATE: (1) Call code, activate emergency response. (2) Start CPR — if defibrillator not immediately ready. (3) DEFIBRILLATE — UNSYNCHRONIZED (no R wave to sync to). Monophasic: 360J. Biphasic: 200-360J (device-specific). (4) Resume CPR immediately after shock — do not pause to check rhythm. (5) Epinephrine 1mg IV q3-5min after first shock. LBBB + acute anterior STEMI creates massive VF substrate (ischemic ventricular myocardium). VF during STEMI carries 15-30% mortality even with ROSC. Defibrillation within 2 minutes of arrest = best survival predictor.'},
+    {qid:'W9T1-E4',qtype:'mcq',exam:'BOTH',topic:'Post-Reperfusion-T-Inversions',
+     stem:'Post-ROSC after VF, Jerome\'s ECG shows return to baseline LBBB pattern with T-wave inversions in V3-V5 (concordant area). Chest pain has resolved. Cath lab proceeds. Post-PCI: stent placed in mid-LAD. What do T-wave inversions in V3-V5 represent AFTER successful reperfusion?',
+     opts:[
+       {id:'c',text:"Expected post-reperfusion T-wave inversions — 'Wellens-like' pattern indicating successful reperfusion of stunned myocardium; resolve pain + invasive reperfusion + hemodynamic improvement = inversions are benign marker of reperfusion, not re-occlusion"},
+       {id:'a',text:'Re-occlusion of the LAD stent — emergent repeat cath required immediately'},
+       {id:'b',text:'Persistent ischemia from incomplete revascularization — increase heparin drip'},
+       {id:'d',text:'Post-ROSC cerebral anoxia artifact — the T inversions are neurogenic from arrest'}
+     ],
+     correct:'c',
+     explain:'Post-reperfusion T inversions: After successful PCI with STEMI, T-wave inversions in the infarct territory = REPERFUSION T-WAVE INVERSIONS = GOOD SIGN. Mechanism: Reperfused but stunned myocardium has abnormal repolarization → T inversions in the previously ischemic territory. KEY DIFFERENTIATION: (1) Pain-FREE + hemodynamically stable + T inversions → reperfusion pattern → reassurance. (2) Recurrent chest pain + re-elevation of ST + hemodynamic deterioration → re-occlusion → emergent repeat cath. Post-reperfusion T inversions typically develop within 24-48 hours of successful PCI and gradually normalize over days to weeks as stunned myocardium recovers.'}
+  ]
+},
+{
+  id:'FFFFF-F3', name:'Carolyn Stringer', age:'52F',
+  dx:'Bifascicular Block (RBBB + LAFB) with Syncope',
+  stripType:'bifasc',
+  vitals:{hr:'62',bp:'118/74',spo2:'97%',rr:'14'},
+  hx:`<strong>HPI:</strong> 52F presenting after two syncopal episodes in 10 days. No prodrome, no post-ictal phase. Witnesses confirm complete LOC ×20-30 seconds each. No prior history of syncope. Baseline ECG shows RBBB + LAFB (bifascicular block).<br><br>
+<strong>PMH:</strong> No prior cardiac history. HTN ×8 years, hyperlipidemia, prior appendectomy.<br><strong>Meds:</strong> Amlodipine, atorvastatin, aspirin.<br><br>
+<strong>Monitor:</strong> Regular sinus rhythm 62 bpm. Wide QRS 138ms, RBBB morphology (rSR\' in V1, wide S in I/V6). Left axis deviation -60°. Bifascicular block confirmed.`,
+  questions:[
+    {qid:'W9T1-F1',qtype:'mcq',exam:'CCT',topic:'EP-Study-Bifascicular',
+     stem:'Carolyn has bifascicular block (RBBB + LAFB) and two syncopal episodes. What diagnostic study is most critical for risk stratification, and what finding would prompt immediate pacemaker implantation?',
+     opts:[
+       {id:'b',text:'Intracardiac electrophysiology study (EP study) with HV interval measurement — HV ≥70ms (symptomatic threshold) or spontaneous infranodal 2nd/3rd degree block during study → indicates high risk of complete heart block → pacemaker'},
+       {id:'a',text:'Tilt table test — orthostatic hypotension is the most common cause of syncope in bifascicular block'},
+       {id:'c',text:'72-hour Holter monitor — if no arrhythmia is captured during monitoring, pacemaker is deferred indefinitely'},
+       {id:'d',text:'Stress echocardiogram — exercise-induced LVOT obstruction explains syncope in bifascicular block'}
+     ],
+     correct:'b',
+     explain:'EP study in symptomatic bifascicular block: HV interval = time from His bundle to ventricular activation = infranodal conduction. Normal: 35–55ms. Two guideline thresholds: (1) HV ≥70ms in a patient with syncope and bundle branch block → permanent pacing recommended (2018 ACC/AHA/HRS, Class I); (2) HV ≥100ms found incidentally in an asymptomatic patient → pacing is reasonable (2008 ACC/AHA/HRS, Class IIa). Spontaneous infranodal 2nd or 3rd degree block induced during EP study = Class I pacing regardless of HV value. Carolyn has SYNCOPE + bifascicular block → the ≥70ms threshold is her applicable rule. The HV interval measures the remaining fascicle\'s reserve — if markedly prolonged, preemptive pacing prevents sudden complete heart block. Asymptomatic bifascicular block: lower risk, may not need EP study immediately.'},
+    {qid:'W9T1-F2',qtype:'mcq',exam:'CRAT',topic:'Mobitz-II-Bifascicular-Emergency',
+     stem:'While Carolyn is on the monitored telemetry floor awaiting EP study, you observe a Mobitz II pattern: regular PR intervals, then sudden dropped QRS without PR prolongation, 3:1 conduction ratio. What is the monitoring team\'s priority response?',
+     opts:[
+       {id:'a',text:'Immediate alert to clinical team — Mobitz II in a patient with known bifascicular block = infranodal 2nd degree block = high-grade emergency indicating imminent complete heart block; apply TCP pads if not already done, document strip, have crash cart ready'},
+       {id:'b',text:'No action — Mobitz II is a benign conduction variant in bifascicular block patients; Mobitz II is an infranodal block that, in a patient with bifascicular block, signals advanced fascicular disease with risk of complete heart block; this is never benign and requires immediate clinical team notification and preparation for temporary pacing'},
+       {id:'c',text:'Administer metoprolol to slow conduction and stabilize the AV node; beta-blockers are contraindicated here, because further slowing AV nodal conduction in a patient with bifascicular block and Mobitz II would precipitate complete heart block and hemodynamic collapse'},
+       {id:'d',text:'Cardioversion — Mobitz II often degenerates to atrial fibrillation; Mobitz II degenerates to complete heart block, not atrial fibrillation; cardioversion treats tachyarrhythmias and has no role in bradyarrhythmias or conduction block; the appropriate next step is preparation for temporary pacing, not cardioversion'}
+     ],
+     correct:'a',
+     explain:'Mobitz II + bifascicular block = emergency: Mobitz II (fixed PR + sudden dropped QRS) = infranodal (HIS-Purkinje) block. In Carolyn\'s context: she already has RBBB + LAFB. Now Mobitz II = the posterior fascicle (the last remaining pathway) is INTERMITTENTLY FAILING. This is the penultimate step before COMPLETE heart block. The drop to complete block can happen without warning, at any moment, with no transition. PRIORITY: (1) Immediately alert charge nurse/physician/rapid response. (2) Document the rhythm with timestamps. (3) Apply TCP pads prophylactically. (4) Confirm IV access. (5) Have crash cart accessible. This patient needs urgent EP study/pacemaker today, not electively.'},
+    {qid:'W9T1-F3',qtype:'mcq',exam:'BOTH',topic:'RBBB-LPFB-Ominous',
+     stem:'What is the difference between RBBB + LAFB (bifascicular block) and RBBB + LPFB (also bifascicular), and why is RBBB + LPFB particularly ominous?',
+     opts:[
+       {id:'d',text:'RBBB + LAFB: right bundle + anterior fascicle blocked; ONE remaining fascicle (posterior). RBBB + LPFB: right bundle + posterior fascicle blocked; posterior fascicle has DUAL blood supply and is thicker — when IT fails, the disease is usually severe and extensive; LAFB is more common (single blood supply, thinner), so RBBB+LPFB implies larger ischemic event'},
+       {id:'a',text:'RBBB + LPFB is actually less serious because the posterior fascicle is thicker and rarely involved; the posterior fascicle is indeed thicker with a dual blood supply, but when its fibres fail (LPFB), it indicates far more severe disease than LAFB, since the posterior fascicle requires greater pathology to block — making RBBB+LPFB the more ominous bifascicular block'},
+       {id:'b',text:'The two are clinically identical — left axis deviation vs right axis deviation has no prognostic difference; the axis difference matters; RBBB+LAFB is relatively common, whereas RBBB+LPFB is rare and implies severe extensive conduction system disease affecting the most robust fascicle'},
+       {id:'c',text:'RBBB + LPFB is impossible — the posterior fascicle never fails without the anterior fascicle also being blocked; the posterior fascicle CAN fail independently, though rarely; the resulting pattern of RBBB with right axis deviation (RBBB+LPFB) is a recognized and clinically significant bifascicular block pattern indicating severe conduction disease'}
+     ],
+     correct:'d',
+     explain:'RBBB + LAFB vs RBBB + LPFB: RBBB + LAFB: right bundle + left anterior fascicle blocked. LAF has single blood supply (LAD). Common combination. ONE remaining fascicle = posterior (dual supply, thicker). Risk of complete block: low when asymptomatic, significant when symptomatic. RBBB + LPFB (right axis deviation pattern): right bundle + left posterior fascicle. LPF has DUAL blood supply (LAD + RCA) and is thicker and shorter. When the posterior fascicle FAILS despite dual supply → usually indicates very extensive disease (large MI, severe diffuse myocardial disease). CLINICAL: RBBB + LPFB is rarer and implies more severe underlying disease. The remaining fascicle (anterior) is thinner and has single blood supply → more vulnerable to failure → higher risk of complete block.'}
+  ]
+},
+{
+  id:'GGGGG-G3', name:'Wendy Osei', age:'41F',
+  dx:'Rate-Related RBBB (Phase 3 Aberrancy) — Ashman Phenomenon',
+  stripType:'rate_bbb',
+  vitals:{hr:'88 variable',bp:'124/76',spo2:'99%',rr:'14'},
+  hx:`<strong>HPI:</strong> 41F with paroxysmal AF presenting for rhythm monitoring after cardioversion. Currently in sinus rhythm. Baseline ECG: narrow QRS (96ms). Monitor shows frequent PVCs and occasional wide complex beats that appear during AF episodes with irregular RR intervals.<br><br>
+<strong>PMH:</strong> Paroxysmal AF (diagnosed 2024), HTN, anxiety. No structural heart disease on recent echo (EF 65%).<br><strong>Meds:</strong> Flecainide, apixaban, metoprolol succinate.<br><br>
+<strong>Monitor:</strong> Sinus rhythm with occasional short runs of rapid atrial activity. During rapid atrial activity, wide-complex beats appear in a long-short RR pattern — the first beat of a short cycle after a long cycle is wide with RBBB morphology.`,
+  questions:[
+    {qid:'W9T1-G1',qtype:'mcq',exam:'BOTH',topic:'Ashman-Phenomenon',
+     stem:"Wendy's monitor shows AF episodes where a LONG RR interval is followed by a SHORT RR interval — the first beat of the short cycle is wide with RBBB morphology. What is this called, and what is the mechanism?",
+     opts:[
+       {id:'b',text:"Ashman phenomenon — a long preceding cycle lengthens the bundle's refractory period; the subsequent short cycle's beat arrives before the right bundle has repolarized → conducts aberrantly with RBBB morphology"},
+       {id:'a',text:'VPW syndrome — the short RR beat uses an accessory pathway, creating a delta wave confused with RBBB'},
+       {id:'c',text:'Failure to sense — the pacemaker ignores the native QRS and fires, creating a wide complex on a long-short pattern'},
+       {id:'d',text:'Hyperkalemia — peaked T waves mimic RBBB morphology during rapid AF cycles'}
+     ],
+     correct:'b',
+     explain:"Ashman Phenomenon: Ashman's Rule: Refractory period of bundle branches is PROPORTIONAL to the preceding cycle length. Longer RR → longer bundle refractory period. When a SHORT cycle (early beat) follows a LONG cycle, that early beat arrives during the LENGTHENED refractory period (from the long cycle). Result: Right bundle (longest refractory period) is not repolarized → conduction aberrant via left bundle → RBBB-pattern wide QRS. CLINICAL SETTING: Classically in AF (irregular RR creates frequent long-short sequences). The wide beat looks like a PVC but is NOT ventricular. DIFFERENTIATION from PVC: Ashman = RBBB morphology, preceded by long-short pattern, DOES NOT have a full compensatory pause (not a 'real' PVC that resets the sinus cycle)."},
+    {qid:'W9T1-G2',qtype:'mcq',exam:'CRAT',topic:'Ashman-Documentation',
+     stem:'In monitoring AF with Ashman phenomenon, how should a technician correctly classify and document these wide complex beats to avoid a potentially dangerous misclassification?',
+     opts:[
+       {id:'d',text:'Document as "wide complex beats in AF with long-short RR pattern consistent with Ashman phenomenon (RBBB morphology)" — if morphology matches known aberrancy pattern AND long-short pattern precedes each → alert for physician review; do NOT independently call them PVCs or VT'},
+       {id:'a',text:'All wide complex beats in AF should be documented as PVCs — this is the safest classification for telemetry; documenting aberrant beats as PVCs is a misclassification that can lead to inappropriate treatment decisions; Ashman beats are aberrantly conducted supraventricular beats, not ectopic ventricular beats, and correct identification directs appropriate clinical management'},
+       {id:'b',text:'Wide complex beats in AF are always artifact — no documentation required; wide complex beats in AF need documentation because they may represent Ashman aberrancy, PVCs, VT, or conduction over an accessory pathway; artifact is characterized by high-frequency irregular baseline disturbance without organized QRS morphology, not by wide complex beats'},
+       {id:'c',text:'Document as WPW with antidromic conduction — wide beats in AF always indicate accessory pathway; Ashman phenomenon produces aberrant RBBB-type conduction due to physiological refractoriness after long RR intervals; WPW antidromic conduction has a specific short PR, full delta wave pattern; not all wide beats in AF represent pre-excitation'}
+     ],
+     correct:'d',
+     explain:'Documentation precision matters: INCORRECT: "PVC" implies a ventricular ectopic beat — if the physician acts on this (e.g., treating for PVCs), the wrong therapy is given. CORRECT: (1) Describe objectively: "wide complex beats, RBBB morphology, preceded by long-short RR sequence." (2) Note if pattern is consistent with prior documented aberrancy. (3) Flag for physician interpretation — the distinction between aberrancy (Ashman) and true VT/PVC has treatment implications. (4) The technician does NOT make the final call. WHY IT MATTERS: Aberrancy (Ashman) = no treatment needed. True PVCs in AF may need therapy. VT in AF = emergency. The same wide beat on the monitor can represent any of these — physician interpretation is required.'},
+    {qid:'W9T1-G3',qtype:'mcq',exam:'CCT',topic:'Flecainide-QRS-Widening',
+     stem:'Wendy is on flecainide for AF suppression. What effect does flecainide have on the QRS complex, and why must this be considered when interpreting her monitor strips?',
+     opts:[
+       {id:'a',text:'Flecainide is a class Ic sodium channel blocker that SLOWS intraventricular conduction → may WIDEN the QRS, even producing LBBB or RBBB morphology at therapeutic levels; widening >25% from baseline at rest suggests toxicity'},
+       {id:'b',text:'Flecainide shortens the QRS by accelerating ventricular conduction — narrow QRS means flecainide is at toxic levels'},
+       {id:'c',text:'Flecainide affects only the AV node — QRS width is unchanged by its use'},
+       {id:'d',text:'Flecainide widens only the P wave — QRS is not affected by sodium channel blockade'}
+     ],
+     correct:'a',
+     explain:"Flecainide (class Ic) and QRS widening: Class Ic agents (flecainide, propafenone) potently block cardiac sodium channels → markedly slow phase 0 depolarization → slow intraventricular conduction → QRS widening. BASELINE QRS widening on flecainide is expected (typically 10-20% from pre-flecainide baseline). TOXICITY SIGN: QRS widening >25% from baseline = flecainide toxicity. CLINICAL IMPLICATION: Wendy's RBBB-appearing beats in AF may be (1) Ashman phenomenon, (2) Flecainide-induced aberrancy (drug widens all QRS), or (3) VT. Knowing she is on flecainide is ESSENTIAL for correct interpretation. Always document baseline QRS on drug therapy for comparison."}
+  ]
+},
+{
+  id:'HHHHH-H3', name:'Stanley Okonkwo', age:'76M',
+  dx:'Second-Degree AV Block, Mobitz I (Wenckebach)',
+  stripType:'wenckebach',
+  vitals:{hr:'52',bp:'118/72',spo2:'97%',rr:'14'},
+  hx:`<strong>HPI:</strong> 76M with inferior MI (inferior ST elevation, now stabilized) presenting with asymptomatic bradycardia. Rate 52 bpm. No symptoms of hypoperfusion. No syncope. Hemodynamically stable.<br><br>
+<strong>PMH:</strong> Inferior STEMI (today, now post-PCI — RCA stented 3 hours ago), HTN, type 2 DM, mild CKD.<br><strong>Meds:</strong> Aspirin, heparin (bridging), atorvastatin, metoprolol (held pre-PCI), clopidogrel loading dose given.<br><br>
+<strong>Monitor:</strong> Group beats pattern — P waves at 72 bpm, progressively lengthening PR interval, then dropped QRS, then cycle resets. Classic 4:3 Wenckebach (4 P waves : 3 QRS conducted before drop).`,
+  questions:[
+    {qid:'W9T1-H1',qtype:'mcq',exam:'BOTH',topic:'Wenckebach-Mechanism',
+     stem:'Stanley has classic Mobitz I (Wenckebach) after inferior MI. The PR interval is 160ms → 220ms → 280ms → P wave drops (no QRS) → resets. What is the electrophysiologic mechanism?',
+     opts:[
+       {id:'a',text:'AV nodal decremental conduction — each successive impulse finds the AV node in a progressively longer refractory state → PR lengthens incrementally; eventually an impulse arrives during absolute refractoriness → not conducted → pause allows full recovery → PR resets'},
+       {id:'b',text:'The AV node develops fatigue with each impulse — requires complete rest (dropped beat) to reset its conduction capacity; this describes the effect loosely but misstates the mechanism; each successive impulse arrives during the relative refractory period of the previous beat, requiring progressively longer recovery time until a beat cannot conduct at all'},
+       {id:'c',text:'Mobitz I is caused by ventricular refractoriness — the QRS fails because the ventricle cannot respond to the impulse reaching it; this is incorrect; in Mobitz I the QRS is dropped because the AV node fails to conduct the impulse to the ventricle entirely; the ventricle itself is not refractory'},
+       {id:'d',text:'The Wenckebach cycle is caused by alternating sinus bradycardia and tachycardia modulating the AV node; sinus rate variation causes changes in PR interval but not the progressive PR lengthening with dropped beats of Wenckebach; Mobitz I is an intrinsic AV nodal property, not an artifact of sinus rate fluctuation'}
+     ],
+     correct:'a',
+     explain:'Wenckebach (Mobitz I) mechanism: AV nodal decremental conduction. The AV node has a time-dependent refractory period. After each conducted impulse, the AV node needs recovery time. If the NEXT impulse arrives before full recovery, conduction is slower (longer PR). With each successive beat, the AV node has less recovery → PR progressively LONGER. Eventually an impulse arrives during absolute refractoriness → NOT conducted → QRS dropped. The PAUSE (dropped beat) allows the AV node to fully recover → PR resets to its shortest value. This is CYCLICAL. ANATOMIC LOCATION: Almost always AV nodal (above His bundle). Characteristics: Narrow QRS escape, often responds to atropine, usually associated with inferior MI (RCA → AV nodal artery).'},
+    {qid:'W9T1-H2',qtype:'mcq',exam:'CRAT',topic:'Inferior-MI-Wenckebach-Prognosis',
+     stem:"Stanley's Wenckebach is occurring post-inferior MI. Is this expected? Does it require pacemaker implantation?",
+     opts:[
+       {id:'c',text:"Expected — inferior MI often involves RCA/AV nodal artery → AV nodal ischemia → Wenckebach; typically TRANSIENT (resolves in 48-72h as ischemia resolves); permanent pacemaker is NOT indicated unless block persists beyond 2 weeks or becomes hemodynamically significant"},
+       {id:'a',text:'Yes, pacemaker required — any AV block post-MI is an absolute indication for permanent pacing'},
+       {id:'b',text:'Unexpected — inferior MI affects the left anterior descending territory, not the AV node'},
+       {id:'d',text:'Wenckebach never occurs post-MI; this is likely digitalis toxicity causing the rhythm'}
+     ],
+     correct:'c',
+     explain:"Inferior MI and Wenckebach: RCA (right coronary artery) supplies: inferior wall (via posterior descending) AND the AV nodal artery in ~90% of patients. Inferior MI → AV nodal ischemia → Wenckebach (Mobitz I). This is EXPECTED and usually TRANSIENT: resolves as the AV nodal ischemia recovers, typically 48-72 hours post-MI. MANAGEMENT: (1) Monitor closely (24-48h). (2) Hold AV nodal blocking drugs (metoprolol — already held). (3) Atropine if hemodynamically significant. (4) TCP pads on standby. (5) Transcutaneous or transvenous temporary pacing ONLY if symptomatic or hemodynamically compromised. PERMANENT PACEMAKER: NOT indicated for transient Wenckebach post-inferior MI — may resolve completely with revascularization and time."},
+    {qid:'W9T1-H3',qtype:'mcq',exam:'BOTH',topic:'High-Degree-Block-Progression',
+     stem:"You are monitoring Stanley when his Wenckebach (4:3) suddenly changes to a 2:1 conduction ratio (every other P wave dropped), then a 3:1 ratio. His HR drops to 36 bpm and BP falls to 82/52. What has occurred, and what is the response?",
+     opts:[
+       {id:'b',text:'High-degree AV block developing — increasing block ratio (4:3 → 2:1 → 3:1) with hemodynamic deterioration indicates progression; alert team immediately, TCP pads on and ready, consider atropine, physician notification for emergent pacing'},
+       {id:'a',text:'The Wenckebach is "improving" — fewer conducted beats means the AV node is resting; observation is appropriate; progression from 4:3 to 2:1 to 3:1 means fewer P waves are conducted, which represents worsening, not improvement; a 4:3 → 2:1 → 3:1 progression indicates increasing conduction block severity requiring urgent clinical escalation'},
+       {id:'c',text:'Atrial fibrillation onset — the irregular P wave ratio change indicates AF conversion; AF produces irregularly irregular QRS without discrete P waves; progressive increase in the ratio of non-conducted P waves in a Wenckebach pattern indicates worsening AV block progression, not conversion to AF'},
+       {id:'d',text:'Pacemaker battery depletion — the progressively worsening rhythm indicates the pacemaker (which Stanley doesn\'t have) is failing'}
+     ],
+     correct:'b',
+     explain:"Progression to high-degree block: Wenckebach progressing from 4:3 → 2:1 → 3:1 = WORSENING conduction. At 3:1, only 1 in 3 P waves conducts → rate drops proportionally. HR 36 + BP 82/52 = hemodynamic compromise. THIS IS AN EMERGENCY. RESPONSE: (1) Immediately alert charge nurse/physician/rapid response. (2) TCP pads on and threshold set — ready to pace at the press of a button. (3) Atropine 1mg IV push (inferior MI Wenckebach may respond if AV nodal). (4) Document strip with timestamps. (5) Confirm IV access for vasopressors if needed. (6) Position supine. High-degree block post-MI with hemodynamic compromise = may need urgent transvenous pacing even if Wenckebach was expected."}
+  ]
+},
+{
+  id:'IIIII-I3', name:'Beatrice Yuen', age:'64F',
+  dx:'Second-Degree AV Block, Mobitz II',
+  stripType:'mobitz2',
+  vitals:{hr:'48',bp:'108/68',spo2:'96%',rr:'16'},
+  hx:`<strong>HPI:</strong> 64F with known anterior MI (LAD territory, 2022) presenting with progressive exercise intolerance and one presyncopal episode. Holter monitor shows Mobitz II pattern: fixed PR intervals of 180ms with sudden dropped QRS, 3:1 and 4:1 conduction ratios occurring at rest.<br><br>
+<strong>PMH:</strong> Prior anterior MI (2022, mid-LAD PCI), HTN, hyperlipidemia, known RBBB.<br><strong>Meds:</strong> Metoprolol, aspirin, clopidogrel (dual-antiplatelet in year 2 post-stent), atorvastatin, lisinopril.<br><br>
+<strong>Monitor:</strong> Narrow QRS at conducted beats (90ms). Fixed PR 180ms. Sudden dropped QRS without PR prolongation. RBBB present on conducted beats.`,
+  questions:[
+    {qid:'W9T1-I1',qtype:'mcq',exam:'BOTH',topic:'Mobitz-I-vs-II',
+     stem:'Beatrice has Mobitz II AV block with fixed PR intervals and sudden dropped QRS. How is Mobitz II distinguished from Mobitz I (Wenckebach) on the monitor strip?',
+     opts:[
+       {id:'b',text:'Mobitz I has PROGRESSIVELY LENGTHENING PR intervals then a drop (the longest PR just before the dropped beat); Mobitz II has FIXED PR intervals on conducted beats then a SUDDEN dropped QRS without any warning PR change'},
+       {id:'a',text:'Mobitz II has PROGRESSIVELY LENGTHENING PR intervals then a drop; Mobitz I has FIXED PR intervals then a drop; this is completely reversed; Mobitz I has PROGRESSIVELY LENGTHENING PR intervals then a dropped beat; Mobitz II has FIXED, CONSTANT PR intervals with sudden unexpected dropped beats without prior PR lengthening'},
+       {id:'c',text:'The difference is in the QRS width — Mobitz I always has wide QRS; Mobitz II always has narrow QRS; the QRS width claim is reversed and overstated; Mobitz I typically has narrow QRS (nodal block) while Mobitz II typically has wide QRS (infranodal block), but QRS width is not the defining distinguishing criterion — PR behavior is'},
+       {id:'d',text:'Mobitz II can only be diagnosed during exercise; Mobitz I occurs only at rest; both Mobitz I and Mobitz II can occur at rest and with activity; there is no exercise-dependent diagnostic criterion distinguishing the two; the distinction is based entirely on PR interval behavior before the dropped beat'}
+     ],
+     correct:'b',
+     explain:'Mobitz I vs. Mobitz II — critical distinction: MOBITZ I (Wenckebach): Progressive PR lengthening → dropped QRS → PR resets. The dropped beat is PREDICTABLE from PR trend. Location: AV nodal. Characteristics: Narrow escape, responds to atropine, often reversible (inferior MI, drug effect, vagal). MOBITZ II: Fixed PR on conducted beats → sudden dropped QRS WITHOUT warning. No PR change before the drop. Location: INFRANODAL (His-Purkinje). Characteristics: Often wide QRS (bundle disease), does NOT respond to atropine, can progress to complete block WITHOUT WARNING, often irreversible. This distinction determines the urgency and management. Mobitz II = pacemaker. Mobitz I may or may not need one.'},
+    {qid:'W9T1-I2',qtype:'mcq',exam:'CRAT',topic:'Mobitz-II-Pacemaker-Indication',
+     stem:'Beatrice has Mobitz II. She asks if she needs a pacemaker. What is the correct answer, and what is the clinical rationale?',
+     opts:[
+       {id:'d',text:"Yes, permanent pacemaker is indicated — Mobitz II is infranodal, can progress to complete heart block WITHOUT warning, carries significant risk of sudden cardiac death; ACC/AHA guidelines recommend permanent pacemaker for Mobitz II regardless of symptoms"},
+       {id:'a',text:'No pacemaker needed — Mobitz II is a benign variant of AV block manageable with beta-blocker dose reduction'},
+       {id:'b',text:'Only if symptoms are present — asymptomatic Mobitz II can be safely monitored without pacing'},
+       {id:'c',text:'Temporary pacing only — Mobitz II always resolves with treatment of the underlying anterior MI'}
+     ],
+     correct:'d',
+     explain:"Mobitz II and pacemaker indication: ACC/AHA/HRS Class I indication: Symptomatic or asymptomatic second-degree Mobitz II (or high-degree/complete) AV block → permanent pacemaker. WHY: Infranodal block can progress to COMPLETE heart block INSTANTANEOUSLY with no warning beats (unlike Wenckebach which typically progresses through worsening ratios). The transition from 2:1 Mobitz II → asystole/complete block can happen mid-sentence. Even ASYMPTOMATIC Mobitz II = Class I pacemaker because the progression risk is too high and unpredictable. Beatrice's anterior MI + RBBB history suggest LAD territory His-Purkinje disease → infranodal location confirmed → permanent DDD pacemaker indicated."},
+    {qid:'W9T1-I3',qtype:'mcq',exam:'CCT',topic:'RBBB-Mobitz-II-Trifascicular',
+     stem:"Beatrice's conducted QRS complexes have an RBBB morphology (wide rSR' in V1). Her Mobitz II drops additional beats. What does the combination of RBBB + Mobitz II tell you about the anatomy of the conduction block?",
+     opts:[
+       {id:'c',text:'RBBB on conducted beats + Mobitz II = TRIFASCICULAR disease — right bundle already blocked (RBBB); dropped beats represent intermittent failure of one remaining fascicle (anterior or posterior); the system is one block from complete heart block'},
+       {id:'a',text:'RBBB + Mobitz II = AV nodal disease; the AV node is blocking some beats while the bundle branch block is unrelated; Mobitz II is an infranodal block in the His-Purkinje system, not the AV node; in the presence of RBBB, Mobitz II indicates that disease has extended to the remaining two fascicles (or one, with intermittent failure of the last), constituting trifascicular conduction system disease'},
+       {id:'b',text:'RBBB with Mobitz II indicates Lown-Ganong-Levine syndrome with an accessory pathway; LGL syndrome involves a short PR with a normal QRS and is not associated with Mobitz II; RBBB with Mobitz II indicates extensive His-Purkinje disease and trifascicular block, the opposite end of the conduction disease spectrum from pre-excitation'},
+       {id:'d',text:'The combination is impossible — RBBB prevents any additional conduction block in the His-Purkinje system; RBBB represents block in one of three fascicles; the remaining two fascicles (left anterior and left posterior) can independently develop disease; Mobitz II in this context indicates intermittent block in one or both remaining fascicles, completing the trifascicular picture'}
+     ],
+     correct:'c',
+     explain:'RBBB + Mobitz II anatomy: RBBB on conducted QRS = right bundle chronically blocked (prior LAD MI). Mobitz II with sudden dropped beats = INFRANODAL intermittent failure. For Mobitz II to occur with existing RBBB, the dropped beats must reflect intermittent failure of the left bundle or its fascicles (the remaining pathway). With RBBB already committed → the Mobitz II drops represent the left bundle or one of its fascicles intermittently failing. This is TRIFASCICULAR disease: right bundle (blocked), one left-side fascicle (intermittently failing), one remaining fascicle barely holding on. The progression to complete heart block can be IMMEDIATE and UNPREDICTABLE. RBBB + Mobitz II = highest-urgency pacemaker indication.'}
+  ]
+},
+{
+  id:'JJJJJ-J3', name:'Douglas Fairbanks', age:'58M',
+  dx:'Failure to Capture + Hyperkalemia',
+  stripType:'fail_cap',
+  vitals:{hr:'34 escape',bp:'82/50',spo2:'88%',rr:'20'},
+  hx:`<strong>HPI:</strong> 58M with VVI pacemaker (sick sinus, placed 2019) and CKD stage 4 presenting with profound weakness and confusion. BP 82/50, HR 34, SpO₂ 88%. Pacing spikes visible on monitor but most are NOT followed by QRS complexes. Lab results pending — patient is known to have poor dietary compliance and had no dialysis this week (missed 2 sessions).<br><br>
+<strong>PMH:</strong> Sick sinus syndrome, CKD stage 4 (nearing ESRD), HTN, type 2 DM, peripheral vascular disease.<br><strong>Meds:</strong> Lisinopril, amlodipine, sodium bicarbonate, darbepoetin, phosphate binders.<br><br>
+<strong>Monitor:</strong> Pacing spikes at programmed rate (70 bpm) — most without following QRS. Intermittent native wide escape beats at 34 bpm. Peaked T waves visible on some beats.`,
+  questions:[
+    {qid:'W9T1-J1',qtype:'mcq',exam:'BOTH',topic:'Hyperkalemia-Failure-Capture',
+     stem:"Douglas's pacemaker spikes are present but most are NOT followed by QRS. He missed dialysis and has CKD stage 4. What is the most likely cause of pacemaker failure to capture, and what emergency lab confirms it?",
+     opts:[
+       {id:'c',text:'Hyperkalemia — elevated K⁺ raises the myocardial resting membrane potential, increasing the pacing threshold (the amount of energy needed to capture); STAT serum potassium confirms; peaked T waves are the ECG marker'},
+       {id:'a',text:'Battery end-of-life — after 7 years the battery is depleted and cannot generate adequate output voltage; standard pacemaker batteries typically last about 7 to 12 years, and battery depletion causes gradual voltage decrease and rate changes; the acute presentation after missed dialysis with hyperkalemia as the most likely metabolic cause makes battery depletion a less likely acute explanation'},
+       {id:'b',text:'Lead dislodgement — the pacing lead has migrated away from the right ventricular apex; lead dislodgement usually occurs early after implantation and produces loss of capture that does not fluctuate with dialysis status; the acute failure after missed dialysis with acute hyperkalemia points to metabolic threshold elevation'},
+       {id:'d',text:'Exit block from myocardial fibrosis at the lead tip — a chronic complication not related to missed dialysis; chronic exit block from fibrous encapsulation develops slowly over months and is not acutely precipitated by missed dialysis sessions; the temporal association with missed dialysis and known renal failure makes acute hyperkalemia the physiologically correct explanation'}
+     ],
+     correct:'c',
+     explain:"Hyperkalemia and pacemaker failure: Mechanism: K⁺ elevation → raises resting membrane potential (less negative) → cell closer to threshold (partially depolarized) → BUT pacing current cannot capture because the cell's action potential is impaired → requires MORE energy to pace than programmed. When K⁺ is very high, the myocardium may not respond to ANY pacing level (threshold exceeds pacemaker maximum output). ECG CLUES: Peaked (tented) T waves (early hyperkalemia), PR prolongation, wide QRS, then sine wave → VF/asystole. MANAGEMENT: STAT K⁺ → calcium gluconate (membrane stabilization) → bicarbonate/insulin-glucose/kayexalate/dialysis → lower K⁺ → restore capture. This is a treatable cause — unlike fibrosis or battery depletion."},
+    {qid:'W9T1-J2',qtype:'mcq',exam:'CRAT',topic:'Undersensing-R-on-T',
+     stem:'The technician observes a pacing spike that falls precisely on the peak of a native T wave (R-on-T equivalent from pacemaker). What is the specific danger of this timing, and what is the pacemaker malfunction causing it?',
+     opts:[
+       {id:'a',text:'Spike on T wave during the vulnerable period of repolarization (T-wave peak) can initiate VF — this is competitive pacing from UNDERSENSING (pacemaker fails to detect native QRS, fires at programmed rate regardless, risks R-on-T timing)'},
+       {id:'b',text:'Spike on T wave indicates battery depletion — no electrophysiologic danger in pacemakers; spike-on-T reflects undersensing and can trigger VF; battery depletion typically manifests as gradual rate changes (magnet rate decreasing to ERI rate) and output amplitude changes, not as pacing spikes falling on T waves'},
+       {id:'c',text:'Spike on T wave is a fusion beat — the pacemaker and native depolarization compete normally during sensing failure; a fusion beat occurs when paced and native depolarization coincide to produce an intermediate QRS morphology; spike-on-T occurs when the pacemaker fires during the vulnerable period of a native beat\'s repolarization, a distinct and dangerous event'},
+       {id:'d',text:'Spike on T wave indicates oversensing — the pacemaker sees a T wave as a QRS and inhibits for a cycle; oversensing causes inhibition (absence of output) when the pacemaker misinterprets T waves as native QRS complexes; spike-on-T is the opposite — it occurs when the pacemaker FAILS to sense a native beat and fires during its repolarization'}
+     ],
+     correct:'a',
+     explain:"R-on-T from undersensing: When a pacemaker UNDERSENSES (fails to detect native QRS), it fires at the programmed rate regardless of intrinsic activity — competitive pacing. If this coincidentally places a pacing spike during the VULNERABLE PERIOD (T-wave peak = period of maximal cardiac electrical instability = absolute refractory phase ending/relative refractory beginning), that stimulus can trigger VENTRICULAR FIBRILLATION. WHY: During T-wave peak, some myocardial cells are repolarized and can respond to stimuli (non-uniform repolarization) → localized re-entry → VF. MANAGEMENT: Decrease sensing threshold (increase sensitivity) so pacemaker detects the smaller native signal. HYPERKALEMIA CONTEXT: HK also impairs myocardial excitability → undersensing more likely when K⁺ is very high."},
+    {qid:'W9T1-J3',qtype:'mcq',exam:'CCT',topic:'Hemodialysis-Hyperkalemia',
+     stem:'Emergency potassium is 7.2 mEq/L. The team administers calcium gluconate, then insulin+glucose, then sodium bicarbonate. After 30 minutes, the QRS complexes are wider and pacing capture has not improved. What is the next intervention to lower potassium FASTEST?',
+     opts:[
+       {id:'d',text:'Emergent hemodialysis — the fastest and most effective method to lower TOTAL BODY potassium; insulin/glucose/bicarb are TRANSCELLULAR shifts (temporary, 30-60 min) not total body removal; dialysis removes K⁺ from the body'},
+       {id:'a',text:'Repeat insulin/glucose × 3 doses simultaneously — insulin has cumulative K⁺ lowering; simultaneous insulin dosing risks severe hypoglycemia, and insulin only shifts potassium into cells temporarily but does not remove it from the body; total body potassium remains elevated and would redistribute back to extracellular space, failing to definitively treat severe hyperkalemia with cardiac manifestations'},
+       {id:'b',text:'High-dose sodium bicarbonate infusion for 2 hours — alkalosis drives K⁺ into cells permanently; bicarbonate shifts potassium into cells only modestly, and the effect is temporary and the potassium returns extracellularly; in a dialysis-dependent patient with no residual renal function, only dialysis provides definitive total body potassium removal'},
+       {id:'c',text:'Kayexalate (sodium polystyrene sulfonate) enema — fastest-acting GI K⁺ binder, effective within 15 minutes; Kayexalate acts over 4-24 hours, not 15 minutes; GI potassium binders are slow adjunctive therapies for mild hyperkalemia; in severe hyperkalemia with cardiac manifestations in a dialysis-dependent patient, hemodialysis is the only therapy that rapidly removes total body potassium'}
+     ],
+     correct:'d',
+     explain:"K⁺ reduction strategies: IMMEDIATE (membrane stabilization, not K⁺ lowering): Calcium gluconate — antagonizes cardiac membrane effects within minutes. TRANSCELLULAR SHIFT (temporary, 30-60 min): Insulin+glucose, sodium bicarbonate, albuterol — drive K⁺ INTO cells; don't remove it from body; wears off in 2-4 hours. TOTAL BODY REMOVAL (true K⁺ lowering): Kayexalate (slow, 2-6 hours, bowel required), loop diuretics (urine, requires renal function), HEMODIALYSIS (fastest, most effective — removes 25-50 mEq/hour). For Douglas (CKD stage 4, missed dialysis, K⁺ 7.2, pacemaker failure): transcellular shifts bought time; dialysis is the DEFINITIVE treatment. Failure to improve capture after transcellular shifts = K⁺ still high = dialysis now."}
+  ]
+},
+{
+  id:'KKKKK-K3', name:'Priya Mehta', age:'47F',
+  dx:'PMT (Pacemaker-Mediated Tachycardia) — Post-cardioversion',
+  stripType:'pmt',
+  vitals:{hr:'130 paced',bp:'102/66',spo2:'96%',rr:'18'},
+  hx:`<strong>HPI:</strong> 47F with DDD pacemaker (complete heart block from sarcoidosis, placed 2023) presenting 2 days post-external cardioversion for AF. She was successfully cardioverted to sinus rhythm but now has palpitations. HR 130 bpm at EXACTLY her programmed URL. Blood pressure mildly reduced.<br><br>
+<strong>PMH:</strong> Complete heart block from cardiac sarcoidosis, paroxysmal AF, HTN, mild diastolic dysfunction.<br><strong>Meds:</strong> Metoprolol, apixaban, prednisone (sarcoid), lisinopril.<br><br>
+<strong>Monitor:</strong> Regular paced rhythm at EXACTLY 130 bpm (her URL). AP-VP pattern. Retrograde P waves visible in ST segments after each QRS. Rate is CONSTANT at exactly 130 bpm — no variation.`,
+  questions:[
+    {qid:'W9T1-K1',qtype:'mcq',exam:'BOTH',topic:'PMT-Recognition',
+     stem:"Priya's paced rate is EXACTLY 130 bpm (her URL), regular, with retrograde P waves visible in ST segments. This began 2 days post-cardioversion. What is the rhythm?",
+     opts:[
+       {id:'a',text:'Pacemaker-mediated tachycardia (PMT) — rate exactly at URL + retrograde P in ST + initiated by cardioversion (PVC/electrical burst can trigger retrograde VA conduction) = PMT definition; treatment needed'},
+       {id:'b',text:'Appropriate DDD tracking of post-cardioversion sinus tachycardia at 130 bpm — reassure the patient; appropriate sinus tracking would vary with activity and rarely sit exactly at the URL, with normal P waves preceding each paced QRS at programmed AV intervals; the atrial channel sensing the retrograde P wave (visible in ST segment) and immediately triggering ventricular pacing at the URL defines PMT reentry, not appropriate sinus tracking'},
+       {id:'c',text:'Atrial flutter with 1:1 tracking — flutter rate 130 bpm conducted through the DDD pacemaker; atrial flutter typically has an atrial rate near 300 bpm, and 1:1 tracking of flutter at 130 bpm would indicate a very slow flutter or unusual flutter; the retrograde P waves in the ST segment after each paced beat are pathognomonic for PMT reentry'},
+       {id:'d',text:'Lead perforation — damaged lead produces artifact mimicking fast paced rhythm; lead perforation manifests as loss of capture, diaphragmatic stimulation, pericardial pain, and hemodynamic deterioration; it does not produce a regular rhythm at exactly the URL with retrograde P waves; the organized regular pacing at 130 bpm with consistent retrograde P waves identifies PMT'}
+     ],
+     correct:'a',
+     explain:'PMT recognition: Three defining features present: (1) EXACTLY at URL (130 bpm) — not below, not varying; this is the PMT "speed limit." Appropriate sinus tracking varies and rarely hits URL consistently at rest. (2) Retrograde P wave in ST segment — goes backward from ventricle to atrium. (3) Initiated by cardioversion shock (the electrical stimulus can produce retrograde VA conduction, starting the loop). PMT MECHANISM: Cardioversion → triggers VA conduction → retrograde P falls outside PVARP → sensed → triggers VP → another retrograde P → sustained loop. MANAGEMENT: Magnet application (DOO mode) → breaks sensing → loop terminates. Then: extend PVARP, adjust AV delay, consider rate response adjustments.'},
+    {qid:'W9T1-K2',qtype:'mcq',exam:'CRAT',topic:'Magnet-PMT-Termination',
+     stem:"To terminate Priya's PMT, a pacemaker magnet is applied. Within 3 beats the rate slows to 85 bpm (magnetic rate) with a regular AP-VP pattern at that rate. 10 seconds later, the magnet is removed and the rhythm is regular sinus at 72 bpm tracking normally in DDD at 72 bpm. What does this response confirm?",
+     opts:[
+       {id:'d',text:'The magnet confirmed PMT diagnosis and terminated the loop — DOO mode eliminated sensing, broke the retrograde P sensing cycle, and when removed, normal DDD resumed at sinus rate; the previous 130 bpm was not sinus tachycardia (which would have RESUMED when the magnet was removed)'},
+       {id:'a',text:'The magnet confirmed battery end-of-life — magnetic rate 85 bpm indicates ERI threshold reached; ERI (Elective Replacement Indicator) is signaled by a drop in the magnet rate to a manufacturer-specific value (for example, from 85 to 65 bpm or similar); a stable 85 bpm DOO rate is the normal magnetic rate for most devices; the clinical context — PMT termination immediately on magnet application and resumption of normal DDD after removal — confirms the PMT diagnosis'},
+       {id:'b',text:'The magnet confirmed AF — the irregular rhythm post-magnet reveals the underlying AF; the rhythm after magnet removal was regular sinus at 72 bpm, not irregular AF, and the pacemaker tracked the sinus rate rather than the sensor rate; the regular fixed-rate pacing during magnet application and return to normal DDD after removal confirms PMT was the rhythm'},
+       {id:'c',text:'The magnet revealed complete heart block — the 85 bpm DOO mode showed that without pacing the rate would be zero; DOO mode from the magnet still paces; it cannot reveal what the underlying native rate would be without pacing; complete heart block would manifest as very slow escape rhythm below 40 bpm when pacing is temporarily withheld, not as organized DOO pacing at 85 bpm'}
+     ],
+     correct:'d',
+     explain:'Magnet application confirms PMT: KEY DIAGNOSTIC POINT: When the magnet converts to DOO (asynchronous 85 bpm), the PMT loop BREAKS. When the magnet is REMOVED → pacemaker returns to DDD → NOW what happens? If sinus tachycardia was driving the 130 bpm: → sinus rate would still be 130 bpm → pacemaker would resume tracking at 130 bpm. WHAT ACTUALLY HAPPENED: Rate dropped to 72 bpm sinus tracking = sinus was at 72 bpm all along. The 130 bpm was ENTIRELY pacemaker-generated PMT loop, not sinus tachycardia. This is the definitive PMT confirmation: termination with magnet + rate normalizes to sinus after removal = PMT confirmed. Sinus tachycardia would have resumed at the same rate.'},
+    {qid:'W9T1-K3',qtype:'mcq',exam:'CCT',topic:'PMT-Prevention-PVARP',
+     stem:'To PREVENT future PMT episodes in Priya, what pacemaker parameter change would be most effective?',
+     opts:[
+       {id:'b',text:'Extending the PVARP (Post-Ventricular Atrial Refractory Period) — longer PVARP makes it harder for retrograde P waves to fall outside the refractory window and be sensed, preventing PMT initiation'},
+       {id:'a',text:'Increasing the upper rate limit from 130 to 160 bpm — higher URL means PMT would need to reach 160 bpm to initiate'},
+       {id:'c',text:'Decreasing the AV delay from 160ms to 80ms — shorter AV delay prevents retrograde P formation'},
+       {id:'d',text:'Increasing atrial lead sensitivity — higher sensitivity detects retrograde P earlier and allows the pacemaker to self-terminate the loop'}
+     ],
+     correct:'b',
+     explain:'PMT prevention via PVARP extension: PMT REQUIRES: retrograde P must fall OUTSIDE PVARP to be sensed and trigger VP. PREVENTION: Lengthen PVARP so the retrograde P falls WITHIN the refractory window → not sensed → cannot trigger VP → loop cannot sustain. PVARP extension: Makes the atrial channel refractory for a longer period after VP → retrograde P (which arrives at a predictable time after VP) → more likely to arrive during PVARP → not sensed → no trigger. TRADEOFF: Longer PVARP reduces maximum tracking rate (URL = 60,000/(AV delay + PVARP) in ms). Some devices have automatic PVARP extension after PVC detection (the classic PMT trigger). Modern devices also have PMT detection algorithms that extend PVARP automatically when rate locked at URL.'}
+  
+,
+  {qid:'W9T1-HS1',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient with long-standing type 2 diabetes, autonomic neuropathy, and known multi-vessel CAD undergoes a 48-hour Holter. The technician identifies three episodes of ≥1mm horizontal ST depression lasting 4–6 minutes each, occurring at heart rates of 80–90 bpm, with NO diary entries noting symptoms. This pattern is MOST consistent with:',
+   opts:[
+     {id:'a',text:'Motion artifact — the episodes are recurrent, sustained (4–6 minutes each), and have consistent morphology (horizontal ST depression); artifact does not produce sustained, morphologically consistent ST depression'},
+     {id:'b',text:'Silent myocardial ischemia — ST depression without symptoms is a classic presentation of silent ischemia, particularly in diabetics with autonomic neuropathy (who have impaired anginal perception); in multi-vessel CAD, significant ischemia can occur without pain; this requires urgent physician notification'},
+     {id:'c',text:'Normal variant in a diabetic patient — diabetes does not create a "normal variant" of horizontal ST depression; horizontal ST depression ≥1mm is an abnormal finding regardless of diabetes status; autonomous neuropathy may mask symptoms but does not change the ECG criterion for ischemia'},
+     {id:'d',text:'Electrolyte disturbance causing diffuse repolarization changes — electrolyte disturbances (hypokalemia, hypomagnesemia) can cause ST/T changes, but these are typically diffuse baseline changes, not episodic horizontal ST depression occurring at specific heart rates and correlating with physiologic demand'}
+   ],
+   correct:'b',
+   explain:'Silent ischemia and diabetic autonomic neuropathy: Diabetics with autonomic neuropathy have impaired pain perception (cardiac denervation). Silent ischemia prevalence: ~20–40% of myocardial ischemia episodes may be painless in diabetics; In general CAD patients, 70–80% of Holter-detected ischemia is silent. Diagnostic criteria: ST depression ≥1mm, horizontal or downsloping, ≥1 minute duration, on Holter = ischemia regardless of symptoms. Prognostic significance: Total ischemic burden (silent + symptomatic combined) predicts adverse outcomes; Silent ischemia alone is associated with higher mortality in multi-vessel CAD. Action: URGENT physician notification; echocardiogram and coronary evaluation.'},
+  {qid:'W9T1-HS2',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with known severe mitral regurgitation (MR), exercise stress echocardiography is performed. At peak exercise, the echocardiographer reports a sudden doubling of the mitral regurgitant jet area and pulmonary artery systolic pressure rising from 35 to 65 mmHg. This finding indicates:',
+   opts:[
+     {id:'a',text:'Normal hemodynamic response to exercise — in severe MR, exercise normally reduces regurgitation as systemic vascular resistance drops; a doubling of the MR jet and marked pulmonary hypertension with exercise represents hemodynamic deterioration'},
+     {id:'b',text:'Exercise-induced worsening of MR with exercise-induced pulmonary hypertension — dynamic MR worsening with exercise (exercise-induced severe MR) is associated with exercise symptoms and adverse outcomes; pulmonary artery pressure ≥60–70 mmHg with exercise → significant exercise-induced pulmonary hypertension → triggers earlier surgical mitral valve repair/replacement consideration'},
+     {id:'c',text:'Artifact from patient movement — doppler measurements during exercise echo are taken at peak or near-peak exercise with the patient stationary; a doubling of the regurgitant jet with bilateral PA pressure rise represents a true hemodynamic worsening, not artifact'},
+     {id:'d',text:'Adequate response indicating no need for surgical intervention — a doubling of MR severity with exercise-induced pulmonary hypertension (PASP 65 mmHg) actually lowers the threshold for surgical intervention; it identifies patients who may remain asymptomatic at rest but have significant hemodynamic consequences with activity'}
+   ],
+   correct:'b',
+   explain:'Exercise stress echocardiography in MR: Dynamic MR worsening with exercise: Exercise-induced increase in MR severity → exercise symptoms → earlier intervention. Exercise pulmonary hypertension: Exercise PASP ≥60 mmHg → AHA/ACC valvular guideline now considers this a reason to intervene earlier even in asymptomatic patients with preserved LVEF. Clinical implications: This finding (exercise-induced severe MR + exercise PASP 65 mmHg) + symptoms → surgical mitral valve repair consideration even if resting parameters meet "watchful waiting" criteria. This represents CCT-level understanding of how functional stress testing informs valvular intervention timing.'},
+  {qid:'W9T1-HS3',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A 25-year-old athlete undergoes a preparticipation cardiac evaluation. Holter monitoring reveals: (1) sinus bradycardia averaging 44 bpm, (2) Wenckebach (Mobitz I) AV block during sleep, (3) no pauses >2.0 seconds, (4) no NSVT. These findings are MOST consistent with:',
+   opts:[
+     {id:'a',text:'Sick sinus syndrome requiring pacemaker implantation — SSS presents with symptomatic bradycardia, pauses, chronotropic incompetence, or tachy-brady syndrome; in an asymptomatic young athlete, these findings represent normal physiologic adaptation, not SSS'},
+     {id:'b',text:'Normal physiologic cardiac adaptations of athletic training (athlete\'s heart) — regular endurance training produces increased vagal tone → resting sinus bradycardia (may be 30–50 bpm in elite athletes); nocturnal Wenckebach → common vagally mediated finding in athletes during sleep; absence of pauses >2 seconds and no VT → reassuring; in an asymptomatic athlete, these are expected findings, not pathology'},
+     {id:'c',text:'Brugada syndrome — Brugada syndrome produces Type 1 ST elevation in V1–V2 with risk of VF; it does not primarily present as bradycardia, Wenckebach, and low heart rates; this presentation is vagotonia, not channelopathy'},
+     {id:'d',text:'Complete heart block requiring pacemaker implantation — complete heart block produces AV dissociation with independent atrial and ventricular rates and a slow escape rhythm; Wenckebach (Mobitz I) is progressive PR prolongation with eventual dropped beat — it is intermittent, rate-related, and in an athlete during sleep → physiologic vagal AV block, not complete heart block'}
+   ],
+   correct:'b',
+   explain:'Athlete\'s heart on Holter: Normal athletic findings: Sinus bradycardia (may reach 30–50 bpm at rest in elite endurance athletes); Sinus arrhythmia (marked variation with respiration); Wenckebach AV block (nocturnal) → vagally mediated, benign, disappears with exercise; Junctional escape rhythm (nocturnal); Pauses up to 2.0–2.5 seconds during sleep. NOT expected in athlete (requires evaluation): NSVT; Complete AV block; Pauses >3 seconds during wakefulness; Symptomatic bradycardia; Structural heart disease (HCM, ARVC). The CCT differentiates athletic adaptation from pathologic bradyarrhythmia — this distinction is critical for preparticipation screening and preventing misdiagnosis.'},
+  {qid:'W9T1-HS4',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'A 68-year-old patient with severe systolic heart failure (EF 20%), LBBB, and no anginal symptoms undergoes dobutamine stress echocardiography. The cardiologist reports "biphasic response" in the anterior wall — improved wall motion at low-dose dobutamine (5–10 mcg/kg/min) followed by deterioration at high dose. This response indicates:',
+   opts:[
+     {id:'a',text:'Pacemaker-mediated tachycardia from dobutamine — PMT is a pacemaker circuit tachycardia, not an echocardiographic finding; this patient has LBBB (not a pacemaker rhythm) and the finding is wall motion response, not a rhythm issue'},
+     {id:'b',text:'Normal wall motion response — a biphasic echocardiographic response (improvement then worsening with increasing dobutamine dose) is not normal; it is specifically associated with ischemic hibernating myocardium'},
+     {id:'c',text:'Hibernating myocardium (ischemic but viable) — the biphasic response is PATHOGNOMONIC of hibernating myocardium: low-dose dobutamine recruits contractile reserve (viable, stunned, or hibernating myocardium responds to inotropic stimulation → wall motion improves); high-dose dobutamine exceeds the ischemic threshold of the severely stenotic territory → wall motion worsens (ischemia unmasked); this pattern predicts functional recovery after revascularization'},
+     {id:'d',text:'Artifact from LBBB — LBBB can produce paradoxical septal motion on echo, but the described biphasic wall motion response to dobutamine dose escalation in the anterior wall represents a true ischemia/viability response, not LBBB artifact'}
+   ],
+   correct:'c',
+   explain:'Dobutamine stress echo — biphasic response: Classic interpretation: Biphasic (improve → worsen) = HIBERNATING MYOCARDIUM. Low-dose dobutamine (5–10 mcg/kg/min): Inotropic stimulation → hibernating myocardium has contractile reserve → wall motion improves. High-dose dobutamine (20–40 mcg/kg/min): Exceeds ischemic threshold of territory supplied by severe stenosis → worsens → ischemia unmasked. Clinical significance: Hibernating myocardium is viable (not dead/scarred) and can recover function after revascularization (PCI or CABG); It is a substrate for reverse remodeling — EF can improve from 20% to 35–40% after successful revascularization of the hibernating zone. This is the primary clinical use of dobutamine stress echo for viability assessment in ischemic cardiomyopathy.'},
+  {qid:'W9T1-HS5',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient\'s Holter shows episodes of T-wave alternans (TWA) — beat-to-beat alternation in T-wave amplitude or polarity — during waking hours at heart rates of 100–110 bpm. This finding has which clinical significance?',
+   opts:[
+     {id:'a',text:'It is a normal rate-related T-wave change seen in all patients at high heart rates — T-wave alternans is NOT a normal finding; it represents microvolt-level repolarization heterogeneity and is an independent predictor of ventricular arrhythmia risk and SCD'},
+     {id:'b',text:'T-wave alternans (macro-TWA on Holter) is associated with increased risk of ventricular arrhythmias and SCD, particularly in patients with structural heart disease or channelopathies — TWA reflects dispersion of repolarization (different cells repolarize alternately), which is a substrate for reentrant VT/VF; in patients with structural heart disease (reduced EF, HCM) or inherited arrhythmia syndromes (LQTS, Brugada), TWA is associated with significantly increased SCD risk and may guide ICD implantation decisions'},
+     {id:'c',text:'TWA indicates electrolyte deficiency and should be treated with IV magnesium immediately — while hypomagnesemia can produce T-wave changes, TWA itself is an electrophysiologic marker of repolarization instability, not a simple electrolyte effect; treatment decisions depend on the underlying cause and substrate, not simply magnesium replacement'},
+     {id:'d',text:'TWA is a Holter artifact caused by respiratory variation — respiratory variation produces subtle P-wave and QRS amplitude changes from axis movement; it does not produce alternating T-wave polarity or amplitude; TWA is a true electrophysiologic phenomenon'}
+   ],
+   correct:'b',
+   explain:'T-wave alternans (TWA) — clinical significance: What it is: Beat-to-beat alternation in T-wave morphology (amplitude, polarity, or duration); Reflects spatial or temporal heterogeneity of repolarization (some cells repolarize on even beats, others on odd beats). Macro-TWA (visible on Holter): More dramatic, associated with acute ischemia, electrolyte disturbance, or severe cardiomyopathy. Microvolt TWA (special testing): Sophisticated detection method; Independent SCD predictor. Clinical associations: Ischemic cardiomyopathy + TWA → higher VT/SCD risk; LQTS + TWA → risk marker for TdP; Brugada + TWA → associated with VF events. CCT implication: Recognize and report TWA; Understand prognostic significance for physician consultation.'},
+  {qid:'W9T1-HS6',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with ARVC (arrhythmogenic right ventricular cardiomyopathy), exercise stress testing is SPECIFICALLY associated with which risk?',
+   opts:[
+     {id:'a',text:'Acute pulmonary embolism from exertion — exercise does not specifically cause PE in ARVC; PE is a thrombotic event unrelated to the arrhythmia substrate of ARVC'},
+     {id:'b',text:'Exercise-induced VT arising from the ARVC substrate, with risk of degeneration to VF and SCD — exercise is a known trigger for ventricular arrhythmias in ARVC due to the fatty/fibrous replacement of the RV myocardium (which provides an arrhythmia substrate) combined with exercise-induced catecholamine surges; competitive athletics is specifically restricted in ARVC patients'},
+     {id:'c',text:'Complete AV block from exercise — complete AV block is not a recognized complication of exertion in ARVC; ARVC\'s arrhythmia substrate is ventricular, not AV nodal'},
+     {id:'d',text:'ST elevation in V1–V3 during exercise — the Brugada pattern (not ARVC) is associated with ST elevation in V1–V3; ARVC produces epsilon waves, right precordial T-wave inversions, and ventricular arrhythmias with LBBB morphology (RV origin); ST elevation is not the primary stress ECG finding in ARVC'}
+   ],
+   correct:'b',
+   explain:'ARVC and exercise: ARVC pathophysiology: Fatty/fibrous replacement of RV myocardium → reentrant VT circuit in RV (LBBB morphology if RV origin → conducts to LV aberrantly). Exercise risk: Catecholamines during exercise → lower VT threshold in ARVC substrate; Exercise-triggered VT can degenerate to VF → SCD. Clinical guidelines: Competitive sports RESTRICTED in ARVC (AHA/HRS recommendation); Even vigorous recreational exercise restricted. Stress testing in ARVC: Can be performed by experienced centers for assessment, but carries risk; May trigger LBBB-morphology VT originating from RV. Historical note: Exercise-induced VT in young patients with LBBB QRS morphology → consider ARVC. CCT recognition: Know ARVC red flags (epsilon waves, V1–V3 T inversions, LBBB VT in young athletes).'},
+  {qid:'W9T1-HS7',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced-Interpretation',
+   stem:'A Holter recording shows the QRS complex preceded by a sharp deflection (pacemaker spike) in SOME beats, with other beats showing a narrow native QRS without a preceding spike. The PR interval of the native beats is 240ms. The paced QRS is wider (LBBB morphology). This is MOST consistent with:',
+   opts:[
+     {id:'a',text:'Complete AV block — complete AV block produces AV dissociation with NO conduction from atria to ventricles; the described pattern shows successful native conduction when the AV interval allows (native QRS appearing), so complete AV block is excluded'},
+     {id:'b',text:'Normal DDD pacemaker function with native conduction when AV delay allows — the native beats with narrow QRS and 240ms PR indicate the sinus node and AV node are intact; pacing only occurs when native conduction falls below the programmed AV interval; this represents demand pacing with intrinsic conduction occasionally breaking through; for complete interpretation, the programmed AV interval would be needed'},
+     {id:'c',text:'Complete pacemaker battery failure — battery failure produces NO pacing output; the description shows active pacing spikes in some beats; battery failure is inconsistent with any pacemaker output'},
+     {id:'d',text:'Pacemaker undersensing causing unnecessary pacing — undersensing fires the pacemaker despite intrinsic beats; in this case, pacing spikes precede SOME beats; if the pacemaker consistently senses native P waves and the AV interval is long enough for intrinsic QRS to occur, alternate native and paced beats represent demand behavior, not undersensing (which would show spikes inside QRS complexes or competing with intrinsic rhythm)'}
+   ],
+   correct:'b',
+   explain:'Mixed native and paced beats on Holter: This pattern (some paced, some native) is NORMAL for a demand pacemaker when: (1) Intrinsic AV conduction is variable (sometimes fast enough to beat the pacemaker, sometimes too slow); (2) The PR interval (240ms in this case) is long and variable; When intrinsic PR beats the programmed AV delay → pacemaker inhibited (native QRS); When intrinsic PR exceeds AV delay → pacemaker fires (paced QRS). Fusion beats may also appear (simultaneous native + paced depolarization → intermediate QRS morphology). Key: First-degree AV block (PR 240ms) + demand pacing → intermittent pacing = normal demand behavior. No malfunction detected based on description.'},
+  {qid:'W9T1-HS8',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Risk',
+   stem:'In a patient who cannot exercise due to severe peripheral arterial disease (PAD), which pharmacologic stress agent provides the BEST assessment of myocardial viability AND ischemia simultaneously?',
+   opts:[
+     {id:'a',text:'Adenosine (pharmacologic vasodilation with perfusion imaging) — adenosine perfusion imaging evaluates ischemia (perfusion defects) but provides less viability information; viability requires distinguishing scar from hibernating myocardium, which requires contractile reserve assessment (dobutamine) or metabolic imaging (PET)'},
+     {id:'b',text:'Dobutamine stress echocardiography (DSE) — dobutamine at LOW doses assesses viability (contractile reserve — hibernating or stunned myocardium improves with inotropic stimulation); at HIGH doses, dobutamine assesses ischemia (wall motion abnormality emerges when oxygen demand exceeds supply in ischemic territory); BOTH questions are answered in one test'},
+     {id:'c',text:'Regadenoson nuclear perfusion imaging — regadenoson (A2A agonist) produces coronary vasodilation → perfusion imaging → identifies reversible defects (ischemia) and fixed defects (scar); it does NOT assess viability via contractile reserve (which requires dobutamine); for viability specifically, dobutamine echo or PET is superior'},
+     {id:'d',text:'Dipyridamole treadmill testing — dipyridamole is a pharmacologic agent but requires IV administration; combining pharmacologic stress with treadmill exercise is not standard; dipyridamole stress (like adenosine) provides perfusion data, not contractile reserve/viability assessment'}
+   ],
+   correct:'b',
+   explain:'Dobutamine stress echo for viability AND ischemia: Viability protocol: Low-dose dobutamine (5–10 mcg/kg/min) → contractile reserve → viable myocardium improves wall motion (hibernating) or at least shows improved thickening (stunned). Ischemia protocol: Progressive dose increase → high-dose (up to 40 mcg/kg/min) + atropine → wall motion abnormality in ischemic territory. Combined: DSE provides BOTH: (1) Viability: low-dose contractile reserve; (2) Ischemia: high-dose wall motion deterioration. This makes DSE uniquely suited for patients with reduced EF where the question is "is this territory viable AND is there additional ischemia?" — both answers guide revascularization decisions in one test session without radiation.'},
+  {qid:'W9T1-HS9',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient with WPW (Wolff-Parkinson-White) syndrome undergoes Holter monitoring after an episode of palpitations. The Holter shows several episodes of a narrow-complex tachycardia at 180 bpm followed by a single episode of an EXTREMELY RAPID, irregular, wide-complex tachycardia at rates reaching 290 bpm. This tachycardia sequence is MOST concerning for:',
+   opts:[
+     {id:'a',text:'Sinus tachycardia with LBBB aberrancy — sinus tachycardia at 290 bpm is not physiologically achievable; sinus tachycardia with LBBB would not be irregular; this rate and irregularity in WPW has a specific, dangerous meaning'},
+     {id:'b',text:'AFib with rapid conduction over an accessory pathway (pre-excited AFib) — WPW patients who develop AFib can conduct atrial fibrillatory impulses rapidly through the accessory pathway (which lacks the rate-limiting properties of the AV node) → extremely rapid, irregular, wide-complex tachycardia at rates 200–300 bpm → risk of VF; this is the MOST dangerous arrhythmia in WPW (can be fatal) and requires urgent evaluation'},
+     {id:'c',text:'Atrial flutter with 1:1 conduction — atrial flutter with 1:1 accessory pathway conduction would be REGULAR (not irregular) at ~300 bpm; AFib with pre-excitation is IRREGULAR because the fibrillatory atrial impulses are irregular'},
+     {id:'d',text:'Normal WPW tachycardia with rate-related aberrancy — AVRT in WPW at 180 bpm is a typical orthodromic tachycardia; it is regular and narrow; the 290 bpm IRREGULAR wide-complex rhythm represents a qualitatively different and far more dangerous arrhythmia — pre-excited AFib'}
+   ],
+   correct:'b',
+   explain:'Pre-excited AFib in WPW — a cardiac emergency: What happens: AFib develops → atrial fibrillation impulses bypass AV node via accessory pathway → ventricular rates 200–300 bpm irregular → risk of degeneration to VF → SCD. ECG features: Irregular rhythm; Wide QRS (pre-excitation via accessory pathway); Rates 200–300 bpm; Positive delta waves; "Wiggly" baseline with no clear flutter waves. Critical distinction from VF: Pre-excited AFib is rapid ORGANIZED impulses (irregular but patterned QRS) vs. VF (chaotic, no QRS). Treatment: DC cardioversion (hemodynamically unstable); Procainamide or ibutilide IV (blocks accessory pathway, slows conduction) if stable. NEVER: AV nodal blockers (adenosine, digoxin, non-DHP CCBs, beta-blockers) → block AV node → ALL conduction via accessory pathway → accelerate ventricular rate → VF. Urgency: This Holter finding requires URGENT physician notification and EP referral for accessory pathway ablation.'},
+  {qid:'W9T1-HS10',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient who develops 3mm ST elevation in lead V2–V4 during the first minute of exercise stress testing (which immediately terminates the test), this finding most likely represents:',
+   opts:[
+     {id:'a',text:'Normal ST elevation in leads with early repolarization — early repolarization ST elevation is a benign baseline finding; it does not appear specifically at the onset of exercise and would typically diminish with exercise-induced tachycardia; 3mm ST elevation appearing in the first minute of exercise represents an acute event'},
+     {id:'b',text:'Prinzmetal (vasospastic) angina or severe proximal LAD stenosis with transmural ischemia — ST elevation during stress testing (without prior anterior MI) in V2–V4 represents ACUTE TRANSMURAL ISCHEMIA (not subendocardial); in the anterior leads, this indicates: Severe proximal LAD stenosis producing total occlusion with exercise; Or vasospastic (Prinzmetal) angina triggered by exertion; This is an ABSOLUTE indication to stop immediately and an emergency'},
+     {id:'c',text:'Normal response to achieving maximum heart rate — ST elevation does not occur as a normal response to any heart rate; it represents transmural ischemia or acute coronary occlusion requiring immediate termination and physician notification'},
+     {id:'d',text:'Cardiac tamponade — cardiac tamponade produces equalization of filling pressures and electrical alternans; it does not produce exercise-induced anterior ST elevation; tamponade is a clinical diagnosis requiring echocardiography, not a stress test finding'}
+   ],
+   correct:'b',
+   explain:'ST ELEVATION during stress testing: Normal leads without prior Q waves: ST elevation ≥1mm during stress testing = acute transmural ischemia or coronary spasm; This represents a cardiac emergency and is an ABSOLUTE test termination criterion. Anterior V2–V4 ST elevation: Transmural anterior ischemia = severe proximal LAD disease; Vasospastic angina (Prinzmetal) can be exercise-triggered. Emergency protocol: Stop immediately; Supine; 12-lead ECG; IV access; Physician at bedside; Emergency cardiology notification; Prepare for emergency PCI if STEMI pattern confirmed; Nitroglycerin if not hypotensive (for vasospasm); This patient may be having a STEMI during the stress test. Never continue a test with exercise-induced ST elevation in a non-Q-wave lead.'},
+  {qid:'W9T1-HS11',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A pediatric patient (age 14) with congenital complete heart block (not post-surgical) has a resting ventricular escape rate of 52 bpm on a 48-hour Holter. During a brief period of activity (climbing stairs per diary), the ventricular rate fails to increase beyond 56 bpm while the atrial rate increases to 150 bpm. This finding indicates:',
+   opts:[
+     {id:'a',text:'Normal complete heart block — complete heart block has an independent, non-adapting ventricular escape rate by definition; a ventricular rate that fails to increase during exertion is expected, not abnormal within the context of CHB; however, the rate of 52–56 bpm and the failure to augment cardiac output with activity has clinical significance for pacemaker timing'},
+     {id:'b',text:'Chronotropic incompetence in complete heart block — in complete AV block, the ventricular escape (junctional or ventricular) rhythm rate is fixed and cannot respond to the increasing atrial rate; during exertion, the atrial rate increases appropriately (150 bpm) but the ventricles remain at 52–56 bpm → cardiac output cannot augment → exercise intolerance, fatigue, risk of presyncope; this is a primary pacemaker indication in pediatric CHB'},
+     {id:'c',text:'Appropriate junctional rhythm — junctional escape rhythms in CHB can show slight rate variation (autonomic modulation), but the described failure to augment from 52 to 56 bpm while the atrial rate triples represents significant rate limitation; this is not an "appropriate" response in a physically active 14-year-old'},
+     {id:'d',text:'First-degree AV block — first-degree AV block has PR prolongation but 1:1 conduction; complete heart block has total AV dissociation (atrial and ventricular rates completely independent); the described pattern (atrial rate 150, ventricular rate 56) = AV dissociation = complete heart block, not first-degree'}
+   ],
+   correct:'b',
+   explain:'Congenital CHB and pacemaker timing: Congenital CHB: AV dissociation present since birth; Ventricular escape rate (40–60 bpm) is set by the escape focus (junctional or ventricular); Cannot track atrial rate → cardiac output limited during exercise. Pediatric pacemaker indications in CHB (AHA): Symptomatic bradycardia (fatigue, presyncope, syncope); Ventricular rate <55 bpm (or <70 bpm with CHD); NSVT or long QTc; Wide-complex escape rhythm; Failure to augment rate with exertion (chronotropic incompetence). This case: 14-year-old, rate 52–56 bpm, fails to augment during exertion → symptomatic chronotropic incompetence → Class I pediatric pacemaker indication. The CCT-level understanding here is the pediatric pacemaker timing in CHB, which requires the same rigorous indications framework as adult pacing.'},
+  {qid:'W9T1-HS12',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with hypertrophic cardiomyopathy (LVOT gradient 35 mmHg at rest) undergoing exercise stress echocardiography, the LVOT gradient increases to 85 mmHg at peak exercise with exercise-induced systolic anterior motion (SAM) of the mitral valve. This finding is clinically significant because:',
+   opts:[
+     {id:'a',text:'It is a normal HOCM exercise response — an increase in LVOT gradient from 35 to 85 mmHg (a >50 mmHg increase) is NOT a normal exercise response; a resting gradient of ≥30 mmHg or provoked gradient ≥50 mmHg is defined as obstructive HCM'},
+     {id:'b',text:'Exercise-provoked LVOT gradient ≥50 mmHg with worsening SAM indicates significant dynamic obstruction that can cause exercise-induced symptoms and sudden cardiac death risk — a provoked gradient ≥50 mmHg is clinically significant even if the resting gradient is <30 mmHg; exercise-provoked obstruction (from resting gradient of 35 to 85 mmHg) indicates significant functional impairment and may lower the threshold for septal reduction therapy (alcohol septal ablation or surgical myectomy)'},
+     {id:'c',text:'The finding requires immediate IV adenosine to reduce the gradient — adenosine vasodilation would WORSEN LVOT obstruction (reduces afterload → ↑ SAM → ↑ gradient); IV beta-blocker or hydration is appropriate if the gradient needs acute reduction during the test; adenosine is dangerous in HOCM'},
+     {id:'d',text:'The finding is irrelevant because the patient\'s resting gradient of 35 mmHg already qualifies as HOCM — provokable gradients provide additional prognostic and therapeutic information even when resting obstruction already qualifies the diagnosis; exercise-provoked gradient of 85 mmHg significantly changes the clinical picture and may lower the bar for intervention'}
+   ],
+   correct:'b',
+   explain:'HOCM exercise stress echo — LVOT gradient: Resting gradient ≥30 mmHg = obstructive HCM; Provoked gradient ≥50 mmHg (after Valsalva, exercise, or amyl nitrite) = obstructive HCM if resting is non-obstructive. This case: Resting 35 mmHg (already obstructive) → Exercise 85 mmHg (significant worsening). SAM of mitral valve: Systolic anterior motion → mitral leaflet tips enter LVOT during systole → turbulence + obstruction + mitral regurgitation → ↓ stroke volume. Implications of exercise-provoked gradient 85 mmHg: Contributes to exercise intolerance and symptoms; May trigger exercise-induced presyncope/syncope risk; Lowers threshold for septal reduction therapy (myectomy or ASA) for symptom relief and potentially SCD risk reduction. Exercise stress echo is the preferred test to quantify dynamic LVOT obstruction in HOCM.'}
+  ]
+}
+];
+
+// ═══════════════════ STATE ═══════════════════
+let db = null, carryForwardQs = [], answers = {}, PATIENTS = [];
+let currentPt = 0, submitted = false;
+
+// ═══════════════════ DB INIT ═══════════════════
+async function initDB() {
+  try {
+    if (window.claude) { const d = await window.claude.use('db'); db = d; }
+  } catch(e) {}
+  if (db) {
+    try {
+      const cfSnap = await db.collection('carry_forward').get().catch(() => null);
+      if (cfSnap && cfSnap.docs && cfSnap.docs.length > 0) {
+        const topics = cfSnap.docs.map(d => d.id);
+        const pool = shuffle(CARRY_POOL.filter(q => topics.includes(q.topic)));
+        carryForwardQs = pool.slice(0, Math.min(2, pool.length)).map(q => ({
+          ...q, opts: shuffle(q.opts), _carry: true
+        }));
+      }
+    } catch(e) {}
+  }
+  PATIENTS = PATIENTS_RAW.map(pt => ({
+    ...pt,
+    questions: shuffle(pt.questions).map(q => ({ ...q, opts: shuffle(q.opts), _ptDx: pt.dx }))
+  }));
+  if (carryForwardQs.length > 0 && PATIENTS.length > 0) {
+    PATIENTS[0].questions = [...carryForwardQs, ...PATIENTS[0].questions];
+  }
+  renderWard();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').hidden = false;
+  showWard();
+}
+
+function showWard() {
+  document.getElementById('wardGrid').style.display = 'block';
+  document.getElementById('examView').style.display = 'none';
+  document.getElementById('resultsView').style.display = 'none';
+  renderWard(); updateProgress();
+}
+
+function renderWard() {
+  document.getElementById('patientGrid').innerHTML = PATIENTS.map((p, i) => {
+    const ans = p.questions.filter(q => answers[q.qid] !== undefined).length;
+    const tot = p.questions.length;
+    let badge = '<span class="pt-badge badge-pending">Pending</span>';
+    if (ans > 0 && ans < tot) badge = `<span class="pt-badge badge-inprog">In Progress (${ans}/${tot})</span>`;
+    if (ans === tot) badge = `<span class="pt-badge badge-done">Complete ✓</span>`;
+    const cls = ans === tot ? 'pt-card complete' : 'pt-card';
+    return `<div class="${cls}" onclick="goToPatient(${i})">
+      <div class="pt-id">${p.id}</div><div class="pt-name">${p.name}, ${p.age}</div>
+      ${badge}</div>`;
+  }).join('');
+}
+
+function startExam() { showPatient(0); }
+function goToPatient(idx) { currentPt = idx; showPatient(idx); }
+
+function showPatient(idx) {
+  currentPt = idx; submitted = false;
+  document.getElementById('wardGrid').style.display = 'none';
+  document.getElementById('examView').style.display = 'block';
+  document.getElementById('resultsView').style.display = 'none';
+  const p = PATIENTS[idx];
+  document.getElementById('ptHeader').innerHTML = `
+    <div class="pt-header-top">
+      <div class="pt-header-info">
+        <div class="pt-header-id">${p.id}</div>
+        <div class="pt-header-name">${p.name}, ${p.age}</div>
+        <!-- dx hidden during exam -->
+      </div>
+      <div class="vitals-row">
+        <div class="vital"><div class="vital-val">${p.vitals.hr}</div><div class="vital-lbl">HR</div></div>
+        <div class="vital"><div class="vital-val">${p.vitals.bp}</div><div class="vital-lbl">BP</div></div>
+        <div class="vital"><div class="vital-val">${p.vitals.spo2}</div><div class="vital-lbl">SpO₂</div></div>
+        <div class="vital"><div class="vital-val">${p.vitals.rr}</div><div class="vital-lbl">RR</div></div>
+      </div>
+    </div>
+    <div class="rhythm-box">
+      <div class="rhythm-label">RHYTHM STRIP</div>
+      ${genStrip(p.stripType)}
+    </div>`;
+  document.getElementById('hxBlock').innerHTML = p.hx;
+  document.getElementById('questionsBlock').innerHTML = p.questions.map(q => {
+    const tagHtml = (q.exam === 'BOTH' ? ['BOTH'] : [q.exam]).map(t =>
+      `<span class="tag tag-${t.toLowerCase()}">[${t}]</span>`).join('');
+    const isCarry = q._carry ? '<span class="tag" style="background:#1a1d2e;color:var(--yellow);">[↩ CARRY]</span>' : '';
+    const optsHtml = q.opts.map(opt => {
+      const isSel = answers[q.qid] === opt.id;
+      return `<div class="opt${isSel ? ' selected' : ''}" id="opt_${q.qid}_${opt.id}" onclick="selectOpt('${q.qid}','${opt.id}')">
+        <span class="opt-letter">${opt.id}.</span><span>${opt.text}</span></div>`;
+    }).join('');
+    return `<div class="question-block">
+      <div class="q-num">Patient ${p.id} · ${q.qid}</div>
+      <div class="q-tags">${tagHtml}${isCarry}</div>
+      <div class="q-text">${q.stem}</div>
+      <div class="options">${optsHtml}</div></div>`;
+  }).join('');
+  updateNav(); updateProgress(); window.scrollTo(0, 0);
+}
+
+function selectOpt(qid, optId) {
+  if (submitted) return;
+  answers[qid] = optId;
+  const p = PATIENTS[currentPt];
+  const q = p.questions.find(x => x.qid === qid);
+  if (!q) return;
+  q.opts.forEach(opt => {
+    const el = document.getElementById(`opt_${qid}_${opt.id}`);
+    if (el) el.className = 'opt' + (opt.id === optId ? ' selected' : '');
+  });
+  updateNav(); updateProgress();
+}
+
+function prevPatient() { if (currentPt > 0) showPatient(currentPt - 1); }
+function nextPatient() { if (currentPt < PATIENTS.length - 1) showPatient(currentPt + 1); }
+
+function updateNav() {
+  document.getElementById('btnPrev').disabled = currentPt === 0;
+  document.getElementById('btnNext').disabled = currentPt === PATIENTS.length - 1;
+  document.getElementById('navCounter').textContent = `Patient ${currentPt + 1} of ${PATIENTS.length}`;
+  const totalQ = PATIENTS.reduce((s, p) => s + p.questions.length, 0);
+  const answered = Object.keys(answers).length;
+  const onLast = currentPt === PATIENTS.length - 1;
+  const sub = document.getElementById('btnSubmit');
+  if (onLast && answered >= totalQ) { sub.style.display = 'inline-block'; document.getElementById('btnNext').style.display = 'none'; }
+  else { sub.style.display = 'none'; document.getElementById('btnNext').style.display = 'inline-block'; }
+}
+
+function updateProgress() {
+  const totalQ = PATIENTS.reduce((s, p) => s + p.questions.length, 0);
+  document.getElementById('progressFill').style.width = `${(Object.keys(answers).length / totalQ) * 100}%`;
+}
+
+function scaleScore(pct) { return Math.round(100 + (pct / 100) * 800); }
+
+async function saveResult(data) {
+  if (!db) return;
+  try {
+    await db.collection('assessments').doc('W9T1_' + Date.now()).set({
+      exam: 'W9T1', topic: 'Advanced Conduction Test',
+      date: new Date().toISOString(),
+      total: data.total, totalQs: data.totalQs, pct: data.pct,
+      crat: data.cratScaled, cct: data.cctScaled
+    });
+    for (const m of data.misses) {
+      const ref = db.collection('carry_forward').doc(m.topic);
+      const ex = await ref.get().catch(() => null);
+      const cur = (ex && ex.data()) || { exam: m.exam || 'BOTH', seen: 0, consecutive_correct: 0 };
+      cur.seen = (cur.seen || 0) + 1;
+      cur.consecutive_correct = 0;
+      await ref.set(cur);
+    }
+    for (const q of carryForwardQs) {
+      if (answers[q.qid] === q.correct) {
+        const ref = db.collection('carry_forward').doc(q.topic);
+        const ex = await ref.get().catch(() => null);
+        if (ex && ex.data()) {
+          const cur = ex.data();
+          cur.consecutive_correct = (cur.consecutive_correct || 0) + 1;
+          if (cur.consecutive_correct >= 2) { await ref.delete(); }
+          else { await ref.set(cur); }
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+async function submitExam() {
+  submitted = true;
+  const allQs = PATIENTS.flatMap(p => p.questions.map(q => ({ ...q, ptId: p.id })));
+  let total = 0, crat = 0, cct = 0, bothC = 0, cratT = 0, cctT = 0, bothT = 0;
+  const misses = [];
+  allQs.forEach(q => {
+    const isCRAT = q.exam === 'CRAT', isCCT = q.exam === 'CCT', isBOTH = q.exam === 'BOTH';
+    if (isCRAT) cratT++; if (isCCT) cctT++; if (isBOTH) bothT++;
+    const correct = answers[q.qid] === q.correct;
+    if (correct) { total++; if (isCRAT) crat++; if (isCCT) cct++; if (isBOTH) bothC++; }
+    else misses.push(q);
+  });
+  const totalQs = allQs.length;
+  const pct = Math.round((total / totalQs) * 100);
+  const cratPct = Math.round(((crat + bothC) / (cratT + bothT)) * 100);
+  const cctPct = Math.round(((cct + bothC) / (cctT + bothT)) * 100);
+  const cratScaled = scaleScore(cratPct), cctScaled = scaleScore(cctPct);
+  await saveResult({ total, totalQs, pct, cratScaled, cctScaled, misses });
+  showResults({ total, totalQs, pct, cratScaled, cctScaled, cratPct, cctPct, misses });
+}
+
+function showResults({ total, totalQs, pct, cratScaled, cctScaled, cratPct, cctPct, misses }) {
+  document.getElementById('examView').style.display = 'none';
+  document.getElementById('wardGrid').style.display = 'none';
+  document.getElementById('resultsView').style.display = 'block';
+  const cratPass = cratScaled >= 650, cctPass = cctScaled >= 650;
+  document.getElementById('scoresGrid').innerHTML = `
+    <div class="score-card ${cratPass ? 'pass' : 'fail'}">
+      <div class="score-label">CRAT READINESS</div>
+      <div class="score-value ${cratPass ? 'pass' : 'fail'}">${cratScaled}</div>
+      <div class="score-sub">${cratPct}% · ${cratPass ? '✓ Above passing' : '✗ Below 650'}</div>
+    </div>
+    <div class="score-card ${cctPass ? 'pass' : 'fail'}">
+      <div class="score-label">CCT READINESS</div>
+      <div class="score-value ${cctPass ? 'pass' : 'fail'}">${cctScaled}</div>
+      <div class="score-sub">${cctPct}% · ${cctPass ? '✓ Above passing' : '✗ Below 650'}</div>
+    </div>
+    <div class="score-card"><div class="score-label">OVERALL</div>
+      <div class="score-value" style="color:var(--accent)">${total}/${totalQs}</div>
+      <div class="score-sub">${pct}% · W9T1 Advanced Conduction Test</div></div>
+    <div class="score-card"><div class="score-label">CARRY FORWARD</div>
+      <div class="score-value" style="color:var(--yellow)">${misses.length}</div>
+      <div class="score-sub">${misses.length > 0 ? 'Topics queued' : 'Perfect score!'}</div></div>`;
+  if (misses.length > 0) document.getElementById('cfBanner').innerHTML =
+    `<div class="cf-banner"><strong>📌 Carry-Forward:</strong> ${misses.length} topic${misses.length > 1 ? 's' : ''} queued for future assessments.</div>`;
+  const reviewHtml = misses.length === 0
+    ? '<div style="text-align:center;color:var(--green);padding:20px;font-size:1.1rem">🎉 Perfect Score — Exam Mastery!</div>'
+    : misses.map(q => {
+        const ua = answers[q.qid] !== undefined
+          ? q.opts.find(o => o.id === answers[q.qid])?.text || 'Not answered'
+          : 'Not answered';
+        const ca = q.opts.find(o => o.id === q.correct)?.text || '';
+        const tagHtml = `<span class="tag tag-${(q.exam || 'both').toLowerCase()}">[${q.exam || 'BOTH'}]</span>`;
+        return `<div class="review-item"><div class="q-tags" style="margin-bottom:5px">${tagHtml}</div>
+          <div class="review-q"><span style="font-size:0.75rem;color:var(--cyan);font-weight:600;display:block;margin-bottom:3px">${q._ptDx||''}</span>${q.stem}</div>
+          <div class="review-your">✗ Your answer: ${ua}</div>
+          <div class="review-correct">✓ Correct: ${ca}</div>
+          <div class="review-explain">${q.explain}</div></div>`;
+      }).join('');
+  document.getElementById('reviewSection').innerHTML =
+    `<div class="review-title">📋 Review — ${misses.length} Missed</div>${reviewHtml}`;
+  window.scrollTo(0, 0);
+}
+
+async function restartExam() { answers = {}; submitted = false; currentPt = 0; await saveDB(); showWard(); }
+window.addEventListener('load', initDB);
+</script>
+<p class="strip-credits">ECG strips from PhysioNet, unaltered. MIT-BIH Arrhythmia Database (ODC-By 1.0): Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng Med Biol 20(3):45-50 (2001). doi 10.13026/C2F305; PTB-XL 1.0.3 (CC BY 4.0): Wagner P et al. PTB-XL, a large publicly available electrocardiography dataset. Sci Data 7:154 (2020), doi 10.1038/s41597-020-0495-6; PhysioNet doi 10.13026/kfzx-aw45; MIT-BIH Malignant Ventricular Ectopy Database (ODC-By 1.0): Greenwald SD. Development and analysis of a ventricular fibrillation detector. MS thesis, MIT, 1986; Pollard T et al. PhysioNet as a global platform for biomedical research. Nature Health (2026), doi 10.1038/s44360-026-00096-z.</p>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>

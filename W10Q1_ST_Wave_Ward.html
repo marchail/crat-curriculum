@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10Q1 — ST/T Wave & Ischemia Ward</title>
+<style>
+:root{
+  --gold:#d4a017;--bg:#080c14;--bg2:#0d1421;--bg3:#131c2e;
+  --border:#1e2d45;--fg:#e6edf5;--fg2:#8899b4;--fg3:#4a5a78;
+  --teal:#00b4d8;--teal-bg:#001a22;
+  --purple:#9b72cf;--purple-bg:#1a0f2e;
+  --green:#2ea043;--green-bg:#0d1f12;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --accent:#00b4d8;
+  --yellow:#e3b341;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+#loading{display:flex;align-items:center;justify-content:center;min-height:100vh;font-size:1.2rem;color:var(--teal)}
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+/* HEADER */
+#hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+#hdr-title{font-size:1rem;font-weight:700;color:var(--gold);letter-spacing:.04em;flex:1}
+#hdr-sub{font-size:.8rem;color:var(--fg2)}
+#prog-wrap{height:3px;background:var(--border);border-radius:2px;width:120px;overflow:hidden}
+#prog-bar{height:100%;background:var(--teal);border-radius:2px;width:0%;transition:width .3s}
+
+/* WARD VIEW */
+#ward-view{padding:24px 20px;max-width:1100px;margin:0 auto;width:100%}
+.ward-title{font-size:1.3rem;font-weight:700;color:var(--fg);margin-bottom:6px}
+.ward-sub{font-size:.85rem;color:var(--fg2);margin-bottom:24px}
+#ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.ward-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color .2s,transform .15s}
+.ward-card:hover{border-color:var(--teal);transform:translateY(-2px)}
+.ward-card.done{border-color:var(--green)}
+.wc-id{font-size:.7rem;color:var(--fg3);font-family:monospace;margin-bottom:4px}
+.wc-name{font-size:1rem;font-weight:700;color:var(--fg);margin-bottom:2px}
+.wc-demo{font-size:.8rem;color:var(--fg2);margin-bottom:6px}
+.wc-dx{font-size:.8rem;color:var(--gold);margin-bottom:10px;line-height:1.3}
+.wc-strip{margin-bottom:10px;border-radius:6px;overflow:hidden;background:#0a1a0a}
+.wc-qs{font-size:.8rem;color:var(--fg2)}
+.wc-qs span{color:var(--teal);font-weight:600}
+
+/* NAV BAR */
+#nav-bar{display:none;background:var(--bg2);border-top:1px solid var(--border);padding:12px 20px;align-items:center;gap:16px;position:sticky;bottom:0;z-index:100}
+.nav-btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);padding:8px 20px;border-radius:6px;cursor:pointer;font-size:.9rem;transition:background .2s}
+.nav-btn:hover{background:var(--border)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-submit{background:var(--green);color:#fff;border-color:var(--green)}
+.nav-next{background:var(--teal);color:#000;border-color:var(--teal)}
+#nav-pt-label{font-weight:600;flex:1}
+#nav-answered{font-size:.8rem;color:var(--fg2)}
+#btn-ward{background:none;border:1px solid var(--border);color:var(--fg2);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.85rem}
+#btn-ward:hover{border-color:var(--teal);color:var(--teal)}
+
+/* PATIENT VIEW */
+#patient-view{display:none;max-width:900px;margin:0 auto;width:100%;padding:20px}
+.pt-banner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px}
+.pt-banner-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.pt-id{font-size:.7rem;color:var(--fg3);font-family:monospace}
+.pt-name{font-size:1.2rem;font-weight:700;color:var(--fg)}
+.pt-demo{font-size:.85rem;color:var(--fg2)}
+.pt-dx-badge{background:var(--orange-bg);border:1px solid var(--orange);color:var(--orange);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-left:auto}
+.strip-wrap{background:#050e05;border-radius:8px;overflow:hidden;margin-bottom:4px}
+.strip-label{font-size:.75rem;color:var(--fg3);font-family:monospace;margin-top:4px}
+
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+.q-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.q-num{font-size:.8rem;color:var(--fg3)}
+.q-tags{display:flex;gap:6px}
+.q-tag{font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:600}
+.tag-crat{background:#1a2a3a;color:var(--teal);border:1px solid var(--teal)}
+.tag-cct{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple)}
+.tag-both{background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange)}
+.q-stem{font-size:.95rem;line-height:1.6;margin-bottom:14px;color:var(--fg)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;align-items:flex-start}
+.opt:hover{border-color:var(--teal);background:var(--teal-bg)}
+.opt.selected{border-color:var(--teal);background:var(--teal-bg)}
+.opt.correct-reveal{border-color:var(--green)!important;background:var(--green-bg)!important}
+.opt.wrong-reveal{border-color:var(--red)!important;background:var(--red-bg)!important}
+.opt-letter{width:26px;height:26px;min-width:26px;border:2px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--fg2)}
+.opt.selected .opt-letter{background:var(--teal);border-color:var(--teal);color:#000}
+.opt-text{font-size:.9rem;line-height:1.5;color:var(--fg)}
+.explain-box{margin-top:14px;padding:14px;background:var(--bg3);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;font-size:.85rem;line-height:1.6;color:var(--fg2);white-space:pre-wrap}
+.carry-badge{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple);font-size:.7rem;padding:2px 8px;border-radius:10px;margin-right:6px}
+
+/* RESULTS VIEW */
+#results-view{display:none;max-width:800px;margin:0 auto;width:100%;padding:24px 20px}
+.res-header{text-align:center;margin-bottom:30px}
+#res-pct{font-size:4rem;font-weight:900;line-height:1}
+#res-scaled{font-size:1rem;color:var(--fg2);margin:8px 0 4px}
+#res-grade{font-size:1.2rem;font-weight:700;margin-bottom:6px}
+#res-label{font-size:.9rem;color:var(--fg2);margin-bottom:20px}
+.res-breakdown{display:flex;gap:16px;justify-content:center;margin-bottom:24px}
+.rb-cell{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center}
+.rb-num{font-size:1.5rem;font-weight:700}
+.rb-lbl{font-size:.75rem;color:var(--fg2)}
+#btn-restart{background:var(--teal);color:#000;border:none;padding:12px 32px;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:28px}
+.pt-result-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.pt-result-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.pt-result-name{font-size:.9rem;font-weight:600}
+.pt-result-score{font-size:1rem;font-weight:700}
+.q-result-row{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.q-result-row:last-child{border-bottom:none}
+.qr-icon{font-size:1.1rem;padding-top:1px}
+.qr-stem{font-size:.8rem;color:var(--fg2);margin-bottom:4px}
+.qr-answer{font-size:.8rem;font-weight:600}
+.qr-correct{color:var(--green)}
+.qr-wrong{color:var(--red)}
+.qr-explain{font-size:.75rem;color:var(--fg3);margin-top:4px}
+</style>
+</head>
+<body>
+<div id="loading">⚡ Loading ST/T Ward…</div>
+<div id="app" hidden>
+  <div id="hdr">
+    <div id="hdr-title">W10Q1 · ST/T Wave & Ischemia</div>
+    <div id="hdr-sub">0/36 Answered</div>
+    <div id="prog-wrap"><div id="prog-bar"></div></div>
+    <span id="hdr-answered" style="display:none">0</span>
+  </div>
+
+  <div id="ward-view">
+    <div class="ward-title">🏥 ST/T Wave & Ischemia Ward</div>
+    <div class="ward-sub">6 patients · 36 questions · CRAT / CCT / BOTH — Select a patient to begin</div>
+    <div id="ward-grid"></div>
+  </div>
+
+  <div id="patient-view">
+    <div class="pt-banner">
+      <div class="pt-banner-top">
+        <div>
+          <div class="pt-id" id="pt-id-label"></div>
+          <div class="pt-name" id="pt-name-label"></div>
+          <div class="pt-demo" id="pt-demo-label"></div>
+        </div>
+        <div class="pt-dx-badge" id="pt-dx-badge"></div>
+      </div>
+      <div class="strip-wrap">
+        <svg id="strip-svg" width="100%" height="80" viewBox="0 0 700 80" preserveAspectRatio="xMidYMid meet" style="display:block"></svg>
+      </div>
+      <div class="strip-label" id="strip-rhythm-label"></div>
+    </div>
+    <div id="questions-container"></div>
+  </div>
+
+  <div id="results-view">
+    <div class="res-header">
+      <div id="res-pct"></div>
+      <div id="res-scaled"></div>
+      <div id="res-grade"></div>
+      <div id="res-label"></div>
+      <div class="res-breakdown">
+        <div class="rb-cell"><div class="rb-num" id="rb-correct" style="color:var(--green)"></div><div class="rb-lbl">Correct</div></div>
+        <div class="rb-cell"><div class="rb-num" id="rb-wrong" style="color:var(--red)"></div><div class="rb-lbl">Wrong</div></div>
+        <div class="rb-cell"><div class="rb-num" id="rb-total" style="color:var(--teal)"></div><div class="rb-lbl">Total</div></div>
+      </div>
+      <button id="btn-restart" onclick="restartExam()">↺ Restart Exam</button>
+    </div>
+    <div id="pt-results-container"></div>
+  </div>
+
+  <div id="nav-bar">
+    <button id="btn-ward" onclick="showWard()">⬅ Ward</button>
+    <button class="nav-btn" id="btn-prev" onclick="prevPatient()">← Prev</button>
+    <div style="flex:1;text-align:center">
+      <div id="nav-pt-label"></div>
+      <div id="nav-answered"></div>
+    </div>
+    <button class="nav-btn nav-next" id="btn-next" onclick="nextPatient()">Next →</button>
+  </div>
+</div>
+
+<script>
+// ── FISHER-YATES SHUFFLE ──
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ── PATIENT DATA ──
+const PATIENTS_RAW = [
+  {
+    id:'LLLLL-L3', name:'Desiree Calloway', age:61, sex:'F',
+    dx:'Inferior STEMI — RCA Occlusion',
+    stripType:'inferiorSTEMI',
+    stripLabel:'Inferior STEMI — ↑ ST II/III/aVF | ↓ ST I/aVL (Reciprocal)',
+    questions:[
+      {
+        qid:'L1', qtype:'mcq', exam:'CRAT',
+        stem:'Desiree presents with crushing substernal chest pain radiating to her jaw. Her 12-lead ECG shows <strong>ST elevation in leads II, III, and aVF</strong> with <strong>reciprocal ST depression in leads I and aVL</strong>. Which coronary artery is most likely occluded?',
+        opts:[
+          {id:'a',text:'Right Coronary Artery (RCA) — the RCA supplies the inferior wall (II, III, aVF) in 80–85% of patients who are right-dominant; RCA occlusion explains the inferior ST elevation with reciprocal changes in I/aVL'},
+          {id:'b',text:'Left Anterior Descending (LAD) — the LAD supplies the anterior wall (V1-V4) and its occlusion causes ST elevation in V1-V4, not in the inferior leads II, III, and aVF seen here'},
+          {id:'c',text:'Left Circumflex (LCx) — the LCx supplies the lateral wall (I, aVL, V5-V6) and its occlusion causes ST elevation in I, aVL, and V5-V6, the very leads that show reciprocal ST depression in this patient'},
+          {id:'d',text:'Left Main (LMCA) — LMCA occlusion causes ST elevation in aVR with diffuse ST depression in multiple territories and carries the highest mortality of any coronary occlusion, not isolated inferior ST changes'}
+        ],
+        correct:'a',
+        explain:'Inferior STEMI is caused by RCA occlusion in ~80–85% of cases (right-dominant circulation). The RCA supplies: (1) inferior wall → ST elevation in II, III, aVF; (2) right ventricle (RV marginal branch) → up to 40% of inferior STEMIs have concurrent RV infarction; (3) SA node (60%) and AV node (80%) → inferior STEMI commonly causes bradyarrhythmias and AV block. Reciprocal ST depression in I and aVL = mirror image of inferior ST elevation = hallmark of inferior STEMI. The monitoring technician must ALWAYS obtain right-sided leads (V3R, V4R) on every inferior STEMI to identify RV involvement.'
+      },
+      {
+        qid:'L2', qtype:'mcq', exam:'CRAT',
+        stem:'Desiree\'s right-sided leads show <strong>ST elevation in V4R</strong>. She receives nitroglycerin 0.4mg SL and her blood pressure drops from 118/72 to 68/40 mmHg. What is happening and what is the correct intervention?',
+        opts:[
+          {id:'a',text:'Right ventricular infarction (RV MI) — nitrates are contraindicated because the RV depends on preload; the correct treatment is IV normal saline bolus (500mL–1L) to increase RV filling pressure'},
+          {id:'b',text:'Normal vasovagal response to nitroglycerin — no intervention needed; the BP will recover spontaneously'},
+          {id:'c',text:'Left ventricular failure from the STEMI — treat with furosemide IV to reduce preload'},
+          {id:'d',text:'Anaphylactic reaction to nitroglycerin — treat with epinephrine IM'}
+        ],
+        correct:'a',
+        explain:'RV MI Nitroglycerin Catastrophe: ST elevation in V4R confirms right ventricular infarction. The RV is infarcted and cannot pump — it relies on PRELOAD (venous return) to maintain output through the pulmonary circuit to the LV. Nitroglycerin reduces venous return (preload) → RV filling collapses → profound hypotension. MANAGEMENT: (1) STOP nitroglycerin immediately; (2) IV normal saline 500mL–1L to restore RV preload; (3) Nitroglycerin is ABSOLUTELY CONTRAINDICATED in RV MI; (4) Also avoid: diuretics, morphine (venodilation). The mnemonic for inferior STEMI: "Before you give nitro — check the right side!" V4R ST elevation ≥1mm = RV MI until proven otherwise.'
+      },
+      {
+        qid:'L3', qtype:'mcq', exam:'CCT',
+        stem:'After reperfusion, Desiree\'s telemetry shows an <strong>accelerated idioventricular rhythm (AIVR)</strong> at 55 bpm with wide QRS complexes. She is hemodynamically stable. The correct management is:',
+        opts:[
+          {id:'a',text:'AIVR is a benign reperfusion arrhythmia — monitor only; no antiarrhythmic treatment is needed unless the patient becomes hemodynamically unstable'},
+          {id:'b',text:'Immediate defibrillation — AIVR is a form of ventricular fibrillation requiring immediate cardioversion'},
+          {id:'c',text:'IV lidocaine — AIVR requires antiarrhythmic suppression to prevent degeneration into VF'},
+          {id:'d',text:'Atropine 1mg IV — AIVR is a bradyarrhythmia requiring rate acceleration'}
+        ],
+        correct:'a',
+        explain:'Accelerated Idioventricular Rhythm (AIVR) = REPERFUSION ARRHYTHMIA. Features: rate 50–110 bpm (faster than intrinsic ventricular escape at 20–40, slower than VT at ≥120), wide QRS, occurs within minutes of successful reperfusion. Mechanism: reperfusion of ischemic myocardium → automaticity in Purkinje fibers increases temporarily. Clinical significance: AIVR is a SIGN OF SUCCESSFUL REPERFUSION — it means the vessel opened! It is benign and self-terminating, usually lasting <30 minutes. Treatment: NONE. Do NOT: cardiovert (not VF/VT), give antiarrhythmics (unnecessary), give atropine (rate is adequate). Monitor for: hemodynamic instability (rare — if BP drops, treat), degeneration into true VT/VF (very rare). The monitoring technician must distinguish AIVR from VT: rate is key (AIVR ≤110; VT ≥120).'
+      },
+      {
+        qid:'L4', qtype:'mcq', exam:'CRAT',
+        stem:'Desiree develops <strong>complete heart block (CHB)</strong> with a ventricular escape rate of 32 bpm and BP 84/50. She is diaphoretic and confused. What is the FIRST intervention?',
+        opts:[
+          {id:'a',text:'Permanent pacemaker insertion — CHB from inferior STEMI is typically transient and resolves with reperfusion therapy; permanent pacing is rarely needed and is not the acute first-line management step'},
+          {id:'b',text:'Atropine 1mg IV — atropine is the first-line treatment for symptomatic bradycardia from inferior STEMI CHB, as the AV block is vagally mediated and often responds; have transcutaneous pacing ready'},
+          {id:'c',text:'Dopamine infusion at vasopressor doses — dopamine is reserved for hemodynamically unstable bradycardia when atropine fails or as a bridge to pacing, and is not the first step when nodal CHB from inferior STEMI can be treated pharmacologically with atropine'},
+          {id:'d',text:'Defibrillation — CHB is a conduction disorder causing bradycardia, not a shockable ventricular arrhythmia; defibrillation is indicated for ventricular fibrillation and pulseless ventricular tachycardia only'}
+        ],
+        correct:'b',
+        explain:'CHB in Inferior STEMI — Management: CHB complicates ~8% of inferior STEMIs due to AV nodal ischemia (RCA supplies AV node in 80% of patients). Unlike anterior STEMI CHB (infranodal, permanent), inferior STEMI CHB is often: (1) NODAL (above the bundle of His) → escape rhythm is narrow or slightly wide at 40–60 bpm; (2) VAGALLY MEDIATED → may respond to atropine; (3) TEMPORARY → resolves with reperfusion (days to weeks). SEQUENCE: Atropine 1mg IV (can repeat up to 3mg total) → Transcutaneous pacing if atropine fails → Transvenous temporary pacing if refractory. Permanent pacing is rarely needed for inferior STEMI CHB (unlike anterior MI). The technician must recognize CHB: P waves march through at their own rate, QRS at slower escape rate, no relationship between P and QRS.'
+      },
+      {
+        qid:'L5', qtype:'mcq', exam:'BOTH',
+        stem:'<strong>Space Medicine Application:</strong> An astronaut on the ISS develops inferior STEMI symptoms. The crew medical officer confirms ST elevation in II/III/aVF on the portable 12-lead ECG. What is the MOST critical immediate management priority?',
+        opts:[
+          {id:'a',text:'Wait for ground consultation before initiating any therapy — no medications should be given without physician approval from mission control'},
+          {id:'b',text:'Aspirin 325mg chewed immediately + IV heparin if available + expedited evacuation planning — time-to-reperfusion is the primary determinant of outcome; pharmacological adjunct therapy buys time while evacuation logistics are arranged'},
+          {id:'c',text:'Thrombolytics are absolutely contraindicated in space due to microgravity effects on coagulation'},
+          {id:'d',text:'Place the astronaut in supine position and monitor — there is no treatment available in space for STEMI'}
+        ],
+        correct:'b',
+        explain:'Space STEMI Management (ISS Protocol): Myocardial salvage is time-dependent — every 30 minutes of delay = additional myocardium lost. ISS pharmacological armamentarium: (1) ASPIRIN 325mg chewed → immediate platelet inhibition; (2) HEPARIN (if available) → anticoagulation to prevent thrombus propagation; (3) THROMBOLYTICS (tenecteplase/alteplase) — ARE available on ISS as part of emergency medical kit; thrombolytics ARE indicated if no contraindications (and no cath lab is available). The microgravity concern is bleeding risk management, not contraindication. Evacuation logistics: Soyuz emergency undock ~3 hours + reentry + landing + ground transport = minimum 6+ hours. Cardiac biomarkers help risk-stratify but do not delay treatment. Space cardiology challenge: RV MI management (need fluids, avoid nitro) becomes complex with limited IV supplies in microgravity.'
+      },
+      {
+        qid:'L6', qtype:'mcq', exam:'CCT',
+        stem:'Three weeks after her STEMI, Desiree\'s follow-up ECG shows <strong>new Q waves in leads II, III, and aVF</strong> with T-wave inversions in those leads. What do the Q waves represent?',
+        opts:[
+          {id:'a',text:'Re-infarction — new Q waves do not require a new MI; they represent scar tissue from the original transmural infarction and are expected findings on follow-up ECGs after completed MI'},
+          {id:'b',text:'Completed transmural infarction — pathologic Q waves (≥40ms wide, ≥25% of R wave amplitude) represent electrically silent necrotic myocardium; the depolarization vector points away from the dead tissue, creating a negative deflection'},
+          {id:'c',text:'Normal variant — Q waves in inferior leads (II, III, aVF) measuring ≥40 ms are pathologic, not a normal variant; only small, narrow septal Q waves in lateral leads represent normal depolarization'},
+          {id:'d',text:'Bundle branch block — Q waves in inferior leads do not indicate new LBBB; LBBB produces broad notched QRS complexes with absent septal Q waves in lateral leads, a completely different pattern'}
+        ],
+        correct:'b',
+        explain:'Pathologic Q waves = completed transmural MI. Formation: (1) Necrotic myocardium cannot depolarize; (2) The surviving opposite wall\'s vectors dominate; (3) Lead "looking through" dead tissue sees vectors moving AWAY → negative deflection = Q wave. Criteria for pathologic Q: width ≥40ms (≥1 small square) OR depth ≥25% of R wave amplitude OR any Q in V1-V3. Timing: Q waves develop within hours to days of transmural MI and are PERMANENT (hence "tombstones" of old infarction). T-wave inversions alongside Q waves = post-MI T-wave changes (repolarization abnormality in peri-infarct zone). Clinical relevance for CCT: (1) Dating infarctions — Q waves may be old; always compare with prior ECGs; (2) Localizing — inferior Q waves = old inferior MI; (3) STEMI without Q = subendocardial MI (NSTEMI) — no transmural necrosis reached the epicardium.'
+      }
+    ]
+  },
+  {
+    id:'MMMMM-M3', name:'Thaddeus Vreeland', age:68, sex:'M',
+    dx:'Anterior STEMI — LAD + New LBBB (Sgarbossa Criteria)',
+    stripType:'anteriorSTEMI',
+    stripLabel:'Anterior STEMI (LBBB) — Concordant STE V3 ≥1mm — Sgarbossa Criterion #1',
+    questions:[
+      {
+        qid:'M1', qtype:'mcq', exam:'CCT',
+        stem:'Thaddeus presents with chest pain and dyspnea. His ECG shows LBBB. In lead V3, there is <strong>ST elevation of 2mm in the SAME direction as the QRS complex</strong> (concordant ST elevation). According to Sgarbossa criteria, this finding:',
+        opts:[
+          {id:'a',text:'Is expected in LBBB — ST elevation in V3 with LBBB is not a normal variant; in LBBB, discordant ST elevation is expected, but concordant ST elevation (in the same direction as the QRS) is always abnormal'},
+          {id:'b',text:'Is Sgarbossa Criterion #2 — concordant ST depression worth 3 points applies to leads V1-V3 showing downward ST deviation in the same direction as the predominantly negative QRS, not to ST elevation'},
+          {id:'c',text:'Is Sgarbossa Criterion #1 — concordant ST elevation ≥1mm in any lead; this is the MOST SPECIFIC Sgarbossa criterion (weighted 5 points) for acute MI in LBBB; it represents ST elevation going in the SAME direction as the QRS, which is always abnormal in LBBB'},
+          {id:'d',text:'Requires immediate cardioversion — concordant ST changes in LBBB indicate myocardial ischemia, not ventricular tachycardia; cardioversion is used for hemodynamically unstable tachyarrhythmias, not for ischemia patterns'}
+        ],
+        correct:'c',
+        explain:'Sgarbossa Criteria for STEMI in LBBB (1996 NEJM): In LBBB, discordant ST changes are EXPECTED (ST goes opposite to the QRS terminal deflection). ANY CONCORDANT change is ABNORMAL. The 3 criteria: (1) CRITERION #1 — Concordant ST elevation ≥1mm in ANY lead (5 points = most specific, specificity ~94%); (2) CRITERION #2 — Concordant ST depression ≥1mm in V1-V3 (3 points; indicates posterior wall injury); (3) CRITERION #3 — Excessive discordant ST elevation ≥5mm (2 points; excessively discordant change beyond expected LBBB morphology). Score ≥3 = positive for MI (sensitivity 36%, specificity 96%). Modified Sgarbossa Criteria (Smith, 2012): replaces Criterion #3 with ST/S ratio ≤-0.25 (excessively discordant), improving sensitivity to 91% with specificity 90%.'
+      },
+      {
+        qid:'M2', qtype:'mcq', exam:'CRAT',
+        stem:'The emergency physician asks your opinion on the new LBBB. Thaddeus has no prior ECGs available. As the monitoring technician, the CORRECT action is:',
+        opts:[
+          {id:'a',text:'Reassure the team — new LBBB is not a benign finding in elderly males with hypertension during chest pain; it must be treated as a potential STEMI equivalent requiring immediate evaluation with Sgarbossa criteria'},
+          {id:'b',text:'Apply Sgarbossa criteria to the ECG, document the findings, and immediately escalate to the physician — Sgarbossa Criterion 1 is positive (concordant ST elevation in V3), which is the reason to activate the cath lab, not the LBBB alone; per 2013 ACCF/AHA, new LBBB is not by itself diagnostic of acute MI'},
+          {id:'c',text:'Repeat the ECG in 30 minutes to confirm the finding before escalating — delaying evaluation of new LBBB with chest pain postpones recognition and treatment of potential STEMI and risks myocardial loss'},
+          {id:'d',text:'Administer aspirin 81mg and monitor — while aspirin is appropriate for ACS, monitoring alone without immediate Sgarbossa evaluation and escalation is insufficient management for new LBBB with chest pain'}
+        ],
+        correct:'b',
+        explain:'New LBBB and Sgarbossa Criterion 1: Per 2013 ACCF/AHA STEMI guideline, new or presumed-new LBBB is NOT by itself diagnostic of acute MI. The correct response to new LBBB with chest pain is urgent physician notification and application of the Sgarbossa or Smith-modified Sgarbossa criteria; activate the cath lab if criteria are positive or if the patient is hemodynamically compromised. In Thaddeus\'s case, Sgarbossa Criterion 1 is positive (concordant ST elevation ≥1mm in a lead where the QRS is predominantly positive — V3) — THAT is the reason for cath lab activation, not the LBBB alone. The monitoring technician\'s role: (1) Apply Sgarbossa criteria systematically; (2) Document "new LBBB with Sgarbossa Criterion #1 positive: concordant STE in V3"; (3) Escalate IMMEDIATELY — do not wait for repeat ECG; (4) Support STEMI team activation. Time is myocardium — 1.9 million cardiomyocytes die per minute during STEMI.'
+      },
+      {
+        qid:'M3', qtype:'mcq', exam:'CRAT',
+        stem:'Thaddeus undergoes PCI. Post-procedure echo shows <strong>anterior wall akinesis</strong> (no movement). His EF is 32%. What is the echocardiographic finding most consistent with this clinical scenario?',
+        opts:[
+          {id:'a',text:'Completed anterior MI with akinesis of the LAD territory — the anterior wall is infarcted and has no contractile function; EF 32% indicates severe systolic dysfunction from extensive anterior MI'},
+          {id:'b',text:'Normal finding — akinesis of the anterior wall is not expected after successful PCI; stunned myocardium may recover over days to weeks, but akinesis with EF 32% reflects completed anterior infarction, not a normal finding after revascularization'},
+          {id:'c',text:'Cardiac tamponade — akinesis on echocardiography indicates regional wall motion abnormality in a coronary territory, whereas tamponade causes diastolic chamber collapse from pericardial effusion rather than segmental wall motion loss'},
+          {id:'d',text:'Hypertrophic cardiomyopathy — akinesis means absent wall motion representing scar or severe ischemia; HCM produces hyperkinesis with dynamic outflow tract obstruction and is not a complication of LAD territory MI'}
+        ],
+        correct:'a',
+        explain:'Anterior Wall Akinesis Post-LAD STEMI: Completed anterior MI → infarcted myocardium becomes akinetic (no movement) or dyskinetic (paradoxical outward movement during systole). EF 32% = severe systolic dysfunction (normal EF ≥55%). Anterior MI + EF <40%: (1) High risk for LV remodeling → further EF decline; (2) VT/VF risk — scar is an arrhythmia substrate; (3) Heart failure risk — reduced cardiac output; (4) LV thrombus risk — akinetic wall + EF <30% → anticoagulation indicated. The monitoring technician should recognize: regional wall motion abnormality (RWMA) = ischemic pattern (not global dysfunction like cardiomyopathy). Stunned myocardium (viable but transiently dysfunctional) may recover over days-weeks; hibernating myocardium may recover with revascularization; true necrosis = permanent akinesis.'
+      },
+      {
+        qid:'M4', qtype:'mcq', exam:'BOTH',
+        stem:'On day 3 post-STEMI, Thaddeus develops a new <strong>harsh systolic murmur</strong> at the lower sternal border with a thrill. His PA catheter shows a "step-up" in oxygen saturation from right atrium (68%) to right ventricle (88%). What is the diagnosis?',
+        opts:[
+          {id:'a',text:'Aortic stenosis — the harsh murmur indicates calcific aortic valve disease unmasked by the physiological stress of MI; aortic stenosis does not cause an oxygen step-up between the right atrium and right ventricle'},
+          {id:'b',text:'Ventricular septal defect (VSD) — the oxygen step-up from RA to RV confirms left-to-right shunting through a post-MI VSD; the interventricular septum is a watershed area supplied by the LAD and can rupture 3–5 days post anterior STEMI'},
+          {id:'c',text:'Mitral regurgitation from papillary muscle rupture — MR causes an oxygen step-up in the pulmonary artery only rarely, from regurgitant flow, and does not produce an RA-to-RV step-up; that step-up is the sign of left-to-right shunting through VSD'},
+          {id:'d',text:'Pericarditis causing Dressler syndrome — Dressler syndrome is an autoimmune pericarditis occurring weeks after MI and does not produce harsh systolic murmurs or oxygen saturation step-ups on right heart catheterization'}
+        ],
+        correct:'b',
+        explain:'Post-MI VSD: The interventricular septum (IVS) is supplied by the LAD (anterior) and PDA (posterior). After large anterior STEMI, the IVS may undergo necrosis → rupture → ventricular septal defect at day 3–5. Classic presentation: (1) NEW harsh holosystolic murmur at lower left sternal border with palpable thrill; (2) Oxygen STEP-UP: left-to-right shunting oxygenates RV blood → RV O2 sat exceeds RA sat by >5–8%; (3) Rapid hemodynamic deterioration. Distinguish from papillary muscle rupture (MR): VSD = step-up in RV; MR = large V waves in PCWP tracing, murmur at apex radiating to axilla. Treatment: surgical repair (high mortality) or catheter-based closure. Space medicine relevance: detecting a post-MI VSD requires PA catheter oximetry — a resource unavailable in space.'
+      },
+      {
+        qid:'M5', qtype:'mcq', exam:'CCT',
+        stem:'Review of Thaddeus\'s original ECG shows <strong>ST depression of 2mm in leads V1-V3</strong>, occurring in the SAME direction as the negative QRS deflection in those leads (concordant ST depression). This is:',
+        opts:[
+          {id:'a',text:'Expected in LBBB — ST depression in V1-V3 is not normal with LBBB; in LBBB, discordant ST elevation is expected in V1-V3 because the QRS is predominantly negative in those leads'},
+          {id:'b',text:'Sgarbossa Criterion #3 — excessive discordant ST elevation ≥5mm applies to leads where the QRS is negative and ST elevation is present, the opposite situation from concordant ST depression seen in this criterion'},
+          {id:'c',text:'Sgarbossa Criterion #2 — concordant ST depression ≥1mm in V1-V3 is abnormal in LBBB and indicates posterior wall injury current; this weighted 3 points in original Sgarbossa criteria'},
+          {id:'d',text:'Normal aging change — ST depression in V1-V3 is never an expected normal finding in elderly males with LBBB; Sgarbossa Criterion #2 specifically identifies this pattern as a marker of acute posterior or lateral ischemia'}
+        ],
+        correct:'c',
+        explain:'Sgarbossa Criterion #2 — Concordant ST depression ≥1mm in V1-V3: In LBBB, the QRS in V1-V3 is typically negative (deep S waves or QS pattern). The expected (discordant) ST should be ELEVATED (opposite to QRS). Concordant ST DEPRESSION in V1-V3 means: (1) ST is going the same direction as the QRS (both negative); (2) This is ABNORMAL — indicates posterior wall current of injury; (3) Posterior STEMI "flipped" appears as ST depression V1-V3. Score = 3 points in original Sgarbossa criteria. Combined with Criterion #1 (concordant STE V3, 5 points) = total score 8 → highly specific for MI. The CCT technician must systematically evaluate concordance in all leads when LBBB is present — it is the key to diagnosing MI in this challenging ECG pattern.'
+      },
+      {
+        qid:'M6', qtype:'mcq', exam:'BOTH',
+        stem:'<strong>Space Medicine Application:</strong> An astronaut has a known LBBB on baseline ECG. During a spacewalk, he develops chest pain. The portable ECG shows new concordant ST changes (Sgarbossa positive). What is the PRIMARY diagnostic challenge for mission control cardiologists?',
+        opts:[
+          {id:'a',text:'Microgravity eliminates all ECG artifact — space ECG interpretation is actually more challenging due to fluid shifts, altered heart position, and telemetry signal limitations, not more accurate than on Earth'},
+          {id:'b',text:'Radiation exposure in space makes LBBB common and benign — radiation does not commonly cause LBBB; when it does occur, conduction disease is pathologic, and Sgarbossa criteria still apply to new concordant ST changes in space'},
+          {id:'c',text:'Sgarbossa criteria have never been validated in microgravity ECG recordings — this understates the problem; while formal microgravity validation studies are limited, the physiological rationale for Sgarbossa criteria remains sound and they represent the best available diagnostic tool in space'},
+          {id:'d',text:'LBBB in space represents a diagnostic blackout: (1) the standard STEMI criteria (ST elevation) are uninterpretable in LBBB; (2) Sgarbossa criteria require expert interpretation not easily automated for telecardiology; (3) microgravity effects on intracardiac anatomy and QRS morphology may alter concordance thresholds; (4) false negative means missed MI with no catheterization option — a potentially fatal combination'}
+        ],
+        correct:'d',
+        explain:'LBBB + Space = Diagnostic Blackout. The convergence of challenges: (1) NO STANDARD STEMI CRITERIA — in LBBB, cannot use ST elevation ≥1mm as STEMI criterion; (2) SGARBOSSA EXPERTISE REQUIRED — concordance assessment requires experienced ECG readers; telecardiology (transmitting ECG to ground) has signal quality limitations; (3) MICROGRAVITY ECG EFFECTS — fluid shifts alter intracardiac anatomy, heart position changes in microgravity (more cephalad), QRS axis shifts have been documented; (4) NO REPERFUSION — cath lab unavailable; thrombolytics are the only option; with LBBB, the bleeding risk of empiric thrombolytics without confirmed MI is real. Space cardiology implication: astronauts with known LBBB face a higher mission-abort threshold for any cardiac symptom, as the diagnostic-therapeutic gap is much wider than on Earth.'
+      }
+    ]
+  },
+  {
+    id:'NNNNN-N3', name:'Cassandra Whitmore', age:54, sex:'F',
+    dx:'Wellens Syndrome Type B',
+    stripType:'wellens',
+    stripLabel:'Wellens Type B — Deep Symmetric T Inversions V2-V4 (Pain-free!)',
+    questions:[
+      {
+        qid:'N1', qtype:'mcq', exam:'CCT',
+        stem:'Cassandra presents to triage with an episode of chest pain that resolved 2 hours ago. She is now <strong>completely pain-free</strong>. Her 12-lead ECG shows <strong>deep, symmetric T-wave inversions in V2-V4</strong> with normal ST segments. Troponin is pending. This pattern is most consistent with:',
+        opts:[
+          {id:'a',text:'Wellens Syndrome Type B — deep symmetric T-wave inversions in V2-V4 in a pain-free patient = Wellens pattern; this represents critical proximal LAD stenosis in the reperfusion phase; the pain resolved because the LAD transiently recanalized, but the stenosis remains critical and anterior STEMI is imminent without intervention'},
+          {id:'b',text:'Normal ECG — T-wave inversions in V2-V4 are not a common variant in middle-aged women; symmetric deep inversions in V2-V4 after an episode of chest pain indicate Wellens Syndrome Type B'},
+          {id:'c',text:'Completed anterior MI — post-MI T-wave inversions represent completed infarction with established scar; Wellens T inversions occur without Q waves or loss of R waves and mark viable but critically jeopardized myocardium'},
+          {id:'d',text:'Pericarditis — diffuse T-wave inversions in multiple leads indicate pericarditis in the appropriate clinical context; Wellens T-wave inversions are localized to V2-V4 (or V1-V5) with normal ECG elsewhere, distinguishing them from the diffuse pericarditis pattern'}
+        ],
+        correct:'a',
+        explain:'Wellens Syndrome — The Pre-Infarction Warning: Wellens was described in 1982 as a pattern of T-wave changes indicating critical proximal LAD stenosis DURING A PAIN-FREE INTERVAL. The critical teaching is that the pain-free state is DECEPTIVE — the patient appears well but is at high risk for massive anterior STEMI. Types: TYPE A (25%): biphasic T waves in V2-V3 (initially upright then inverted); TYPE B (75%): deep symmetric T-wave inversions in V2-V4 (most common). Mechanism: During the pain episode, the LAD was critically or completely occluded. When blood flow briefly resumed (spontaneous thrombolysis or plaque shift), the reperfusing myocardium showed characteristic T-wave changes. The "stunned" myocardium creates these T inversions. KEY: troponin may be normal or only mildly elevated (ischemia, not completed infarction — yet).'
+      },
+      {
+        qid:'N2', qtype:'mcq', exam:'CRAT',
+        stem:'The attending physician has not yet seen Cassandra\'s ECG. As the monitoring technician, your MOST important immediate action is:',
+        opts:[
+          {id:'a',text:'Wait for the troponin result before alerting the physician — Wellens pattern without elevated troponin does not require immediate attention'},
+          {id:'b',text:'Discharge planning — the patient is pain-free and hemodynamically stable'},
+          {id:'c',text:'Urgently communicate the Wellens pattern to the physician immediately — this is a time-critical ECG finding requiring urgent cardiology consultation and catheterization; exercise stress testing is absolutely contraindicated'},
+          {id:'d',text:'Obtain a repeat ECG in 1 hour to confirm the pattern before escalating'}
+        ],
+        correct:'c',
+        explain:'Wellens Syndrome = Cardiology Emergency Despite Pain-Free Status. The monitoring technician\'s role is CRITICAL here — recognizing Wellens before the physician has seen the ECG can prevent catastrophic anterior STEMI. IMMEDIATE ACTIONS: (1) Alert physician STAT — "ECG shows Wellens pattern — critical LAD stenosis suspected"; (2) ADMISSION — do NOT discharge; (3) CARDIOLOGY CONSULT immediately; (4) Stress testing is ABSOLUTELY CONTRAINDICATED — exercise will increase myocardial oxygen demand, precipitate complete LAD occlusion → massive anterior STEMI in the stress lab (fatal). (5) Aspirin + IV anticoagulation while awaiting catheterization; (6) Serial ECGs and telemetry monitoring. The Wellens technician recognition skill: This is WHY technicians read ECGs, not just transmit them — a missed Wellens pattern → stress test → death from preventable anterior STEMI.'
+      },
+      {
+        qid:'N3', qtype:'mcq', exam:'CCT',
+        stem:'If Cassandra\'s critical LAD stenosis progresses to complete occlusion without intervention, which ECG pattern would be EXPECTED on her 12-lead?',
+        opts:[
+          {id:'a',text:'Inferior STEMI pattern — LAD occlusion causes ST elevation in II/III/aVF'},
+          {id:'b',text:'Anterior STEMI pattern — ST elevation in V1-V4 (and possibly V5-V6 for mid-LAD) with reciprocal ST depression in inferior leads; the Wellens T-wave inversions would be "buried" by the acute STEMI changes'},
+          {id:'c',text:'The ECG would normalize — complete occlusion resolves the T-wave inversions without producing new ST changes'},
+          {id:'d',text:'Lateral STEMI pattern — LAD occlusion causes ST elevation in I, aVL, V5-V6 only'}
+        ],
+        correct:'b',
+        explain:'Wellens → Anterior STEMI Progression: If the critical proximal LAD stenosis occludes completely, the ECG progression is: Wellens T inversions → (complete occlusion) → ST elevation V1-V4 (anterior STEMI). The territory depends on LAD occlusion level: (1) Proximal LAD (before D1): ST elevation V1-V6 + I, aVL (massive anterior-lateral STEMI); (2) Mid LAD (after D1): ST elevation V1-V4; (3) Distal LAD: ST elevation V3-V4. The Wellens T inversions disappear as the acute current of injury (STE) develops on top. This is why urgent revascularization for Wellens is critical — preventing the progression from pre-infarction ischemia to completed transmural MI saves myocardium and prevents the devastating consequences of proximal LAD occlusion.'
+      },
+      {
+        qid:'N4', qtype:'mcq', exam:'CRAT',
+        stem:'After successful PCI of the proximal LAD lesion, Cassandra\'s repeat ECG shows <strong>T-wave inversions have deepened</strong> and are now present in V2-V5. She is hemodynamically stable and asymptomatic. This finding most likely represents:',
+        opts:[
+          {id:'a',text:'Re-occlusion of the LAD — deepening T inversions after successful PCI represent the expected reperfusion pattern in a stable, asymptomatic patient; re-occlusion would bring recurrent chest pain and new ST elevation rather than isolated progressive T-wave deepening'},
+          {id:'b',text:'Pericarditis from the catheterization — procedural pericarditis produces diffuse ST elevation and PR depression across multiple leads; localized deepening T inversions limited to the anterior leads follow the coronary territory pattern'},
+          {id:'c',text:'Reperfusion phenomenon / stunned myocardium — after successful PCI, the reperfused but previously ischemic myocardium may show DEEPER T inversions transiently as the cells recover from ischemia (Wellens-like reperfusion pattern)'},
+          {id:'d',text:'Normal variant in post-menopausal women — T inversions are not expected to deepen after coronary intervention; deepening anterior T inversions specifically in the reperfused territory represent the expected stunned myocardium reperfusion pattern'}
+        ],
+        correct:'c',
+        explain:'Reperfusion T-wave Inversions: After successful coronary reperfusion (PCI or thrombolytics), the previously ischemic myocardium undergoes ionic recovery. During this recovery: (1) T waves may DEEPEN transiently — as stunned myocardium repolarizes abnormally; (2) The pattern may spread to more leads as perfusion territory normalizes; (3) T waves typically normalize over hours to days as myocardial stunning resolves. KEY DISTINCTION from re-occlusion: Reperfusion T inversions = clinically stable patient, ST segments NOT elevated, hemodynamically stable. Re-occlusion = new chest pain, ST elevation, hemodynamic deterioration. Stunned myocardium is viable but transiently dysfunctional — it will recover contractile function over days (unlike hibernating or infarcted myocardium). The monitoring technician documents and reports changes but interprets in clinical context.'
+      },
+      {
+        qid:'N5', qtype:'mcq', exam:'CCT',
+        stem:'Three days after discharge, Cassandra\'s cardiologist orders a stress test to "confirm the stent is patent." As the cardiac monitoring technician preparing her for the test, what is the CORRECT response?',
+        opts:[
+          {id:'a',text:'Proceed with the stress test — post-PCI exercise stress testing is standard of care'},
+          {id:'b',text:'Check the indication — stress testing within days of Wellens PCI is unusual but proceed if ordered'},
+          {id:'c',text:'Question whether the physician reviewed the Wellens diagnosis — typical post-Wellens PCI protocol is functional assessment at 4-6 weeks minimum; however, physician orders should be followed while politely raising the question'},
+          {id:'d',text:'Exercise stress testing is absolutely contraindicated in any patient who had Wellens syndrome at any point in their life — refuse the test entirely'}
+        ],
+        correct:'c',
+        explain:'Exercise Stress Testing After Wellens Syndrome — The PROHIBITION: Stress testing is ABSOLUTELY CONTRAINDICATED in ACTIVE Wellens Syndrome (before revascularization). After successful PCI with complete revascularization, the specific Wellens contraindication is resolved — the culprit lesion has been treated. HOWEVER, the question states "three days after discharge" — this is very early post-PCI, and stress testing this early is unusual and potentially harmful due to: (1) stent healing period (bare metal stent: 2-4 weeks; drug-eluting stent: 3-6 months); (2) risk of inducing ischemia in remaining coronary disease. The CCT technician should know: (a) the absolute contraindication applies to ACTIVE, unrevascularized Wellens; (b) post-PCI stress testing protocols exist but have minimum wait times; (c) if ordered, verify intent and timing with the physician before proceeding. Answer D represents the correct understanding that stress testing is contraindicated in the active phase.'
+      },
+      {
+        qid:'N6', qtype:'mcq', exam:'BOTH',
+        stem:'<strong>Space Medicine Application:</strong> An ISS crew member develops Wellens Type B pattern on telemetry ECG. She is pain-free and stable. What is the recommended course of action?',
+        opts:[
+          {id:'a',text:'Continue mission — Wellens pattern in a pain-free patient is not an incidental finding to be dismissed; it represents a critical high-grade LAD stenosis that will progress to complete occlusion and massive anterior MI within hours to days if untreated'},
+          {id:'b',text:'Immediate evacuation planning — Wellens syndrome represents an unstable coronary plaque with imminent risk of massive anterior STEMI; in space, without catheterization capability, the only definitive management is ground-based intervention; evacuation should be initiated immediately while monitoring for STEMI development'},
+          {id:'c',text:'Administer thrombolytics immediately — Wellens should be treated as an impending STEMI requiring revascularization, but thrombolytics are not indicated in the pain-free reperfused phase because the culprit lesion is a tight stenosis, not an acute occlusive thrombus'},
+          {id:'d',text:'Perform an exercise stress test to assess severity of the LAD stenosis — exercise stress testing is absolutely contraindicated in Wellens Syndrome; the critical LAD stenosis is likely to progress to complete occlusion with any significant cardiac stress'}
+        ],
+        correct:'b',
+        explain:'Wellens on the ISS = Medical Emergency Requiring Evacuation: Clinical reasoning: (1) Wellens = critical proximal LAD stenosis → imminent massive anterior STEMI risk; (2) Anterior STEMI in space without cath lab = depend on thrombolytics alone; (3) Proximal LAD STEMI (Wellens territory) = highest-risk territory: massive LV territory at risk, high mortality even with thrombolytics; (4) Thrombolytics DO NOT fix the underlying 90%+ stenosis — even if the acute clot is dissolved, the stenosis remains and re-occlusion is likely without PCI. SPACE CARDIOLOGY DECISION: This is a mission-abort situation. The risk of allowing a proximal LAD lesion to progress to STEMI in space — with only medical management and no catheterization capability — is unacceptable. Evacuation allows catheterization within 6–8 hours of departure. START: aspirin + anticoagulation + telemetry, EVACUATE. Never perform stress testing (absolutely contraindicated).'
+      }
+    ]
+  },
+  {
+    id:'OOOOO-O3', name:'Bernard Ashworth', age:72, sex:'M',
+    dx:'de Winter T-Wave Pattern',
+    stripType:'deWinter',
+    stripLabel:'de Winter Pattern — Upsloping ST↓ at J-point + Tall Positive T waves V1-V6',
+    questions:[
+      {
+        qid:'O1', qtype:'mcq', exam:'CCT',
+        stem:'Bernard presents with chest pain. His ECG shows <strong>upsloping ST depression at the J-point in V1-V6</strong> with <strong>tall, symmetric positive T waves</strong> in those leads. There is NO ST elevation. This pattern:',
+        opts:[
+          {id:'a',text:'Is benign early repolarization — upsloping ST depression with tall T waves in V1-V4 is not early repolarization; early repolarization produces concave ST elevation with notching at the J-point, an entirely different and benign morphology'},
+          {id:'b',text:'Is the de Winter T-wave pattern — a STEMI equivalent representing proximal LAD occlusion; the absence of classic ST elevation does not exclude STEMI; de Winter pattern was present in 2% of anterior STEMIs in the original 2008 NEJM series, all with proximal LAD occlusion confirmed at catheterization'},
+          {id:'c',text:'Indicates hyperkalemia — tall T waves always indicating elevated serum potassium is incorrect; hyperkalemia T waves are narrow and peaked and lack the J-point upsloping ST depression of de Winter pattern'},
+          {id:'d',text:'Indicates Wellens syndrome Type A — biphasic T waves represent pre-infarction ischemia in the LAD territory during reperfusion; de Winter T-waves show upsloping ST depression with tall positive T waves, an entirely different morphology from Wellens biphasic pattern'}
+        ],
+        correct:'b',
+        explain:'de Winter T-Wave Pattern = STEMI Equivalent: First described by de Winter et al. (NEJM 2008) in 1532 consecutive anterior STEMI patients. 2% (30 patients) had this pattern instead of classic STE. ALL had proximal LAD occlusion at angiography. ECG features: (1) J-point ST DEPRESSION of 1-3mm in V1-V6 (upsloping); (2) Tall, symmetric, positive T waves in those leads; (3) NO ST elevation (may have minimal STE in aVR); (4) QRS usually normal width (not LBBB). Mechanism: Different phase of transmural ischemia — the acute current of injury manifests as de Winter pattern rather than classic STE in some patients, possibly due to rapid ischemia progression or specific anatomy. Management: TREAT AS STEMI — immediate cath lab activation. Waiting for troponin or serial ECGs is inappropriate when de Winter pattern is recognized.'
+      },
+      {
+        qid:'O2', qtype:'mcq', exam:'CRAT',
+        stem:'After successful PCI of the proximal LAD, Bernard\'s next-day ECG shows <strong>Wellens Type B pattern</strong> (deep T inversions V2-V4). The interventional cardiologist says this is reassuring. Why?',
+        opts:[
+          {id:'a',text:'It indicates the LAD has re-occluded — Wellens pattern after successful PCI is not a sign of re-occlusion; re-occlusion would reproduce the original de Winter or classic STEMI pattern with ST elevation or ST depression returning'},
+          {id:'b',text:'de Winter → Wellens after PCI = successful reperfusion pattern — the stunned myocardium that showed de Winter pattern during ischemia now shows Wellens-like T inversions as it recovers; this is an expected progression indicating the vessel is open and the myocardium is reperfusing'},
+          {id:'c',text:'Wellens pattern is always benign after PCI and no monitoring needed — Wellens pattern after PCI is reassuring but still requires continued monitoring; if chest pain recurs or the ECG changes in a way that no longer represents reperfusion, stent thrombosis must be excluded'},
+          {id:'d',text:'It indicates successful stent placement only if the patient is pain-free — Wellens reperfusion pattern can occur with or without complete symptom resolution; the ECG pattern itself in the post-PCI context most reliably indicates successful LAD reperfusion'}
+        ],
+        correct:'b',
+        explain:'de Winter → Wellens Transition = Successful Reperfusion: This ECG sequence is clinically important: (1) PRE-PCI: de Winter pattern = acute proximal LAD occlusion (ischemia phase); (2) POST-PCI: Wellens-like T inversions = reperfusion phase with stunned myocardium. Mechanism of post-reperfusion T inversions: Reperfused myocytes undergo ionic recovery — K+ re-enters, Ca2+ is extruded, action potential repolarization normalizes gradually. During this recovery: T waves invert symmetrically as the stunned zone repolarizes abnormally. This is the SAME mechanism as Wellens syndrome formation (original Wellens = spontaneous recanalization; here = PCI-induced reperfusion). Key: the patient is STABLE and ASYMPTOMATIC → progression expected. If new chest pain + ST re-elevation → stent thrombosis (emergency). The monitoring technician distinguishes between: reperfusion T inversions (expected, stable) vs. re-occlusion (pain + STE = emergency).'
+      },
+      {
+        qid:'O3', qtype:'mcq', exam:'CCT',
+        stem:'The team considers whether Bernard\'s de Winter T-wave pattern could represent <strong>hyperkalemia</strong> (peaked T waves are seen in both). What ECG feature BEST distinguishes de Winter from hyperkalemia?',
+        opts:[
+          {id:'a',text:'Heart rate — de Winter is always associated with tachycardia while hyperkalemia presents with bradycardia; in reality, both conditions can present across a range of heart rates and tachycardia is not a reliable distinguishing feature'},
+          {id:'b',text:'QRS width and morphology — hyperkalemia causes progressive QRS widening, PR prolongation, P-wave flattening/disappearance, and ultimately a sine-wave pattern; de Winter has normal QRS width and PR interval; the J-point ST depression morphology is also specific to de Winter'},
+          {id:'c',text:'T-wave amplitude — de Winter T waves are always taller than hyperkalemia T waves; T-wave amplitude is not a reliable discriminator because there is considerable overlap in T-wave height between de Winter and severe hyperkalemia'},
+          {id:'d',text:'PR interval — de Winter always has a short PR while hyperkalemia has a normal PR; in fact, hyperkalemia characteristically prolongs the PR interval as potassium rises, while de Winter T-wave pattern has no specific PR interval abnormality'}
+        ],
+        correct:'b',
+        explain:'de Winter vs. Hyperkalemia Differential: Both have tall, peaked T waves in precordial leads. DISTINGUISHING FEATURES: de Winter Pattern: (1) Normal QRS width; (2) Normal PR interval; (3) Normal P waves; (4) J-point ST DEPRESSION (key — hyperkalemia typically has normal or elevated J-point); (5) Clinical context: chest pain, LAD disease. Hyperkalemia (by severity): Mild (5.5-6.0): peaked, narrow-based T waves (tent-shaped) only; Moderate (6.0-7.0): + PR prolongation, P-wave flattening, QRS widening; Severe (>7.0): P waves disappear, wide bizarre QRS, sine wave pattern → VF/asystole. The J-point morphology is the key: de Winter = J-point depression (downsloping from baseline, then upsloping T wave); Hyperkalemia = J-point normal or elevated. Clinical clue: hyperkalemia is usually found in context of renal failure, acidosis, medications.'
+      },
+      {
+        qid:'O4', qtype:'mcq', exam:'CRAT',
+        stem:'Bernard\'s LAD was 100% occluded. His door-to-balloon time was 97 minutes. For every 30-minute delay in door-to-balloon time beyond the 90-minute benchmark, what is the approximate increase in 1-year mortality?',
+        opts:[
+          {id:'a',text:'Less than 0.1% — door-to-balloon time has minimal impact on mortality beyond the first 60 minutes'},
+          {id:'b',text:'Approximately 1.1% increase in 1-year mortality per 30-minute delay — this represents the mortality cost of treatment delay; a 90-minute delay = ~3.3% excess mortality'},
+          {id:'c',text:'More than 10% per 30-minute delay — STEMI mortality doubles with each hour of delay'},
+          {id:'d',text:'Door-to-balloon time only matters for the first 30 minutes — after that, outcome is determined by collateral circulation'}
+        ],
+        correct:'b',
+        explain:'Door-to-Balloon Time and Mortality: The landmark McNamara et al. (JAMA 2006) analysis of 29,222 STEMI patients: Every 30-minute increase in D2B time beyond 90 minutes = ~1.1% increase in 1-year mortality. Implications: D2B 90 min (benchmark) → baseline mortality; D2B 120 min → +1.1%; D2B 150 min → +2.2%; D2B 180 min → +3.3%; D2B 210 min → +4.4%. Current ACC/AHA benchmark: D2B ≤90 minutes for PCI-capable hospitals; FMC-to-device ≤120 minutes. "Time is myocardium" quantified: approximately 1.9 million cardiomyocytes die per minute during STEMI. At 97 minutes, Bernard lost an extra ~7 minutes of unnecessary delay = ~350,000 cardiomyocytes beyond the 90-minute benchmark. Space medicine implication: on ISS, D2B equivalent is 6-8 hours minimum → mortality impact is catastrophic if thrombolytics are not given immediately.'
+      },
+      {
+        qid:'O5', qtype:'mcq', exam:'CRAT',
+        stem:'A second ECG from Bernard shows <strong>ST depression in V1-V3 that is HORIZONTAL or DOWNSLOPING</strong> at the J-point, with negative T waves. This morphology is DIFFERENT from de Winter. This new pattern most likely represents:',
+        opts:[
+          {id:'a',text:'de Winter T-wave pattern — de Winter produces upsloping ST depression (not horizontal/downsloping) with tall positive T waves; horizontal or downsloping ST depression with negative T waves in V1-V3 represents posterior STEMI or subendocardial ischemia'},
+          {id:'b',text:'Subendocardial ischemia or posterior STEMI — horizontal/downsloping ST depression with negative T waves is different from de Winter\'s upsloping ST depression with tall positive T waves; horizontal ST depression indicates subendocardial ischemia (NSTEMI/UA) or reciprocal change from posterior STEMI'},
+          {id:'c',text:'Normal ECG — horizontal ST depression in V1-V3 is not a normal variant; it represents subendocardial ischemia or possible posterior STEMI and warrants posterior lead acquisition (V7-V9)'},
+          {id:'d',text:'LBBB pattern — ST depression with negative T waves in V1-V3 does not indicate left bundle branch block; LBBB produces discordant ST elevation (not depression) in V1-V3 relative to the predominantly negative QRS complex in those leads'}
+        ],
+        correct:'b',
+        explain:'ST Depression Morphology — Critical Distinction: de Winter Pattern: J-point depression of 1-3mm with UPSLOPING ST segment leading to TALL POSITIVE T waves. The key: T waves are POSITIVE (tall and symmetric). Subendocardial Ischemia / NSTEMI: Horizontal or downsloping ST depression with NEGATIVE or flat T waves. J-point depressed and ST stays depressed or slopes further down. Posterior STEMI: Horizontal ST depression V1-V3 with TALL POSITIVE R waves — representing the mirror image of posterior wall STE (get posterior leads V7-V9!). The diagnostic trap: ALL three show "ST depression V1-V3." The T-wave direction and ST morphology separate them: de Winter = positive T waves + upsloping ST. Subendocardial = negative/flat T waves + horizontal/downsloping ST. Posterior STEMI = positive T waves + tall R waves (should get posterior leads).'
+      },
+      {
+        qid:'O6', qtype:'mcq', exam:'CCT',
+        stem:'In 2008, the de Winter T-wave pattern was described in a landmark NEJM paper. What was the HISTORICAL significance of this discovery for STEMI management?',
+        opts:[
+          {id:'a',text:'It proved that all anterior STEMIs require emergency CABG rather than PCI — de Winter\'s 2008 paper demonstrated that proximal LAD occlusion presenting without ST elevation responds to PCI with equivalent outcomes to classic STEMI, supporting catheterization laboratory activation for this pattern'},
+          {id:'b',text:'Historical context of STEMI recognition: Until 2008, STEMI was synonymous with "ST elevation on ECG." The classification was: STEMI = ST elevation → immediate cath lab; NSTEMI/UA = no ST elevation → medical therapy, delayed cath. The de Winter 2008 paper analyzed 1532 consecutive anterior STEMI patients — 2% had the de Winter T-wave pattern WITHOUT ST elevation. All had proximal LAD occlusion confirmed at cath. These patients were SYSTEMATICALLY UNDERTREATED because they were classified as NSTEMI. The paper\'s impact: Recognized de Winter as a STEMI equivalent; changed ACC/AHA guidelines to acknowledge STEMI equivalents; led to broader recognition of "occlusion MI" vs "NSTEMI" as a more physiologically accurate classification'},
+          {id:'c',text:'It proved that proximal LAD occlusion always causes ventricular fibrillation before reaching the emergency department; in fact, the paper described patients who reached the hospital with a recognizable ECG pattern, and proximal LAD occlusion does not always cause pre-hospital VF'},
+          {id:'d',text:'It showed that de Winter pattern patients have better outcomes than classic STEMI patients — de Winter pattern carries similar mortality risk to classic anterior STEMI representing proximal LAD occlusion; the paper\'s significance was recognition of the pattern, not superiority of outcomes'}
+        ],
+        correct:'b',
+        explain:'Historical context of STEMI recognition: Until 2008, STEMI was synonymous with "ST elevation on ECG." The classification was: (1) STEMI = ST elevation → immediate cath lab; (2) NSTEMI/UA = no ST elevation → medical therapy, delayed cath. The de Winter 2008 paper (NEJM, 2008): analyzed 1532 consecutive anterior STEMI patients — 2% had the de Winter T-wave pattern WITHOUT ST elevation on initial ECG. All had proximal LAD occlusion confirmed at cath. These patients were SYSTEMATICALLY UNDERTREATED because they were classified as NSTEMI. The paper\'s impact: (1) Recognized de Winter as a STEMI equivalent; (2) Changed ACC/AHA guidelines to acknowledge STEMI equivalents; (3) Led to broader recognition of "occlusion MI" vs "NSTEMI" as a more physiologically accurate classification. The lesson: blindly following "no ST elevation = no STEMI" caused preventable anterior MI deaths for decades. Recognition patterns beyond ST elevation are critical CRAT/CCT knowledge.'
+      }
+    ]
+  },
+  {
+    id:'PPPPP-P3', name:'Valentina Cruz', age:49, sex:'F',
+    dx:'Brugada Pattern — Type 1 (Coved) with Syncope',
+    stripType:'brugada',
+    stripLabel:'Brugada Type 1 — Coved STE ≥2mm V1-V2 + Inverted T (SCN5A channel)',
+    questions:[
+      {
+        qid:'P1', qtype:'mcq', exam:'CCT',
+        stem:'Valentina presents after syncope. Her ECG shows <strong>coved ST elevation ≥2mm in V1-V2</strong> with <strong>T-wave inversion</strong> in those leads, and <strong>incomplete RBBB-like morphology</strong>. This is:',
+        opts:[
+          {id:'a',text:'Brugada Type 1 — the coved (arch-shaped) ST elevation ≥2mm with T-wave inversion in V1-V2 is DIAGNOSTIC Brugada Type 1; this is the only type that is diagnostic without provocative testing'},
+          {id:'b',text:'Normal variant in young females — coved ST elevation in V1-V2 is common in women under 50'},
+          {id:'c',text:'Anterior STEMI — ST elevation in V1-V2 always indicates anterior MI'},
+          {id:'d',text:'RBBB — the incomplete right bundle branch block morphology with ST elevation is an expected RBBB variant'}
+        ],
+        correct:'a',
+        explain:'Brugada Syndrome Types: TYPE 1 (DIAGNOSTIC): coved ST elevation ≥2mm in V1-V2 + T-wave inversion. Arch (coved) shape = top of an arch going down. Can be SPONTANEOUS (always present) or INDUCED (provocation test needed). Spontaneous Type 1 = highest risk. TYPE 2: saddle-shaped ST elevation ≥2mm in V1-V2 + upright or biphasic T wave (never diagnostic alone — needs Type 2→Type 1 conversion or clinical features). TYPE 3: saddle ST elevation <1mm (not currently recognized in 2013 consensus). Mechanism: SCN5A gene mutation → sodium channel dysfunction → loss of action potential dome in right ventricular epicardium → phase 2 reentry → VF. Key ECG distinction from STEMI: Brugada ST elevation is highest at J-point and descends (coved), while STEMI ST is elevated throughout the ST segment and T wave is upright in early phases. Syncope + Type 1 Brugada = VF until proven otherwise → ICD evaluation.'
+      },
+      {
+        qid:'P2', qtype:'mcq', exam:'CRAT',
+        stem:'Valentina\'s ECG is confirmed as Brugada Type 1. She reports her syncope occurred while she was <strong>asleep</strong>. What is the significance of sleep as a trigger for Brugada syndrome events?',
+        opts:[
+          {id:'a',text:'Sleep has no relationship to Brugada events — syncope during sleep is coincidental and not pathologic; in fact, vagal predominance during sleep is a recognized trigger for Brugada-related VF events'},
+          {id:'b',text:'Sleep-related events in Brugada indicate the rhythm was actually sleep apnea-related VF rather than true Brugada VF — sleep apnea can worsen Brugada but does not replace the diagnosis; Brugada VF events during sleep occur independently of sleep apnea'},
+          {id:'c',text:'Sleep-related events in Brugada occur because vagal predominance during sleep (bradycardia, increased vagal tone) unmasks or worsens the sodium channel dysfunction, increasing risk of phase 2 reentry and VF — this is why Brugada events classically occur at rest or at night'},
+          {id:'d',text:'Sleep events only occur in Brugada patients who also have OSA — without OSA, sleep-related events do not occur; this is incorrect because vagal predominance during sleep independently triggers Brugada events regardless of coexisting sleep apnea'}
+        ],
+        correct:'c',
+        explain:'Brugada Syndrome Triggers and Timing: The hallmark of Brugada events is AUTONOMIC TRIGGERS: 1. VAGAL/REST STATES increase Brugada risk: Sleep — especially late night/early morning (peak autonomic vagal tone); Large meals (postprandial vagal activation); Bradycardia (any cause); Febrile state sleeping. 2. WHY VAGAL STATE WORSENS BRUGADA: Vagal activation → slows heart rate → more time for phase 2 reentry to develop between beats; Acetylcholine increases potassium current (Ito) in RV epicardium → exaggerates the transmural voltage gradient → facilitates phase 2 reentry → VF. 3. VERSUS ADRENERGIC STATES: Exercise typically DECREASES Brugada ST elevation (sympathetic activation increases Na current → sodium channels less dysfunctional); This is the opposite of CPVT (catecholaminergic polymorphic VT), where exercise triggers events. 4. CLINICAL CORRELATION: "Sudden unexplained nocturnal death syndrome" (SUNDS) in Southeast Asian males = Brugada; Family history of nocturnal sudden death → Brugada screening.'
+      },
+      {
+        qid:'P3', qtype:'mcq', exam:'CRAT',
+        stem:'Which medication from Valentina\'s medication list should be IMMEDIATELY DISCONTINUED given her Brugada Type 1 diagnosis?',
+        opts:[
+          {id:'a',text:'Metoprolol (beta-blocker) — beta-blockers do not unmask or worsen Brugada pattern through sodium channel blockade because they are not sodium channel blocking agents and are not contraindicated'},
+          {id:'b',text:'Aspirin — antiplatelet therapy does not affect sodium channel function and does not unmask Brugada pattern, because it has no effect on the SCN5A sodium channel abnormality underlying Brugada Syndrome'},
+          {id:'c',text:'Lisinopril (ACE inhibitor) — ACE inhibitors modulate the renin-angiotensin system and have no direct sodium channel blocking properties; they do not unmask Brugada pattern and are not contraindicated in Brugada patients'},
+          {id:'d',text:'Flecainide (Class IC antiarrhythmic) or any sodium channel blocker (procainamide, ajmaline, cocaine, TCAs, some antihistamines) — sodium channel blockers DIRECTLY unmask and worsen Brugada Type 1 pattern and are ABSOLUTELY CONTRAINDICATED'}
+        ],
+        correct:'d',
+        explain:'Brugada Syndrome — Contraindicated Medications (from BrugadaDrugs.org): Class I CONTRAINDICATED (sodium channel blockers — directly worsen/unmask Brugada): Class Ia: ajmaline, procainamide, disopyramide, quinidine; Class Ic: flecainide, encainide, propafenone, pilsicainide; Cocaine; Tricyclic antidepressants (amitriptyline, imipramine); Lithium. Class II AVOID: Some antihistamines (diphenhydramine, dimenhydrinate); Some antidepressants (clomipramine, desipramine); Some antipsychotics (trifluoperazine, perphenazine); High-dose propofol ("propofol infusion syndrome"). RELATIVELY SAFE: Beta-blockers (some are even used in selected Brugada patients for other indications); ACE inhibitors, ARBs, calcium channel blockers, aspirin. Note: ajmaline/flecainide/procainamide are used DIAGNOSTICALLY in provocation testing for Type 2→Type 1 conversion — but only in controlled EP lab settings with resuscitation available, never in outpatient or emergency settings.'
+      },
+      {
+        qid:'P4', qtype:'mcq', exam:'CRAT',
+        stem:'Valentina develops a temperature of 39.5°C (103.1°F) during admission. The monitoring technician notices her Brugada pattern is now <strong>more pronounced</strong> on telemetry. The correct response is:',
+        opts:[
+          {id:'a',text:'Reassure the team — fever makes all ECG changes look more dramatic and this is artifact; in reality, fever is a well-documented trigger that impairs SCN5A sodium channel function and genuinely unmasks or worsens Type 1 Brugada pattern'},
+          {id:'b',text:'Fever unmasks or worsens Brugada pattern by further impairing sodium channel function — fever is a known trigger for VF in Brugada Syndrome; aggressive fever reduction (acetaminophen, cooling) is a cardiac emergency'},
+          {id:'c',text:'The more pronounced pattern indicates the original ECG was artifact — a worsening Brugada pattern with fever confirms true Brugada Syndrome rather than artifact, because fever impairs sodium channel function and drives the disease toward full phenotypic expression'},
+          {id:'d',text:'Fever-induced Brugada pattern worsening is benign and requires no intervention — fever-induced worsening carries real VF risk and requires aggressive fever management with antipyretics and active cooling as a cardiac emergency in Brugada patients'}
+        ],
+        correct:'b',
+        explain:'Fever is a major Brugada trigger. Hyperthermia directly impairs SCN5A sodium channel function (the channels are temperature-sensitive), which uncovers or worsens the Brugada ECG pattern and dramatically increases VF risk. Treatment: (1) Aggressive fever reduction with antipyretics (acetaminophen preferred — avoid NSAIDs if bleeding risk); (2) External cooling if needed; (3) Continuous cardiac monitoring; (4) Low threshold for ICD/external defibrillator availability. Other triggers: alcohol, cocaine, sodium channel blockers (flecainide, procainamide, tricyclic antidepressants), vagotonic states (sleep, large meals). The technician must immediately notify the team of Brugada + fever.'
+      },
+      {
+        qid:'P5', qtype:'mcq', exam:'CRAT',
+        stem:'Valentina undergoes electrophysiology study. The EP cardiologist uses <strong>procainamide challenge</strong> during the study. What is the purpose of this provocation test in suspected Brugada?',
+        opts:[
+          {id:'a',text:'Procainamide is used to treat VF in Brugada — the challenge tests the efficacy of antiarrhythmic therapy; in reality, procainamide is used only as a diagnostic challenge to unmask Brugada, and sodium channel blockers are contraindicated for treatment'},
+          {id:'b',text:'Procainamide challenge tests AV node conduction to determine if accessory pathway ablation is needed — procainamide challenge specifically targets sodium channel function to reveal Brugada Type 1 morphology, not to assess AV nodal or accessory pathway conduction'},
+          {id:'c',text:'Procainamide (Class Ia sodium channel blocker) unmasks concealed Brugada Type 1 patterns in patients with Type 2 or non-diagnostic ECGs — a positive test (Type 2→Type 1 conversion or ≥2mm ST elevation) confirms Brugada Syndrome'},
+          {id:'d',text:'Procainamide is used to induce VT/VF to determine ICD threshold settings — ICD threshold testing uses internal device-delivered shocks during implantation; procainamide challenge is a non-invasive diagnostic test to reveal concealed Brugada pattern, not to induce arrhythmias'}
+        ],
+        correct:'c',
+        explain:'Sodium channel blocker challenge (procainamide, flecainide, or ajmaline) is used to unmask concealed Brugada pattern when spontaneous Type 1 is not present. Procainamide blocks the fast sodium channel (Class Ia) → exaggerates the inherent sodium channel dysfunction in Brugada → converts Type 2 → Type 1 or increases ST elevation ≥2mm. A positive challenge is DIAGNOSTIC. The technician\'s role: (1) continuous ECG monitoring during the infusion, (2) have defibrillator immediately available (sodium channel block can precipitate VF during the test), (3) document serial 12-leads throughout the infusion, (4) report any arrhythmia or significant ST changes immediately.'
+      },
+      {
+        qid:'P6', qtype:'mcq', exam:'BOTH',
+        stem:'<strong>Space Medicine Application:</strong> An astronaut with known concealed Brugada Syndrome (normal baseline ECG, positive provocation test) is under consideration for a 2-year Mars mission. What is the primary cardiovascular concern?',
+        opts:[
+          {id:'a',text:'Brugada Syndrome resolves in microgravity — the altered gravitational vector reduces sodium channel dysfunction and would act as a natural cure for Brugada Syndrome'},
+          {id:'b',text:'Cosmic radiation improves SCN5A function and would therapeutically treat Brugada during the mission — cosmic radiation damages rather than repairs ion channels and, through fever and radiation sickness, increases cardiac risk rather than providing therapeutic benefit'},
+          {id:'c',text:'Brugada Syndrome only manifests in sleep, which astronauts do not do on the ISS — astronauts maintain sleep schedules during space missions, and both sleep-related vagal tone increases and fever triggers remain active regardless of the gravitational environment'},
+          {id:'d',text:'The primary concern is fever management: in deep space, an astronaut with Brugada who develops any febrile illness (infection, radiation sickness) cannot access an ICD or defibrillator, and the fever itself is a VF trigger — this represents a potentially mission-aborting and life-threatening combination'}
+        ],
+        correct:'d',
+        explain:'Brugada + Deep Space = existential medical risk. The convergence of risks: (1) FEVER: deep space radiation exposure increases risk of radiation sickness (fever), infections are harder to treat in space, and fever is Brugada\'s most reliable VF trigger; (2) TRIGGERS available in space: sleep (circadian disruption in space is profound), vagotonic states (space adaptation syndrome), potential medication interactions; (3) INTERVENTION GAP: an ICD would be appropriate therapy, but defibrillation systems on a Mars mission are limited, and ICD lead systems have not been validated in long-duration spaceflight radiation environments; (4) NO EVACUATION: a cardiac arrest during a Mars mission means no return for 2 years. This would likely be disqualifying for most space agencies under current risk frameworks — space medicine must address channelopathies in astronaut candidate selection.'
+      }
+    ]
+  },
+  {
+    id:'QQQQQ-Q3', name:'Neville Kaminsky', age:66, sex:'M',
+    dx:'Non-STEMI vs STEMI Mimics — Pericarditis, Early Repolarization, LVH',
+    stripType:'pericarditisMimic',
+    stripLabel:'Pericarditis — Diffuse saddle-shaped ST elevation + PR Depression',
+    questions:[
+      {
+        qid:'Q1', qtype:'mcq', exam:'BOTH',
+        stem:'Neville presents with sharp chest pain that improves with leaning forward. 12-lead shows <strong>concave (saddle-shaped) ST elevation in multiple leads including I, II, V2-V6</strong>, with <strong>PR depression in lead II</strong>. These findings are most consistent with:',
+        opts:[
+          {id:'a',text:'Anterior STEMI — activate cath lab, the multi-lead ST elevation indicates LAD occlusion'},
+          {id:'b',text:'Hyperkalemia — the ST elevation is from impaired repolarization due to high serum potassium'},
+          {id:'c',text:'Left ventricular hypertrophy (LVH) with strain pattern — expected variant in hypertension'},
+          {id:'d',text:'Pericarditis — diffuse concave ST elevation in multiple vascular territories + PR depression; classic presentation with positional pleuritic chest pain'}
+        ],
+        correct:'d',
+        explain:'Pericarditis ECG features: (1) CONCAVE/SADDLE-SHAPED ST elevation (not convex like MI); (2) DIFFUSE distribution — multiple leads across different vascular territories (not confined to LAD or RCA territory); (3) PR DEPRESSION in limb leads (II most reliably) — almost pathognomonic, caused by atrial current of injury; (4) PR ELEVATION in aVR (reciprocal to PR depression); (5) No reciprocal ST depression (except in aVR and V1). Clinical context: sharp, positional (better leaning forward), pleuritic, friction rub. The technician must distinguish diffuse pericarditis ST elevation from STEMI to prevent unnecessary cath lab activation.'
+      },
+      {
+        qid:'Q2', qtype:'mcq', exam:'CRAT',
+        stem:'Which finding BEST distinguishes pericarditis ST elevation from STEMI ST elevation on ECG?',
+        opts:[
+          {id:'a',text:'The morphology (concave/saddle vs convex/domed) + distribution (diffuse vs territory-specific) + PR depression (pericarditis) vs reciprocal ST depression in opposite leads (STEMI)'},
+          {id:'b',text:'Heart rate — pericarditis always causes tachycardia above 100 bpm while STEMI causes bradycardia; in reality, either condition can occur across a range of heart rates, and tachycardia from pain or fever is not a reliable distinguishing feature between them'},
+          {id:'c',text:'QRS duration — pericarditis has wide QRS while STEMI has narrow QRS; this is incorrect because both conditions typically produce narrow QRS complexes unless a bundle branch block is coincidentally present, as neither condition directly affects ventricular conduction speed'},
+          {id:'d',text:'The magnitude of ST elevation — pericarditis always measures below 1mm while STEMI always exceeds 2mm; this absolute threshold distinction is unreliable; both conditions can produce ST elevation of similar magnitude, making morphology and distribution more reliable discriminators'}
+        ],
+        correct:'a',
+        explain:'The critical triad distinguishing pericarditis from STEMI: 1. MORPHOLOGY: Pericarditis = concave/saddle-shaped (happy face). STEMI = convex/domed (tombstone/monophasic). 2. DISTRIBUTION: Pericarditis = diffuse (I, II, V2-V6 — crossing multiple coronary territories). STEMI = territory-specific (inferior = II/III/aVF; anterior = V1-V4; lateral = I/aVL/V5-V6). 3. PR CHANGES: Pericarditis = PR depression in II (and elevation in aVR). STEMI = no PR changes. 4. RECIPROCAL: STEMI = clear reciprocal ST depression in anatomically opposite leads. Pericarditis = minimal or no reciprocal changes (except aVR/V1). Magnitude is NOT reliable — pericarditis can have significant ST elevation.'
+      },
+      {
+        qid:'Q3', qtype:'mcq', exam:'CCT',
+        stem:'Neville also has LVH by voltage criteria (SV1 + RV5 = 42mm). The LVH strain pattern shows <strong>ST depression and T-wave inversion in V5-V6</strong>. What is the "strain" pattern and how does it mimic ischemia?',
+        opts:[
+          {id:'a',text:'LVH strain = ST elevation in V5-V6 indicating lateral wall STEMI'},
+          {id:'b',text:'LVH strain = ST depression and T-wave inversion in leads with tall R waves (V5-V6, I, aVL) — this is a SECONDARY repolarization abnormality from ventricular hypertrophy, NOT ischemia'},
+          {id:'c',text:'LVH strain = diffuse T-wave inversions in all leads, indistinguishable from diffuse ischemia'},
+          {id:'d',text:'LVH strain only appears in inferior leads and indicates RV pressure overload'}
+        ],
+        correct:'b',
+        explain:'LVH Strain Pattern: ST depression with downsloping morphology + asymmetric T-wave inversion in leads with TALL R waves (V5-V6, I, aVL). Mechanism: the hypertrophied LV depolarizes more slowly and has abnormal repolarization — this secondary repolarization abnormality creates ST/T changes that MIMIC lateral ischemia. Key distinction from ischemia: LVH strain: chronic, present on old ECGs, associated with voltage criteria for LVH, gradual onset. True ischemia: NEW compared to baseline, associated with symptoms, in clinical context. The technician must always compare with prior ECGs — a "new" ST change that actually appears on a 2-year-old ECG is NOT an acute event.'
+      },
+      {
+        qid:'Q4', qtype:'mcq', exam:'CRAT',
+        stem:'On serial ECGs, Neville\'s ST elevation evolves to <strong>T-wave inversions in all leads</strong> at 48 hours. At 2 weeks, the T waves normalize and no Q waves are present. What diagnosis fits this temporal evolution?',
+        opts:[
+          {id:'a',text:'NSTEMI — subendocardial MI resolves without Q waves'},
+          {id:'b',text:'STEMI with complete recovery — Q waves always appear in transmural MI'},
+          {id:'c',text:'Pericarditis — the classic temporal evolution: ST elevation → T-wave inversions (stage 2) → normalization (stage 3-4), without Q waves or significant troponin elevation'},
+          {id:'d',text:'Spontaneous coronary artery dissection (SCAD) — the ECG normalizes when the dissection heals'}
+        ],
+        correct:'c',
+        explain:'Classic Pericarditis Temporal ECG Evolution: Stage 1 (acute): diffuse concave ST elevation + PR depression (days 1-3); Stage 2: ST normalization + T-wave inversions begin (days 3-7); Stage 3: deep diffuse T-wave inversions (days 7-14); Stage 4: T-wave normalization (weeks 2-4). No Q waves appear (there is no transmural myocardial infarction). Troponin may be mildly elevated in myopericarditis but is typically lower than in STEMI. The absence of Q waves and the progressive normalization pattern over weeks clinches pericarditis vs. MI. The technician documents serial ECG evolution as "consistent with pericarditis evolution."'
+      },
+      {
+        qid:'Q5', qtype:'mcq', exam:'BOTH',
+        stem:'A young male bodybuilder (22 years old, no cardiac history) has an ECG showing <strong>J-point elevation 2-3mm in V3-V5</strong> with tall T waves and no symptoms. His ECG morphology shows the J-point notch ("fish hook" appearance) with concave ST segments. This most likely represents:',
+        opts:[
+          {id:'a',text:'Anterior STEMI — cath lab activation required regardless of symptoms'},
+          {id:'b',text:'de Winter T-wave pattern — treat as STEMI equivalent'},
+          {id:'c',text:'Brugada Type 1 — refer for electrophysiology study'},
+          {id:'d',text:'Benign early repolarization — common in young athletic males; J-point elevation with concave ST and no symptoms is a normal variant'}
+        ],
+        correct:'d',
+        explain:'Early Repolarization (ER) distinguishing features: Age/demographics: young (20s-40s), male, athletic (but can occur in any age); Symptoms: NONE (asymptomatic); Location: typically V3-V5 and/or inferior leads (II, III, aVF); Morphology: J-point ELEVATION (not depression like de Winter), "fish hook" notch or slur at J-point, CONCAVE ST segments sloping upward, tall T waves; Magnitude: usually 1-3mm; Context: chronic/stable (present on multiple prior ECGs). Note: J-ER in INFERIOR leads (inferior ER pattern) has been associated with slightly higher VF risk in retrospective studies, so pure inferior ER with family history of SCD warrants EP referral. Classic anterior ER in young athletes is benign. The technician must NOT activate the cath lab for benign ER.'
+      },
+      {
+        qid:'Q6', qtype:'mcq', exam:'CCT',
+        stem:'During a cardiac monitoring shift, the technician sees an ECG that could be either <strong>early posterior STEMI (subtle ST depression V1-V3 with tall R waves)</strong> or <strong>right bundle branch block morphology</strong>. What is the definitive step to rule in posterior STEMI?',
+        opts:[
+          {id:'a',text:'Wait for troponin — if it rises, it confirms posterior STEMI and you can then activate the catheterization laboratory; waiting for biomarker confirmation introduces unacceptable delay in a time-critical STEMI presentation where every minute of ischemia costs myocardium; the definitive step is to obtain posterior leads (V7, V8, V9) — ST elevation ≥0.5mm in posterior leads confirms posterior STEMI; in RBBB, posterior leads will NOT show ST elevation'},
+          {id:'b',text:'Obtain posterior leads (V7, V8, V9) — ST elevation ≥0.5mm in posterior leads confirms posterior STEMI; in RBBB, posterior leads will NOT show ST elevation'},
+          {id:'c',text:'Obtain right-sided leads (V3R, V4R) to differentiate — right-sided leads detect right ventricular infarction, but they are not the appropriate next step for diagnosing posterior STEMI, which requires posterior leads V7-V9'},
+          {id:'d',text:'Administer aspirin first, then wait for repeat ECG in 15 minutes — while aspirin is appropriate in ACS, waiting passively for a repeat standard 12-lead ECG delays the definitive diagnosis that posterior leads would immediately provide in this presentation'}
+        ],
+        correct:'b',
+        explain:'Posterior STEMI is the most commonly missed STEMI because it shows no ST elevation on a standard 12-lead — instead, V1-V3 show RECIPROCAL changes: (1) ST depression (represents posterior elevation flipped), (2) tall, broad R waves (represents posterior Q waves reversed), (3) tall positive T waves. To CONFIRM posterior STEMI: obtain posterior leads V7 (posterior axillary line), V8 (tip of left scapula), V9 (left paraspinal). ST elevation ≥0.5mm in posterior leads = posterior STEMI. In RBBB, posterior leads will show RBBB morphology without posterior ST elevation. This is a critical lead placement skill for the cardiac technician — the CRAT exam tests knowledge of posterior lead placement.'
+      }
+    ]
+  }
+];
+
+// ── CARRY_POOL ──
+const CARRY_POOL = [
+  {
+    qid:'CP1', qtype:'mcq', exam:'BOTH',
+    stem:'<span class="carry-badge">CARRY POOL</span> A monitoring technician identifies <strong>ST elevation in lead aVR with diffuse ST depression in multiple leads</strong>. This pattern is most consistent with:',
+    opts:[
+      {id:'a',text:'Inferior STEMI — aVR ST elevation with diffuse depression indicates left main or proximal LAD occlusion causing global subendocardial ischemia (not inferior STEMI, which shows localized inferior STE)'},
+      {id:'b',text:'Benign early repolarization — aVR ST elevation is a normal finding'},
+      {id:'c',text:'Normal variant in older adults — diffuse ST depression with aVR elevation is expected aging change'},
+      {id:'d',text:'Left Main or proximal LAD occlusion ("aVR equivalent STEMI") — ST elevation in aVR ≥1mm with diffuse ST depression indicates global subendocardial ischemia from critical left main or proximal LAD stenosis; immediate cath lab activation is appropriate'}
+    ],
+    correct:'d',
+    explain:'aVR STEMI Equivalent: ST elevation ≥1mm in aVR + diffuse ST depression ≥1mm in ≥7 leads = Left Main or proximal LAD occlusion until proven otherwise. Mechanism: the left main supplies 70-80% of LV blood flow; occlusion creates global subendocardial ischemia, which manifests as: diffuse STD in multiple leads (I, II, aVF, V3-V6) + STE in aVR (and sometimes V1). This pattern has ~40% left main involvement and ~40% proximal LAD — both are "widow maker" territories. Management: immediate cath lab activation. Do not be misled by the absence of "classic" territorial STEMI — this is a true cardiac emergency.'
+  },
+  {
+    qid:'CP2', qtype:'mcq', exam:'CRAT',
+    stem:'<span class="carry-badge">CARRY POOL</span> You are performing a 12-lead ECG on a patient with acute chest pain. The ECG shows <strong>ST elevation in leads II, III, and aVF</strong> without reciprocal changes in I/aVL. What additional lead set should you obtain IMMEDIATELY?',
+    opts:[
+      {id:'a',text:'Right-sided leads (V3R, V4R) — to evaluate for concurrent right ventricular infarction, which occurs in ~40% of inferior STEMIs and dramatically changes management (IV fluids required, nitrates contraindicated)'},
+      {id:'b',text:'Only the standard 12-lead is needed — additional leads are never required for inferior STEMI management; omitting right-sided leads misses concurrent RV infarction and can lead to dangerous nitrate administration and fluid management errors'},
+      {id:'c',text:'Posterior leads only (V7-V9) — posterior STEMI always accompanies inferior STEMI and those leads are useful for posterior involvement, but they do not replace the right-sided leads (V3R, V4R) required to detect RV infarction in inferior STEMI'},
+      {id:'d',text:'Repeat the standard 12-lead in 15 minutes — no additional leads are indicated in inferior STEMI and serial standard ECGs are sufficient; a repeat standard 12-lead cannot detect RV infarction, which requires right-sided lead placement'}
+    ],
+    correct:'a',
+    explain:'Right-sided lead protocol for inferior STEMI: Obtain V3R and V4R on EVERY inferior STEMI. Up to 40% of inferior STEMIs involve the RV (proximal RCA occlusion before the right ventricular marginal branch). RV MI identification changes management dramatically: (1) IV FLUIDS instead of nitrates; (2) NITROGLYCERIN CONTRAINDICATED (fatal hypotension); (3) DIURETICS CONTRAINDICATED; (4) Higher mortality if untreated. V4R is the most sensitive: ST elevation ≥1mm in V4R = RV MI until proven otherwise. Additionally: posterior leads (V7-V9) should be considered if V1-V3 show tall R waves or ST depression, suggesting concurrent posterior STEMI (posterior STEMI accompanies inferior STEMI in 15-20% of cases).'
+  },
+  {
+    qid:'CP3', qtype:'mcq', exam:'CCT',
+    stem:'<span class="carry-badge">CARRY POOL</span> A patient with known hypertension has an ECG with <strong>voltage criteria for LVH (SV1 + RV5 = 38mm) but no ST/T wave changes</strong>. The patient now reports sudden onset of chest pain and a new ECG shows <strong>new ST depression in V5-V6</strong>. How should this new finding be interpreted?',
+    opts:[
+      {id:'a',text:'Expected — LVH causes ST/T changes that come and go; this is not ischemia and can be safely monitored without further workup; in reality, any new ST change compared to a prior ECG in LVH represents a potentially ischemic deviation from the patient\'s known baseline'},
+      {id:'b',text:'LVH strain pattern appearing for the first time — a new ST change compared to baseline, even in LVH, requires urgent evaluation for acute ischemia; the previous ECG without ST changes is the critical comparison'},
+      {id:'c',text:'Artifact — ST depression is always artifact in LVH and can be ignored; in reality, new ST depression in V5-V6 in a patient with chest pain must be evaluated for ischemia, as artifact does not produce new reproducible ST changes'},
+      {id:'d',text:'Normal aging change — ST depression in V5-V6 is expected in patients with LVH and age over 65; while chronic strain-related ST depression can be a stable finding in LVH, a new change from a previously established baseline cannot be attributed to aging alone'}
+    ],
+    correct:'b',
+    explain:'The critical teaching: "NEW vs KNOWN." In LVH, ST/T abnormalities (strain pattern) are common — but they should be stable and chronic. When a NEW change appears on background LVH, it requires the same urgent evaluation as a new change on a normal ECG. The comparison ECG is essential: Patient A: LVH + ST depression V5-V6 on old ECG (chronic strain) = not acute. Patient B: LVH + NO ST depression on old ECG, NOW has ST depression V5-V6 with chest pain = acute ischemia until proven otherwise. Protocol: (1) Compare with ALL previous ECGs; (2) Document "new compared to [date]"; (3) Treat as potentially acute if new + symptoms; (4) Serial ECGs every 15-30 minutes; (5) Notify physician immediately.'
+  },
+  {
+    qid:'CP4', qtype:'mcq', exam:'BOTH',
+    stem:'<span class="carry-badge">CARRY POOL</span> A 58-year-old male presents with palpitations and near-syncope. His ECG shows <strong>a short PR interval (100ms), wide QRS, delta wave at the QRS onset, and ST depression in V4-V6</strong>. This pattern indicates:',
+    opts:[
+      {id:'a',text:'Wolff-Parkinson-White (WPW) syndrome — the short PR + delta wave + wide QRS is the classic pre-excitation triad; the ST depression is a secondary repolarization change from ventricular pre-excitation, NOT ischemia'},
+      {id:'b',text:'First degree AV block with LBBB — common in older males; first-degree AV block prolongs the PR interval beyond 200 ms, whereas this PR is short (100 ms), as seen in WPW; LBBB widens the QRS with a specific morphology distinct from the delta wave of pre-excitation'},
+      {id:'c',text:'Normal variant — short PR intervals are genetic and have no clinical significance in otherwise healthy people; in reality, a short PR with a delta wave and wide QRS is not a normal variant and always represents pre-excitation requiring electrophysiological evaluation'},
+      {id:'d',text:'Acute anterior STEMI — short PR is a known feature of STEMI with vagal activation; STEMI produces ST elevation and hyperacute T waves, not a delta wave; the combination of short PR, delta wave, and wide QRS specifically identifies pre-excitation syndrome regardless of presenting symptoms'}
+    ],
+    correct:'a',
+    explain:'WPW (Wolff-Parkinson-White) Pre-Excitation Triad: 1. SHORT PR INTERVAL (<120ms) — bypass tract conducts faster than AV node. 2. DELTA WAVE — slurred initial deflection of QRS (ventricular pre-excitation through accessory pathway). 3. WIDE QRS (>120ms) — fusion of normal conduction + accessory pathway conduction. 4. SECONDARY ST/T changes — ST depression and T inversions are SECONDARY to abnormal depolarization, NOT ischemia (similar to LBBB strain). Clinical significance: (1) RISK: WPW can conduct AF at extremely fast rates (accessory pathway has no AV nodal rate-limiting) → ventricular rates 200-300 bpm → VF; (2) NEVER use AV nodal blocking agents (adenosine, diltiazem, verapamil, digoxin) in WPW + AF — will preferentially conduct through accessory pathway → VF; (3) TREATMENT: procainamide (IV) for WPW + AF with rapid response; catheter ablation is curative. The monitoring technician must recognize WPW to prevent potentially fatal medication errors.'
+  }
+];
+
+// ── STATE ──
+let PATIENTS = [];
+let shuffledQuestions = {};
+let db = null;
+let currentPatientIdx = 0;
+let answers = {};
+let submitted = false;
+
+// ── INIT SHUFFLE ──
+function initShuffle() {
+  PATIENTS = shuffle(PATIENTS_RAW).map(pt => {
+    const qs = shuffle(pt.questions).map(q => {
+      const shOpts = shuffle(q.opts);
+      shuffledQuestions[q.qid] = shOpts;
+      return { ...q, opts: shOpts };
+    });
+    return { ...pt, questions: qs };
+  });
+}
+
+// ── DB ENGINE ──
+async function initDB() {
+  try {
+    const d = await claude.use('db');
+    db = d;
+    if (db) {
+      const doc = await db.collection('assessments').doc('w10q1_latest').get().catch(() => null);
+      if (doc && doc.exists) {
+        const data = doc.data();
+        if (data && data.answers) answers = data.answers;
+      }
+    }
+  } catch(e) { db = null; }
+  if (db) await loadCarryForward();
+  renderWard();
+  showWard();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').hidden = false;
+}
+
+async function loadCarryForward() {
+  if (!db) return;
+  try {
+    const snap = await db.collection('carry_forward').get().catch(() => null);
+    if (!snap) return;
+    // carry pool questions are always shown
+  } catch(e) {}
+}
+
+async function saveDB() {
+  if (!db) return;
+  try {
+    await db.collection('assessments').doc('w10q1_latest').set({ answers, ts: Date.now() });
+  } catch(e) {}
+}
+
+async function saveResult(pct, correct, total) {
+  if (!db) return;
+  try {
+    const ref = db.collection('assessments').doc('w10q1');
+    const existing = await ref.get().catch(() => null);
+    const prev = existing && existing.exists ? existing.data() : null;
+    const best = prev && prev.best_pct != null ? Math.max(prev.best_pct, pct) : pct;
+    await ref.set({
+      last_pct: pct, best_pct: best, last_correct: correct, last_total: total,
+      attempts: ((prev && prev.attempts) || 0) + 1, updated_at: Date.now()
+    });
+    const allQs = PATIENTS_RAW.flatMap(p => p.questions);
+    for (const q of allQs) {
+      if (answers[q.qid] !== q.correct) {
+        const tRef = db.collection('carry_forward').doc(q.qid);
+        const tDoc = await tRef.get().catch(() => null);
+        const prev_consec = (tDoc && tDoc.exists && tDoc.data().consecutive_correct) || 0;
+        await tRef.set({ qid: q.qid, consecutive_correct: 0, cleared: false });
+      } else {
+        const tRef = db.collection('carry_forward').doc(q.qid);
+        const tDoc = await tRef.get().catch(() => null);
+        if (tDoc && tDoc.exists) {
+          const newConsec = ((tDoc.data() && tDoc.data().consecutive_correct) || 0) + 1;
+          if (newConsec >= 2) { await tRef.delete().catch(() => {}); }
+          else { await tRef.set({ qid: q.qid, consecutive_correct: newConsec, cleared: false }); }
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+function scaleScore(pct) { return Math.round(100 + (pct / 100) * 800); }
+
+// ── SVG GENERATORS ──
+function svgWrap(path, w=700, h=80) {
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="display:block">${path}</svg>`;
+}
+
+function genInferiorSTEMI() {
+  let p = '';
+  p += `<line x1="0" y1="40" x2="700" y2="40" stroke="#1a3a1a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="70" stroke="#0f2a0f" stroke-width="0.3"/>`;
+  const beats=[80,210,340,470,600];
+  beats.forEach(bx=>{
+    p+=`<path d="M${bx},40 Q${bx+10},32 ${bx+20},40" stroke="#4ade80" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="40" x2="${bx+30}" y2="40" stroke="#4ade80" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+30},40 L${bx+34},46 L${bx+37},18 L${bx+41},40" stroke="#4ade80" stroke-width="2" fill="none"/>`;
+    p+=`<path d="M${bx+41},40 L${bx+44},31 L${bx+52},31 L${bx+58},40" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<path d="M${bx+58},40 Q${bx+67},24 ${bx+76},40" stroke="#f87171" stroke-width="2" fill="none"/>`;
+    p+=`<line x1="${bx+76}" y1="40" x2="${bx+100}" y2="40" stroke="#4ade80" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#f87171" font-size="9" font-family="monospace" font-weight="bold">↑ ST — II, III, aVF | ↓ ST — I, aVL (Reciprocal)</text>`;
+  return svgWrap(p);
+}
+
+function genAnteriorSTEMI() {
+  let p='';
+  p+=`<line x1="0" y1="42" x2="700" y2="42" stroke="#1a2a3a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="72" stroke="#0f1a2a" stroke-width="0.3"/>`;
+  const beats=[70,200,330,460,590];
+  beats.forEach(bx=>{
+    p+=`<path d="M${bx},42 Q${bx+10},35 ${bx+20},42" stroke="#93c5fd" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="42" x2="${bx+28}" y2="42" stroke="#93c5fd" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+28},42 L${bx+32},52 L${bx+36},16 L${bx+42},55 L${bx+48},42" stroke="#93c5fd" stroke-width="2" fill="none"/>`;
+    p+=`<path d="M${bx+48},42 L${bx+52},30 L${bx+60},29 L${bx+65},42" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<path d="M${bx+65},42 Q${bx+73},26 ${bx+82},42" stroke="#f87171" stroke-width="2" fill="none"/>`;
+    p+=`<line x1="${bx+82}" y1="42" x2="${bx+105}" y2="42" stroke="#93c5fd" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#f87171" font-size="9" font-family="monospace" font-weight="bold">LBBB + Concordant STE V3 ≥1mm — SGARBOSSA #1</text>`;
+  return svgWrap(p);
+}
+
+function genWellens() {
+  let p='';
+  p+=`<line x1="0" y1="42" x2="700" y2="42" stroke="#1a1a2a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="72" stroke="#0f0f1a" stroke-width="0.3"/>`;
+  const beats=[70,200,330,460,590];
+  beats.forEach(bx=>{
+    p+=`<path d="M${bx},42 Q${bx+10},36 ${bx+20},42" stroke="#c084fc" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="42" x2="${bx+28}" y2="42" stroke="#c084fc" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+28},42 L${bx+30},48 L${bx+34},16 L${bx+37},42" stroke="#c084fc" stroke-width="2" fill="none"/>`;
+    p+=`<line x1="${bx+37}" y1="42" x2="${bx+42}" y2="42" stroke="#c084fc" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+42},42 Q${bx+48},42 ${bx+52},56 Q${bx+56},68 ${bx+62},56 Q${bx+66},42 ${bx+72},42" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<line x1="${bx+72}" y1="42" x2="${bx+100}" y2="42" stroke="#c084fc" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#f87171" font-size="9" font-family="monospace" font-weight="bold">WELLENS TYPE B — Deep Symmetric T Inversions V2-V4 (Pain-free!)</text>`;
+  return svgWrap(p);
+}
+
+function genDeWinter() {
+  let p='';
+  p+=`<line x1="0" y1="42" x2="700" y2="42" stroke="#1a1a1a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="72" stroke="#111" stroke-width="0.3"/>`;
+  const beats=[70,200,330,460,590];
+  beats.forEach(bx=>{
+    p+=`<path d="M${bx},42 Q${bx+10},36 ${bx+20},42" stroke="#fbbf24" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="42" x2="${bx+28}" y2="42" stroke="#fbbf24" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+28},42 L${bx+30},48 L${bx+34},16 L${bx+37},42" stroke="#fbbf24" stroke-width="2" fill="none"/>`;
+    p+=`<path d="M${bx+37},42 L${bx+42},50" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<path d="M${bx+42},50 Q${bx+50},14 ${bx+62},42" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<line x1="${bx+62}" y1="42" x2="${bx+100}" y2="42" stroke="#fbbf24" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#f87171" font-size="9" font-family="monospace" font-weight="bold">de WINTER — Upsloping ST↓ at J-point + Tall Positive T waves V1-V6</text>`;
+  return svgWrap(p);
+}
+
+function genBrugada() {
+  let p='';
+  p+=`<line x1="0" y1="44" x2="700" y2="44" stroke="#1a0a1a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="74" stroke="#120812" stroke-width="0.3"/>`;
+  const beats=[70,200,330,460,590];
+  beats.forEach(bx=>{
+    p+=`<path d="M${bx},44 Q${bx+10},38 ${bx+20},44" stroke="#c084fc" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="44" x2="${bx+28}" y2="44" stroke="#c084fc" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+28},44 L${bx+30},50 L${bx+34},18 L${bx+38},44 L${bx+41},36 L${bx+44},44" stroke="#c084fc" stroke-width="2" fill="none"/>`;
+    p+=`<path d="M${bx+44},36 Q${bx+48},24 ${bx+56},44" stroke="#f87171" stroke-width="2.5" fill="none"/>`;
+    p+=`<path d="M${bx+56},44 Q${bx+62},52 ${bx+68},44" stroke="#f87171" stroke-width="2" fill="none"/>`;
+    p+=`<line x1="${bx+68}" y1="44" x2="${bx+100}" y2="44" stroke="#c084fc" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#f87171" font-size="9" font-family="monospace" font-weight="bold">BRUGADA TYPE 1 — Coved STE ≥2mm V1-V2 + Inverted T (SCN5A channel)</text>`;
+  return svgWrap(p);
+}
+
+function genPericarditisMimic() {
+  let p='';
+  p+=`<line x1="0" y1="42" x2="700" y2="42" stroke="#1a1a0a" stroke-width="0.5"/>`;
+  for(let x=0;x<700;x+=35) p+=`<line x1="${x}" y1="10" x2="${x}" y2="72" stroke="#111108" stroke-width="0.3"/>`;
+  const beats=[70,200,330,460,590];
+  beats.forEach(bx=>{
+    p+=`<line x1="${bx}" y1="42" x2="${bx+10}" y2="42" stroke="#86efac" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+10},42 Q${bx+15},36 ${bx+20},45" stroke="#86efac" stroke-width="1.5" fill="none"/>`;
+    p+=`<line x1="${bx+20}" y1="45" x2="${bx+28}" y2="45" stroke="#86efac" stroke-width="1.5"/>`;
+    p+=`<path d="M${bx+28},45 L${bx+30},50 L${bx+34},16 L${bx+37},45" stroke="#86efac" stroke-width="2" fill="none"/>`;
+    p+=`<path d="M${bx+37},45 Q${bx+45},36 ${bx+54},40 Q${bx+58},36 ${bx+62},45" stroke="#fbbf24" stroke-width="2.5" fill="none"/>`;
+    p+=`<path d="M${bx+62},45 Q${bx+69},28 ${bx+76},45" stroke="#fbbf24" stroke-width="2" fill="none"/>`;
+    p+=`<line x1="${bx+76}" y1="45" x2="${bx+100}" y2="45" stroke="#86efac" stroke-width="1.5"/>`;
+  });
+  p+=`<text x="12" y="20" fill="#fbbf24" font-size="9" font-family="monospace" font-weight="bold">PERICARDITIS — Saddle/Concave STE (diffuse) + PR Depression</text>`;
+  return svgWrap(p);
+}
+
+function genStrip(type) {
+  switch(type) {
+    case 'inferiorSTEMI': return genInferiorSTEMI();
+    case 'anteriorSTEMI': return genAnteriorSTEMI();
+    case 'wellens': return genWellens();
+    case 'deWinter': return genDeWinter();
+    case 'brugada': return genBrugada();
+    case 'pericarditisMimic': return genPericarditisMimic();
+    default: return svgWrap(`<text x="10" y="45" fill="#8b949e" font-size="12">ECG Strip</text>`);
+  }
+}
+
+// ── RENDER WARD ──
+function renderWard() {
+  const grid = document.getElementById('ward-grid');
+  grid.innerHTML = '';
+  PATIENTS.forEach((pt, idx) => {
+    const answered = pt.questions.filter(q => answers[q.qid] !== undefined).length;
+    const done = answered === pt.questions.length;
+    const card = document.createElement('div');
+    card.className = `ward-card${done ? ' done' : ''}`;
+    card.onclick = () => goToPatient(idx);
+    card.innerHTML = `
+      <div class="wc-id">${pt.id}</div>
+      <div class="wc-name">${pt.name}</div>
+      <div class="wc-demo">${pt.age}${pt.sex} · Room ${idx+1}</div>
+      <!-- dx hidden -->
+      <div class="wc-strip">${genStrip(pt.stripType)}</div>
+      <div class="wc-qs"><span>${answered}/${pt.questions.length}</span> questions answered</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showWard() {
+  document.getElementById('ward-view').style.display = 'block';
+  document.getElementById('patient-view').style.display = 'none';
+  document.getElementById('results-view').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'none';
+  renderWard();
+  updateProgress();
+}
+
+function goToPatient(idx) {
+  currentPatientIdx = idx;
+  document.getElementById('ward-view').style.display = 'none';
+  document.getElementById('patient-view').style.display = 'block';
+  document.getElementById('results-view').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'flex';
+  renderPatient(idx);
+}
+
+function renderPatient(idx) {
+  const pt = PATIENTS[idx];
+  document.getElementById('pt-id-label').textContent = pt.id;
+  document.getElementById('pt-name-label').textContent = pt.name;
+  document.getElementById('pt-demo-label').textContent = `${pt.age}${pt.sex}`;
+  document.getElementById('pt-dx-badge').textContent = '';
+  document.getElementById('strip-rhythm-label').textContent = pt.stripLabel;
+
+  const svg = document.getElementById('strip-svg');
+  svg.innerHTML = '';
+  const stripHtml = genStrip(pt.stripType);
+  const tmp = document.createElement('div');
+  tmp.innerHTML = stripHtml;
+  const svgEl = tmp.querySelector('svg');
+  if (svgEl) { while (svgEl.firstChild) svg.appendChild(svgEl.firstChild); }
+
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+
+  pt.questions.forEach((q, qi) => {
+    const qcard = document.createElement('div');
+    qcard.className = 'q-card';
+    const tagMap = {
+      CRAT: '<span class="q-tag tag-crat">[CRAT]</span>',
+      CCT: '<span class="q-tag tag-cct">[CCT]</span>',
+      BOTH: '<span class="q-tag tag-both">[BOTH]</span>'
+    };
+    const tagHtml = tagMap[q.exam] || '';
+    const shOpts = shuffledQuestions[q.qid] || q.opts;
+    const optsHtml = shOpts.map((o, oi) => {
+      const sel = answers[q.qid] === o.id ? 'selected' : '';
+      let correctCls = '';
+      let wrongCls = '';
+      if (submitted) {
+        if (o.id === q.correct) correctCls = 'correct-reveal';
+        else if (answers[q.qid] === o.id && o.id !== q.correct) wrongCls = 'wrong-reveal';
+      }
+      return `<div class="opt ${sel} ${correctCls} ${wrongCls}" onclick="selectOpt('${q.qid}','${o.id}')">
+        <div class="opt-letter">${letters[oi]}</div>
+        <div class="opt-text">${o.text}</div>
+      </div>`;
+    }).join('');
+
+    const explainDisplay = submitted ? 'block' : 'none';
+    qcard.innerHTML = `
+      <div class="q-top">
+        <div class="q-num">Q${idx*6+qi+1} · Patient ${idx+1}/${PATIENTS.length}</div>
+        <div class="q-tags">${tagHtml}</div>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="opts" id="opts-${q.qid}">${optsHtml}</div>
+      <div class="explain-box" id="exp-${q.qid}" style="display:${explainDisplay}">${q.explain}</div>
+    `;
+    container.appendChild(qcard);
+  });
+
+  updateNav(idx);
+  updateProgress();
+}
+
+function selectOpt(qid, optId) {
+  if (submitted) return;
+  answers[qid] = optId;
+  saveDB();
+  const optsWrap = document.getElementById('opts-' + qid);
+  if (!optsWrap) return;
+  const opts = optsWrap.querySelectorAll('.opt');
+  const shOpts = shuffledQuestions[qid];
+  opts.forEach((o, i) => {
+    const thisId = shOpts ? shOpts[i].id : null;
+    const isSel = thisId === optId;
+    o.classList.toggle('selected', isSel);
+    const ltr = o.querySelector('.opt-letter');
+    if (ltr) {
+      ltr.style.background = isSel ? 'var(--accent)' : '';
+      ltr.style.borderColor = isSel ? 'var(--accent)' : '';
+      ltr.style.color = isSel ? '#000' : '';
+    }
+  });
+  updateNav(currentPatientIdx);
+  updateProgress();
+}
+
+function updateNav(idx) {
+  const pt = PATIENTS[idx];
+  const answered = pt.questions.filter(q => answers[q.qid] !== undefined).length;
+  document.getElementById('nav-pt-label').textContent = `Patient ${idx+1} of ${PATIENTS.length}`;
+  document.getElementById('nav-answered').textContent = `${answered}/${pt.questions.length} answered`;
+
+  const prev = document.getElementById('btn-prev');
+  prev.style.opacity = idx === 0 ? '0.3' : '1';
+  prev.disabled = idx === 0;
+
+  const next = document.getElementById('btn-next');
+  const allAnswered = PATIENTS.every(p => p.questions.every(q => answers[q.qid] !== undefined));
+  if (idx === PATIENTS.length - 1 && allAnswered) {
+    next.textContent = '✓ Submit';
+    next.className = 'nav-btn nav-submit';
+    next.onclick = submitExam;
+  } else if (idx === PATIENTS.length - 1) {
+    next.textContent = 'Submit →';
+    next.className = 'nav-btn nav-next';
+    next.onclick = submitExam;
+  } else {
+    next.textContent = 'Next →';
+    next.className = 'nav-btn nav-next';
+    next.onclick = nextPatient;
+  }
+}
+
+function prevPatient() { if (currentPatientIdx > 0) goToPatient(currentPatientIdx - 1); }
+function nextPatient() { if (currentPatientIdx < PATIENTS.length - 1) goToPatient(currentPatientIdx + 1); }
+
+function updateProgress() {
+  const all = PATIENTS.flatMap(p => p.questions);
+  const answered = all.filter(q => answers[q.qid] !== undefined).length;
+  const total = all.length;
+  document.getElementById('hdr-answered').textContent = answered;
+  document.getElementById('hdr-sub').textContent = `${answered}/${total} Answered`;
+  document.getElementById('prog-bar').style.width = `${(answered / total) * 100}%`;
+}
+
+function submitExam() {
+  submitted = true;
+  const allQs = PATIENTS_RAW.flatMap(p => p.questions);
+  let correct = 0;
+  allQs.forEach(q => { if (answers[q.qid] === q.correct) correct++; });
+  const total = allQs.length;
+  const pct = Math.round((correct / total) * 100);
+  const scaled = scaleScore(pct);
+
+  saveResult(pct, correct, total);
+
+  document.getElementById('ward-view').style.display = 'none';
+  document.getElementById('patient-view').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'none';
+  document.getElementById('results-view').style.display = 'block';
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-pct').style.color = pct>=80 ? 'var(--green)' : pct>=65 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('res-scaled').textContent = `Scaled Score: ${scaled} / 900`;
+  const grade = pct>=90 ? 'Expert' : pct>=80 ? 'Proficient' : pct>=65 ? 'Developing' : 'Needs Review';
+  document.getElementById('res-grade').textContent = grade;
+  document.getElementById('res-grade').style.color = pct>=80 ? 'var(--green)' : pct>=65 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('res-label').textContent = pct>=80 ? 'Ready for CRAT/CCT Examination' : 'Continue studying and retry';
+  document.getElementById('rb-correct').textContent = correct;
+  document.getElementById('rb-wrong').textContent = total - correct;
+  document.getElementById('rb-total').textContent = total;
+
+  const container = document.getElementById('pt-results-container');
+  container.innerHTML = '';
+  PATIENTS_RAW.forEach((pt, pi) => {
+    const ptCorrect = pt.questions.filter(q => answers[q.qid] === q.correct).length;
+    const ptPct = Math.round((ptCorrect / pt.questions.length) * 100);
+    const card = document.createElement('div');
+    card.className = 'pt-result-card';
+    const color = ptPct>=80 ? 'var(--green)' : ptPct>=65 ? 'var(--yellow)' : 'var(--red)';
+    let rows = pt.questions.map(q => {
+      const isCorrect = answers[q.qid] === q.correct;
+      const shOpts = shuffledQuestions[q.qid] || q.opts;
+      const yourOptObj = shOpts.find(o => o.id === answers[q.qid]);
+      const yourText = yourOptObj ? yourOptObj.text.substring(0, 70) + '…' : '(unanswered)';
+      return `<div class="q-result-row">
+        <div class="qr-icon">${isCorrect ? '✅' : '❌'}</div>
+        <div style="flex:1">
+          <div class="qr-stem">${q.stem.replace(/<[^>]+>/g,'').substring(0,90)}…</div>
+          <div class="qr-answer ${isCorrect ? 'qr-correct' : 'qr-wrong'}">
+            ${isCorrect ? '✓ Correct' : '✗ Your answer: ' + yourText}
+          </div>
+          ${!isCorrect ? `<div class="qr-explain">${q.explain.substring(0,200)}…</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="pt-result-header">
+        <div class="pt-result-name">${pt.name}</div>
+        <div class="pt-result-score" style="color:${color}">${ptCorrect}/${pt.questions.length} (${ptPct}%)</div>
+      </div>
+      ${rows}
+    `;
+    container.appendChild(card);
+  });
+}
+
+async function restartExam() {
+  answers = {};
+  shuffledQuestions = {};
+  submitted = false;
+  await saveDB();
+  initShuffle();
+  showWard();
+}
+
+// ── BOOT ──
+initShuffle();
+document.addEventListener('DOMContentLoaded', () => {
+  initDB().catch(() => {
+    renderWard();
+    showWard();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').hidden = false;
+  });
+});
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>

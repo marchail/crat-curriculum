@@ -1,0 +1,1130 @@
+<title>Ambulatory Monitoring — Patient Ward</title>
+<style>
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3350;
+    --accent:#4f8ef7;--accent2:#34c97a;--warn:#f7a84f;--danger:#f75f5f;
+    --teal:#2ec4c4;--purple:#9370db;--text:#e8eaf0;--text2:#9ba3c0;--tag-bg:#1e2440;
+  }
+  @media(prefers-color-scheme:light){:root{--bg:#f4f6fb;--surface:#fff;--surface2:#eef1f8;--border:#d0d6e8;--text:#1a1d27;--text2:#5a6080;--tag-bg:#e8ecf7;color-scheme:light}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.6;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+
+  .ward-header{background:linear-gradient(135deg,#1a1d27 0%,#0f1620 100%);border-bottom:2px solid var(--border);padding:20px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .ward-icon{width:48px;height:48px;background:linear-gradient(135deg,#1a3a4a,#2ec4c4);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .ward-title h1{font-size:1.3rem;font-weight:700;color:#e8eaf0}
+  .ward-title p{font-size:0.82rem;color:#9ba3c0;margin-top:2px}
+  .exam-tags{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{padding:4px 12px;border-radius:20px;font-size:0.72rem;font-weight:700;letter-spacing:0.05em}
+  .tag-cct{background:rgba(52,201,122,.15);color:#34c97a;border:1px solid rgba(52,201,122,.3)}
+  .tag-crat{background:rgba(79,142,247,.15);color:#4f8ef7;border:1px solid rgba(79,142,247,.3)}
+
+  /* Adaptive score bar */
+  .adapt-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .adapt-score-wrap{display:flex;align-items:center;gap:10px;font-size:0.82rem}
+  .adapt-score-label{color:var(--text2)}
+  .adapt-score-val{font-weight:800;font-size:1.05rem;color:var(--accent2)}
+  .adapt-topic-badges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .topic-badge{font-size:0.7rem;padding:3px 9px;border-radius:10px;font-weight:700;cursor:default}
+  .tb-ok{background:rgba(52,201,122,.12);color:var(--accent2);border:1px solid rgba(52,201,122,.25)}
+  .tb-miss{background:rgba(247,95,95,.12);color:var(--danger);border:1px solid rgba(247,95,95,.25)}
+  .tb-new{background:rgba(247,168,79,.12);color:var(--warn);border:1px solid rgba(247,168,79,.25)}
+
+  .week-nav{background:var(--surface);padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);align-items:center}
+  .week-btn{padding:5px 13px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);color:var(--text2);cursor:pointer;font-size:0.78rem;font-weight:600;transition:all .2s}
+  .week-btn:hover,.week-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+  .main{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 200px)}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:18px;overflow-y:auto}
+  .content{padding:22px 28px;overflow-y:auto}
+
+  .patient-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+  .patient-card:hover{border-color:var(--teal)}
+  .patient-card.active{border-color:var(--teal);background:rgba(46,196,196,.07)}
+  .patient-name{font-weight:700;font-size:0.9rem;margin-bottom:2px}
+  .patient-meta{font-size:0.75rem;color:var(--text2);margin-bottom:6px}
+  .patient-tags{display:flex;gap:4px;flex-wrap:wrap}
+  .ptag{font-size:0.68rem;padding:2px 7px;border-radius:10px;font-weight:600}
+  .ptag-holter{background:rgba(46,196,196,.15);color:var(--teal)}
+  .ptag-event{background:rgba(147,112,219,.15);color:var(--purple)}
+  .ptag-tele{background:rgba(52,201,122,.15);color:var(--accent2)}
+  .ptag-warn{background:rgba(247,168,79,.15);color:var(--warn)}
+
+  /* Weakness tracker in sidebar */
+  .weakness-panel{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+  .weakness-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:10px}
+  .weakness-item{background:rgba(247,95,95,.08);border:1px solid rgba(247,95,95,.2);border-radius:7px;padding:8px 10px;margin-bottom:6px;font-size:0.77rem}
+  .weakness-item-topic{font-weight:700;color:var(--danger);margin-bottom:3px}
+  .weakness-item-count{color:var(--text2);font-size:0.72rem}
+  .weakness-empty{font-size:0.8rem;color:var(--accent2);padding:8px 0}
+
+  .section-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .section-title{font-size:1.1rem;font-weight:700}
+  .section-week{font-size:0.72rem;color:var(--text2);background:var(--tag-bg);padding:3px 10px;border-radius:10px}
+
+  .info-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .info-box-title{font-weight:700;font-size:0.86rem;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .info-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(46,51,80,.4);font-size:0.83rem;gap:12px}
+  .info-row:last-child{border-bottom:none}
+  .info-label{color:var(--text2);flex-shrink:0;min-width:150px}
+  .info-val{color:var(--text);font-weight:500;text-align:right}
+  .highlight{color:var(--teal);font-weight:700}
+  .warn-hl{color:var(--warn);font-weight:700}
+
+  .compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .compare-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .compare-card-title{font-weight:700;font-size:0.85rem;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:7px}
+  .compare-card-title.holter{color:var(--teal)}.compare-card-title.event{color:var(--purple)}.compare-card-title.tele{color:var(--accent2)}
+  .compare-row{font-size:0.78rem;padding:4px 0;border-bottom:1px solid rgba(46,51,80,.35);display:flex;gap:6px;align-items:flex-start}
+  .compare-row:last-child{border-bottom:none}
+  .compare-row-label{color:var(--text2);min-width:68px;flex-shrink:0}
+
+  .narrative{background:var(--surface2);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:18px;font-size:0.88rem;line-height:1.7}
+  .narrative strong{color:var(--teal)}
+
+  .step-list{margin-bottom:18px}
+  .step-item{display:flex;gap:12px;margin-bottom:9px;align-items:flex-start}
+  .step-num{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#0f1117;font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .step-num.warn{background:var(--warn)}
+  .step-body{font-size:0.86rem;line-height:1.6}
+  .step-body strong{color:var(--teal)}
+
+  .checklist{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .checklist-title{font-weight:700;font-size:0.86rem;color:var(--teal);margin-bottom:10px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(46,51,80,.35);font-size:0.82rem}
+  .check-item:last-child{border-bottom:none}
+  .check-box{width:16px;height:16px;border:2px solid var(--teal);border-radius:3px;flex-shrink:0;margin-top:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .check-box.checked{background:var(--teal)}
+  .check-box.checked::after{content:'✓';color:#0f1117;font-size:0.63rem;font-weight:900}
+
+  .quiz-section{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
+  .quiz-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .quiz-title{font-weight:700;font-size:0.92rem}
+  .quiz-week-tag{font-size:0.7rem;padding:2px 8px;border-radius:8px;font-weight:600;margin-left:auto}
+  .quiz-week-tag.cct{background:rgba(52,201,122,.15);color:var(--accent2)}
+  .quiz-week-tag.both{background:rgba(46,196,196,.15);color:var(--teal)}
+
+  .question-block{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .question-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .q-week{font-size:0.7rem;color:var(--text2);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+  .q-stem{font-size:0.88rem;font-weight:600;margin-bottom:11px;line-height:1.5}
+  .options{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+  .option{padding:8px 11px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);cursor:pointer;font-size:0.83rem;transition:all .2s;display:flex;gap:9px;align-items:flex-start}
+  .option:hover{border-color:var(--teal)}
+  .option.selected{border-color:var(--teal);background:rgba(46,196,196,.09)}
+  .option.correct{border-color:var(--accent2);background:rgba(52,201,122,.1);color:var(--accent2)}
+  .option.incorrect{border-color:var(--danger);background:rgba(247,95,95,.08);color:var(--danger)}
+  .option.disabled{pointer-events:none}
+  .opt-letter{font-weight:700;min-width:17px;flex-shrink:0}
+
+  /* Explanation: has two layers — wrong-answer (shown when wrong) + correct reasoning (always shown) */
+  .explanation{border-radius:7px;padding:11px 13px;font-size:0.82rem;line-height:1.65;display:none;margin-top:6px}
+  .explanation.show{display:block}
+  .exp-wrong{background:rgba(247,95,95,.08);border:1px solid rgba(247,95,95,.25);border-radius:5px;padding:9px 11px;margin-bottom:8px;font-size:0.81rem}
+  .exp-wrong-label{color:var(--danger);font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .exp-correct{background:rgba(52,201,122,.08);border:1px solid rgba(52,201,122,.22);border-radius:5px;padding:9px 11px}
+  .exp-correct-label{color:var(--accent2);font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+
+  /* Replacement question */
+  .replacement-block{margin-top:14px;border:1px solid var(--warn);border-radius:8px;overflow:hidden}
+  .replacement-header{background:rgba(247,168,79,.1);padding:9px 13px;font-size:0.78rem;font-weight:700;color:var(--warn);display:flex;align-items:center;gap:7px}
+  .replacement-body{padding:14px}
+  .replacement-loading{padding:14px;font-size:0.82rem;color:var(--text2);display:flex;align-items:center;gap:8px}
+  .spin{display:inline-block;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .submit-btn{padding:7px 18px;background:var(--teal);color:#0f1117;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.83rem;transition:opacity .2s}
+  .submit-btn:hover{opacity:.85}
+  .submit-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* Session summary modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-bg.hidden{display:none}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:540px;width:100%;max-height:80vh;overflow-y:auto}
+  .modal-title{font-size:1.15rem;font-weight:800;margin-bottom:4px}
+  .modal-sub{font-size:0.82rem;color:var(--text2);margin-bottom:20px}
+  .modal-topic-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:0.85rem}
+  .modal-topic-row:last-child{border-bottom:none}
+  .modal-topic-name{font-weight:600}
+  .modal-topic-status{font-size:0.78rem;padding:3px 10px;border-radius:10px;font-weight:700}
+  .mts-pass{background:rgba(52,201,122,.15);color:var(--accent2)}
+  .mts-weak{background:rgba(247,95,95,.12);color:var(--danger)}
+  .modal-cta{margin-top:20px;text-align:center}
+  .modal-cta button{padding:9px 24px;background:var(--teal);color:#0f1117;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-size:0.88rem}
+  .modal-score-big{font-size:2rem;font-weight:900;color:var(--accent2);margin-bottom:4px}
+
+  .hidden{display:none!important}
+
+  @media(max-width:900px){.compare-grid{grid-template-columns:1fr}}
+  @media(max-width:768px){.main{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--border)}}
+</style>
+
+<div class="ward-header">
+  <div class="ward-icon">📡</div>
+  <div class="ward-title">
+    <h1>Ambulatory Monitoring — Patient Ward</h1>
+    <p>Holter · Event Monitors · Telemetry · MCT · Signal QC · Adaptive Engine</p>
+  </div>
+  <div class="exam-tags">
+    <span class="tag tag-cct">CCT 4%</span>
+    <span class="tag tag-crat">CRAT Support</span>
+  </div>
+</div>
+
+<div class="adapt-bar">
+  <div class="adapt-score-wrap">
+    <span class="adapt-score-label">Session Score:</span>
+    <span class="adapt-score-val" id="session-score">—</span>
+  </div>
+  <div class="adapt-score-wrap">
+    <span class="adapt-score-label">Topics Mastered:</span>
+    <span class="adapt-score-val" id="topics-mastered" style="color:var(--teal)">0 / 7</span>
+  </div>
+  <div class="adapt-topic-badges" id="topic-badges"></div>
+  <button onclick="showSummary()" style="margin-left:8px;padding:5px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);cursor:pointer;font-size:0.78rem;font-weight:600">📊 Review</button>
+</div>
+
+<div class="week-nav">
+  <span style="font-size:0.76rem;color:var(--text2);margin-right:4px">WEEK:</span>
+  <button class="week-btn active">All Content</button>
+  <button class="week-btn">W7 — Holter Basics</button>
+  <button class="week-btn">W8 — Event Monitors</button>
+  <button class="week-btn">W9 — Telemetry</button>
+  <button class="week-btn">W10 — Monitor Comparison</button>
+  <button class="week-btn">W11 — Integration</button>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Patient Cases</div>
+
+    <div class="patient-card active" onclick="selectPatient('p1')">
+      <div class="patient-name">Ms. L. Vance, 44F</div>
+      <div class="patient-meta">24-hour Holter · Palpitations during exercise</div>
+      <div class="patient-tags"><span class="ptag ptag-holter">Holter</span><span class="ptag ptag-holter">Lead placement</span></div>
+    </div>
+    <div class="patient-card" onclick="selectPatient('p2')">
+      <div class="patient-name">Mr. C. Abramowitz, 69M</div>
+      <div class="patient-meta">30-day event monitor · Episodic dizziness</div>
+      <div class="patient-tags"><span class="ptag ptag-event">Event monitor</span><span class="ptag ptag-event">Auto-trigger</span></div>
+    </div>
+    <div class="patient-card" onclick="selectPatient('p3')">
+      <div class="patient-name">Mrs. B. Ikenna, 77F</div>
+      <div class="patient-meta">Telemetry monitoring · Post-ablation</div>
+      <div class="patient-tags"><span class="ptag ptag-tele">Telemetry</span><span class="ptag ptag-warn">Alarm fatigue</span></div>
+    </div>
+    <div class="patient-card" onclick="selectPatient('p4')">
+      <div class="patient-name">Mr. R. Esperanza, 58M</div>
+      <div class="patient-meta">MCT · Syncope workup</div>
+      <div class="patient-tags"><span class="ptag ptag-event">MCT</span><span class="ptag ptag-tele">Continuous TX</span></div>
+    </div>
+    <div class="patient-card" onclick="selectPatient('p5')">
+      <div class="patient-name">Ms. G. Whitfield, 52F</div>
+      <div class="patient-meta">Holter artifact analysis · QC</div>
+      <div class="patient-tags"><span class="ptag ptag-holter">Signal QC</span><span class="ptag ptag-warn">Troubleshooting</span></div>
+    </div>
+
+    <div class="weakness-panel">
+      <div class="weakness-title">⚠️ Weak Topics (Need Review)</div>
+      <div id="weakness-list"><div class="weakness-empty">No missed topics yet — keep going!</div></div>
+    </div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px">Quick Reference</div>
+      <div style="font-size:0.78rem;color:var(--text2);line-height:2">
+        <div>📡 <strong style="color:var(--teal)">Holter</strong> — 24–48 hr continuous</div>
+        <div>📡 <strong style="color:var(--purple)">Event</strong> — 30 days, symptom-triggered</div>
+        <div>📡 <strong style="color:var(--accent2)">MCT</strong> — 30 days, auto + live TX</div>
+        <div>📡 <strong style="color:var(--warn)">Telemetry</strong> — Inpatient, real-time</div>
+        <div style="color:var(--accent);font-size:0.73rem;margin-top:6px">Key: Holter=storage · Event/MCT=transmission</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PATIENT 1 -->
+    <div id="p1-content">
+      <div class="section-header">
+        <div class="section-title">Ms. L. Vance, 44F — 24-Hour Holter Monitor</div>
+        <span class="section-week">W7–W8 Content</span>
+      </div>
+      <div class="narrative">Ms. Vance reports <strong>palpitations during evening runs</strong>, occurring 3–4 times per week and lasting 10–30 seconds. Her resting ECG is normal. The cardiologist orders a <strong>24-hour Holter monitor</strong>. The technician must apply the monitor, verify signal quality on all channels, provide instructions, and confirm the diary protocol.</div>
+      <div class="info-box">
+        <div class="info-box-title">📟 Holter Monitor — Essential Facts</div>
+        <div class="info-row"><span class="info-label">Duration</span><span class="info-val"><span class="highlight">24 hours</span> (standard); 48 hours available</span></div>
+        <div class="info-row"><span class="info-label">Recording type</span><span class="info-val">Continuous — every heartbeat stored; not symptom-triggered</span></div>
+        <div class="info-row"><span class="info-label">Channels</span><span class="info-val"><span class="highlight">2–3 channels</span> — modified bipolar leads on chest (not standard limb positions)</span></div>
+        <div class="info-row"><span class="info-label">Common lead systems</span><span class="info-val">CM5, CC5, CH — or equivalent modified chest leads</span></div>
+        <div class="info-row"><span class="info-label">Analysis</span><span class="info-val">Post-recording software analysis after return visit</span></div>
+        <div class="info-row"><span class="info-label">Event marker</span><span class="info-val">Patient presses button during symptoms — time-stamped bookmark in continuous data</span></div>
+        <div class="info-row"><span class="info-label">Diary requirement</span><span class="info-val"><span class="warn-hl">Required</span> — activity, symptoms, medications, wake/sleep times</span></div>
+      </div>
+      <div class="step-list">
+        <div style="font-weight:700;font-size:0.86rem;color:var(--teal);margin-bottom:10px">📋 Holter Application Steps</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Skin prep</strong> — clip hair, clean with alcohol, abrade if needed; allow to dry completely</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Place electrodes</strong> — per manufacturer diagram; ensure firm contact; avoid high-movement areas</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Connect lead wires</strong> — snap leads onto electrodes; secure wire loops with tape to prevent tension-artifact</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-body"><strong>Verify real-time signal</strong> — confirm clear P-QRS-T, stable baseline, no artifact on all channels</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-body"><strong>Start recording</strong> — note start time; confirm recorder is running</div></div>
+        <div class="step-item"><div class="step-num">6</div><div class="step-body"><strong>Instruct patient</strong> — demonstrate event button; provide diary; review restrictions; give return date</div></div>
+      </div>
+      <div class="checklist">
+        <div class="checklist-title">📝 Patient Instructions — Holter</div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Press the event button anytime you feel palpitations, dizziness, or chest discomfort</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Write in your diary: exact clock time, what you were doing, what you felt</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Record all medications taken, including over-the-counter</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>No showering or bathing (sponge bath only unless waterproof unit confirmed)</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Stay away from magnets, metal detectors, electric blankets, and MRI</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Keep normal activity — the monitor captures what happens during your day</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Return at scheduled time with both the recorder AND the diary</div></div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="quiz-section">
+        <div class="quiz-header"><span>📋</span><span class="quiz-title">W7 Quiz — Holter Fundamentals</span><span class="quiz-week-tag cct">CCT 4%</span></div>
+        <div class="question-block" id="q1">
+          <div class="q-week">Week 7 · Holter — Device Basics <span id="q1-status" style="font-size:0.68rem"></span></div>
+          <div class="q-stem">Ms. Vance asks why the technician is placing leads on her chest rather than on her arms and legs like the regular ECG. The best explanation is:</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q1','A')"><span class="opt-letter">A</span> Chest placement is more comfortable for prolonged wear and allows the patient to move freely without limb electrode disruption</div>
+            <div class="option" onclick="selectOpt('q1','B')"><span class="opt-letter">B</span> Holter monitors use a modified bipolar chest lead system designed for continuous ambulatory recording — limb lead positions would be impractical and produce excessive artifact during activity</div>
+            <div class="option" onclick="selectOpt('q1','C')"><span class="opt-letter">C</span> The chest leads capture more arrhythmias than limb leads during ambulatory monitoring</div>
+            <div class="option" onclick="selectOpt('q1','D')"><span class="opt-letter">D</span> Insurance requires chest placement for outpatient monitoring</div>
+          </div>
+          <button class="submit-btn" id="q1-btn" onclick="submitQ('q1','B','holter-leads')">Submit</button>
+          <div class="explanation" id="q1-exp">
+            <div class="exp-wrong" id="q1-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q1-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>Holter monitors use modified bipolar chest leads</strong> — not the standard 10-electrode 12-lead system. The chest placement (CM5, CC5, CH, or similar) captures adequate QRS signal while remaining stable during 24–48 hours of real-world activity. Standard limb lead placements would cause constant artifact from arm and leg movement, and are only used for a standard resting 12-lead ECG, not ambulatory monitoring.
+            </div>
+          </div>
+          <div id="q1-replacement"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 2 -->
+    <div id="p2-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. C. Abramowitz, 69M — 30-Day Event Monitor</div>
+        <span class="section-week">W8–W9 Content</span>
+      </div>
+      <div class="narrative">Mr. Abramowitz has had <strong>3–4 episodes of sudden dizziness and near-syncope</strong> over the past 2 months, each lasting about 30 seconds. His 24-hour Holter was unremarkable. The cardiologist orders a <strong>30-day cardiac event monitor</strong>.</div>
+      <div class="info-box">
+        <div class="info-box-title">🔔 Event Monitor — Types &amp; Operation</div>
+        <div class="info-row"><span class="info-label">Duration</span><span class="info-val"><span class="highlight">Up to 30 days</span> — worn continuously; designed for infrequent, symptom-triggered events</span></div>
+        <div class="info-row"><span class="info-label">Recording type</span><span class="info-val">NOT continuous — records only when triggered; stores short loops around the event</span></div>
+        <div class="info-row"><span class="info-label">Patient-triggered mode</span><span class="info-val">Patient presses button when symptomatic — saves the preceding rhythm loop + recording after button press</span></div>
+        <div class="info-row"><span class="info-label">Auto-trigger mode</span><span class="info-val">Device detects preset rate thresholds (bradycardia &lt;40 or tachycardia &gt;150 bpm) and records automatically</span></div>
+        <div class="info-row"><span class="info-label">Transmission</span><span class="info-val">Patient calls monitoring center or transmits over landline/app to send recorded strips</span></div>
+        <div class="info-row"><span class="info-label">Loop recorder variant</span><span class="info-val">Pre-event buffer (~30–60 sec) captures rhythm BEFORE button press — critical for syncope workup</span></div>
+        <div class="info-row"><span class="info-label">Implantable Loop Recorder (ILR)</span><span class="info-val">Subcutaneous, 2–3 year battery; for rare, disabling events where external monitors have failed</span></div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">🆚 Holter vs. Event Monitor — Clinical Selection</div>
+        <div class="info-row"><span class="info-label">Holter (24–48 hr)</span><span class="info-val">Symptoms occurring daily or near-daily; AF burden quantification</span></div>
+        <div class="info-row"><span class="info-label">Event monitor (30 days)</span><span class="info-val">Infrequent symptoms (weekly/monthly); prior Holter non-diagnostic; syncope workup</span></div>
+        <div class="info-row"><span class="info-label">MCT (30 days)</span><span class="info-val">As above but high-risk patients — real-time review by monitoring technician</span></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-section">
+        <div class="quiz-header"><span>📋</span><span class="quiz-title">W8 Quiz — Event Monitor Selection</span><span class="quiz-week-tag cct">CCT 4%</span></div>
+        <div class="question-block" id="q2">
+          <div class="q-week">Week 8 · Monitor Selection <span id="q2-status"></span></div>
+          <div class="q-stem">Mr. Abramowitz's 24-hour Holter was <strong>normal and non-diagnostic</strong>. His episodes occur approximately <strong>once every 2–3 weeks</strong>. What is the most appropriate next monitoring step?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q2','A')"><span class="opt-letter">A</span> Repeat 24-hour Holter — a second study may capture the event</div>
+            <div class="option" onclick="selectOpt('q2','B')"><span class="opt-letter">B</span> 48-hour Holter — extended monitoring doubles the chance of capture</div>
+            <div class="option" onclick="selectOpt('q2','C')"><span class="opt-letter">C</span> 30-day cardiac event monitor — events occurring every 2–3 weeks are unlikely to be captured by a 24–48 hour Holter; extended monitoring increases the probability of recording a symptomatic episode</div>
+            <div class="option" onclick="selectOpt('q2','D')"><span class="opt-letter">D</span> Inpatient telemetry — continuous hospital monitoring until an episode is captured</div>
+          </div>
+          <button class="submit-btn" id="q2-btn" onclick="submitQ('q2','C','monitor-selection')">Submit</button>
+          <div class="explanation" id="q2-exp">
+            <div class="exp-wrong" id="q2-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q2-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>Event monitor is the standard next step when Holter is non-diagnostic and symptoms are infrequent.</strong> An episode every 2–3 weeks falls well outside any practical Holter window. A 30-day event monitor, with patient-triggered and auto-trigger modes, dramatically increases the probability of capturing the rhythm during a symptomatic event. Inpatient telemetry is not indicated for episodic outpatient symptoms; repeat Holter rarely adds diagnostic value when the first study was normal.
+            </div>
+          </div>
+          <div id="q2-replacement"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="question-block" id="q3">
+          <div class="q-week">Week 8 · Pre-Event Buffer <span id="q3-status"></span></div>
+          <div class="q-stem">Mr. Abramowitz has an episode of sudden syncope with no warning. When he regains consciousness, he presses the event button. Why is the <strong>pre-event buffer (loop recorder function)</strong> clinically important in this scenario?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q3','A')"><span class="opt-letter">A</span> It allows the device to record for a longer time after the button is pressed</div>
+            <div class="option" onclick="selectOpt('q3','B')"><span class="opt-letter">B</span> It captures the rhythm occurring in the 30–60 seconds BEFORE the button is pressed — which is the critical period when the arrhythmia caused the syncope, before the patient lost and then regained consciousness</div>
+            <div class="option" onclick="selectOpt('q3','C')"><span class="opt-letter">C</span> It automatically transmits the recording to the monitoring center without patient action</div>
+            <div class="option" onclick="selectOpt('q3','D')"><span class="opt-letter">D</span> It filters out artifact caused by the patient falling during the syncopal episode</div>
+          </div>
+          <button class="submit-btn" id="q3-btn" onclick="submitQ('q3','B','pre-event-buffer')">Submit</button>
+          <div class="explanation" id="q3-exp">
+            <div class="exp-wrong" id="q3-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q3-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>The pre-event buffer (loop memory)</strong> continuously overwrites a short rolling window of ECG data — typically 30–60 seconds. When the patient presses the button, the device saves this pre-trigger window PLUS the post-trigger recording. For syncope, the patient is unconscious during the actual arrhythmic event and can only press the button after recovery. Without the loop memory, the device would only capture normal sinus rhythm AFTER consciousness returns — which is diagnostically useless.
+            </div>
+          </div>
+          <div id="q3-replacement"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 3 -->
+    <div id="p3-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mrs. B. Ikenna, 77F — Inpatient Telemetry Monitoring</div>
+        <span class="section-week">W9 Content</span>
+      </div>
+      <div class="narrative">Mrs. Ikenna is on a step-down unit following a pulmonary vein ablation for persistent AF. She is on a <strong>5-lead wireless telemetry system</strong>. The monitoring technician must understand alarm parameters, recognize alarm fatigue, and respond correctly to rhythm changes.</div>
+      <div class="info-box">
+        <div class="info-box-title">🏥 Telemetry Monitoring — Key Facts</div>
+        <div class="info-row"><span class="info-label">Setting</span><span class="info-val">Inpatient — step-down, telemetry, or monitored bed</span></div>
+        <div class="info-row"><span class="info-label">Monitoring</span><span class="info-val">Continuous real-time; central monitoring station with remote tech; bedside nursing alerted for critical rhythms</span></div>
+        <div class="info-row"><span class="info-label">Lead system</span><span class="info-val">5-lead (I, II, III, aVR, aVL, aVF + chest leads) or 3-lead (modified II or MCL-1)</span></div>
+        <div class="info-row"><span class="info-label">Best lead for atrial activity</span><span class="info-val"><span class="highlight">Lead II</span> — best P-wave visualization (lead axis closest to SA node vector)</span></div>
+        <div class="info-row"><span class="info-label">MCL-1 / V1 equivalent</span><span class="info-val">Best for bundle branch block differentiation and ventricular ectopy morphology</span></div>
+        <div class="info-row"><span class="info-label">Alarm fatigue</span><span class="info-val"><span class="warn-hl">Major patient safety risk</span> — excessive alarms desensitize staff; monitoring tech must distinguish true alarms from artifact</span></div>
+      </div>
+      <div class="step-list">
+        <div style="font-weight:700;font-size:0.86rem;color:var(--warn);margin-bottom:10px">⚠️ Telemetry Technician Response Protocol</div>
+        <div class="step-item"><div class="step-num warn">1</div><div class="step-body"><strong>Assess the rhythm</strong> — rate, regularity, P waves, QRS morphology</div></div>
+        <div class="step-item"><div class="step-num warn">2</div><div class="step-body"><strong>Rule out artifact</strong> — check lead quality; if patient is known to be moving, verify after stabilization</div></div>
+        <div class="step-item"><div class="step-num warn">3</div><div class="step-body"><strong>Notify bedside immediately</strong> — for critical rhythms (VF, VT, 3rd degree block, asystole, HR &lt;30 or >180)</div></div>
+        <div class="step-item"><div class="step-num warn">4</div><div class="step-body"><strong>Print and annotate strip</strong> — capture time-stamped strip; record lead, rate, rhythm name, clinical status</div></div>
+        <div class="step-item"><div class="step-num warn">5</div><div class="step-body"><strong>Document notification</strong> — time, name of person notified, rhythm reported, their response</div></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quiz-section">
+        <div class="quiz-header"><span>📋</span><span class="quiz-title">W9 Quiz — Telemetry &amp; Lead Selection</span><span class="quiz-week-tag both">CRAT + CCT</span></div>
+        <div class="question-block" id="q4">
+          <div class="q-week">Week 9 · Telemetry Lead Selection <span id="q4-status"></span></div>
+          <div class="q-stem">Mrs. Ikenna is post-ablation for AF. The monitoring tech wants to select the <strong>best single lead</strong> to maximize P-wave visibility and detect AF recurrence. Which lead should be selected?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q4','A')"><span class="opt-letter">A</span> MCL-1 — best for detecting bundle branch block and ectopy morphology</div>
+            <div class="option" onclick="selectOpt('q4','B')"><span class="opt-letter">B</span> Lead II — largest P-wave amplitude in most patients; best for atrial activity detection including P-wave analysis and AF identification</div>
+            <div class="option" onclick="selectOpt('q4','C')"><span class="opt-letter">C</span> Lead aVR — inverted P wave makes AF easier to identify</div>
+            <div class="option" onclick="selectOpt('q4','D')"><span class="opt-letter">D</span> Lead I — best overall rhythm assessment lead for monitoring</div>
+          </div>
+          <button class="submit-btn" id="q4-btn" onclick="submitQ('q4','B','telemetry-lead-selection')">Submit</button>
+          <div class="explanation" id="q4-exp">
+            <div class="exp-wrong" id="q4-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q4-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>Lead II is the preferred monitoring lead for P-wave visibility.</strong> The Lead II axis runs approximately parallel to the SA node→AV node depolarization vector, producing the largest, most upright P waves in most patients. This makes it ideal for distinguishing sinus rhythm from AF (irregular rhythm with no discrete P waves), flutter (sawtooth F waves), and other atrial rhythms. MCL-1/V1 is better for differentiating ventricular ectopy and bundle branch morphology, not atrial activity.
+            </div>
+          </div>
+          <div id="q4-replacement"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 4 -->
+    <div id="p4-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. R. Esperanza, 58M — Mobile Cardiac Telemetry (MCT)</div>
+        <span class="section-week">W10 Content</span>
+      </div>
+      <div class="narrative">Mr. Esperanza has had <strong>two syncopal episodes</strong> in the past month with no prodrome. His Holter was non-diagnostic. His cardiologist determines he is high-risk and orders <strong>Mobile Cardiac Telemetry (MCT)</strong>.</div>
+      <div class="compare-grid">
+        <div class="compare-card"><div class="compare-card-title holter">📡 Holter Monitor</div>
+          <div class="compare-row"><span class="compare-row-label">Duration</span> 24–48 hr continuous</div>
+          <div class="compare-row"><span class="compare-row-label">Recording</span> All beats stored; analyzed after return</div>
+          <div class="compare-row"><span class="compare-row-label">Transmission</span> None during wear</div>
+          <div class="compare-row"><span class="compare-row-label">Review</span> Post-recording; delay until return</div>
+          <div class="compare-row"><span class="compare-row-label">Best for</span> Daily or near-daily symptoms</div>
+        </div>
+        <div class="compare-card"><div class="compare-card-title event">🔔 Event Monitor</div>
+          <div class="compare-row"><span class="compare-row-label">Duration</span> Up to 30 days</div>
+          <div class="compare-row"><span class="compare-row-label">Recording</span> Triggered only (auto + patient)</div>
+          <div class="compare-row"><span class="compare-row-label">Transmission</span> Patient calls to transmit</div>
+          <div class="compare-row"><span class="compare-row-label">Review</span> After patient calls in; some delay</div>
+          <div class="compare-row"><span class="compare-row-label">Best for</span> Weekly symptoms; prior Holter normal</div>
+        </div>
+        <div class="compare-card"><div class="compare-card-title tele">📶 MCT</div>
+          <div class="compare-row"><span class="compare-row-label">Duration</span> Up to 30 days</div>
+          <div class="compare-row"><span class="compare-row-label">Recording</span> Continuous + triggered auto-detection</div>
+          <div class="compare-row"><span class="compare-row-label">Transmission</span> Automatic cellular to monitoring center</div>
+          <div class="compare-row"><span class="compare-row-label">Review</span> <strong>Real-time</strong> by remote monitoring tech</div>
+          <div class="compare-row"><span class="compare-row-label">Best for</span> High-risk patients; syncope; dangerous arrhythmias</div>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">📶 MCT Distinguishing Features</div>
+        <div class="info-row"><span class="info-label">Continuous monitoring</span><span class="info-val">Unlike standard event monitor — MCT monitors and transmits every beat</span></div>
+        <div class="info-row"><span class="info-label">Auto-transmission</span><span class="info-val">Device automatically sends strips to monitoring center via cellular — patient action not required</span></div>
+        <div class="info-row"><span class="info-label">Real-time analysis</span><span class="info-val"><span class="highlight">Remote monitoring technician</span> reviews strips in real-time; can alert care team immediately</span></div>
+        <div class="info-row"><span class="info-label">Response capability</span><span class="info-val">Monitoring center contacts patient or EMS if critical rhythm detected — unlike standard event monitor</span></div>
+        <div class="info-row"><span class="info-label">Clinical indication</span><span class="info-val">High-risk patients where delay in diagnosing a dangerous arrhythmia is unacceptable</span></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="quiz-section">
+        <div class="quiz-header"><span>📋</span><span class="quiz-title">W10 Quiz — Monitor Comparison</span><span class="quiz-week-tag cct">CCT 4%</span></div>
+        <div class="question-block" id="q5">
+          <div class="q-week">Week 10 · MCT vs. Event Monitor <span id="q5-status"></span></div>
+          <div class="q-stem">What is the <strong>key advantage of MCT over a standard event monitor</strong> for a high-risk syncope patient?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q5','A')"><span class="opt-letter">A</span> MCT can be worn for 60 days vs. the event monitor's 30-day maximum</div>
+            <div class="option" onclick="selectOpt('q5','B')"><span class="opt-letter">B</span> MCT automatically transmits data to a monitoring center in real-time, allowing immediate clinical response — unlike standard event monitors that require the patient to actively call in and transmit after symptoms occur</div>
+            <div class="option" onclick="selectOpt('q5','C')"><span class="opt-letter">C</span> MCT uses more lead channels, providing better signal quality for arrhythmia detection</div>
+            <div class="option" onclick="selectOpt('q5','D')"><span class="opt-letter">D</span> MCT is implantable, allowing longer monitoring periods without patient adherence issues</div>
+          </div>
+          <button class="submit-btn" id="q5-btn" onclick="submitQ('q5','B','mct-vs-event')">Submit</button>
+          <div class="explanation" id="q5-exp">
+            <div class="exp-wrong" id="q5-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q5-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>Real-time auto-transmission and remote monitoring is the defining MCT advantage.</strong> A standard event monitor requires the patient to: (1) feel symptoms, (2) press the button, (3) call the monitoring center and transmit. For a syncope patient, this chain fails — they lose consciousness and cannot call. MCT monitors continuously, auto-detects abnormal rhythms, and transmits automatically over cellular to a monitoring center where a technician reviews in real-time and can initiate an emergency response without any patient action. The MCT is external (not implantable) — the implantable loop recorder is a separate device.
+            </div>
+          </div>
+          <div id="q5-replacement"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 5 -->
+    <div id="p5-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Ms. G. Whitfield, 52F — Holter Signal QC &amp; Troubleshooting</div>
+        <span class="section-week">W10–W11 Content</span>
+      </div>
+      <div class="narrative">Ms. Whitfield returns her Holter recorder after 24 hours. During analysis, the technician finds that <strong>channel 1 has 6 hours of unreadable data</strong> due to baseline wander and intermittent signal loss. The other 2 channels are intact.</div>
+      <div class="info-box">
+        <div class="info-box-title">⚡ Ambulatory Monitor — Common Artifact Sources</div>
+        <div class="info-row"><span class="info-label">Electrode detachment</span><span class="info-val">Most common cause of prolonged signal loss; skin prep failure, moisture, or patient removing electrode</span></div>
+        <div class="info-row"><span class="info-label">Lead wire fracture</span><span class="info-val">Intermittent or complete signal loss; reproducible with wire bending; requires wire/electrode replacement</span></div>
+        <div class="info-row"><span class="info-label">Baseline wander</span><span class="info-val">More common than in resting ECG; body movement, respiratory excursion, skin–electrode interface changes</span></div>
+        <div class="info-row"><span class="info-label">Muscle artifact</span><span class="info-val">High-frequency noise during exercise, lifting, reaching; expected during active periods</span></div>
+        <div class="info-row"><span class="info-label">Electromagnetic interference</span><span class="info-val">Near MRI, electric blankets, strong magnets; causes broadband noise — patient education failure</span></div>
+        <div class="info-row"><span class="info-label">Recording acceptability</span><span class="info-val">Multi-channel: loss on one channel acceptable if remaining channels provide diagnostic-quality data; single-channel loss = non-diagnostic</span></div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">📄 Holter Retrieval &amp; Reporting Protocol</div>
+        <div class="info-row"><span class="info-label">At return visit</span><span class="info-val">Collect recorder and diary together — both required for analysis</span></div>
+        <div class="info-row"><span class="info-label">Stop time</span><span class="info-val">Note return time; ensure recording duration meets ordered length before removing recorder</span></div>
+        <div class="info-row"><span class="info-label">Download</span><span class="info-val">Upload recording to analysis software; software generates rhythm summaries, arrhythmia counts, ST trend, diary correlation</span></div>
+        <div class="info-row"><span class="info-label">Technical report</span><span class="info-val">Document: recording duration, channels analyzed, % interpretable data, artifact sources, patient-triggered events vs. auto-detected</span></div>
+        <div class="info-row"><span class="info-label">Notify physician if</span><span class="info-val">Recording is non-diagnostic — physician decides whether to repeat or escalate to longer monitor</span></div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="quiz-section">
+        <div class="quiz-header"><span>📋</span><span class="quiz-title">W11 Integration Quiz — Ambulatory Monitoring</span><span class="quiz-week-tag cct">CCT 4%</span></div>
+        <div class="question-block" id="q6">
+          <div class="q-week">Week 11 · Monitor Signal QC <span id="q6-status"></span></div>
+          <div class="q-stem">Ms. Whitfield's Holter analysis shows Channel 1 had significant artifact for 6 of 24 hours; Channels 2 and 3 are clean and uninterrupted. How should the technician document and proceed?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q6','A')"><span class="opt-letter">A</span> Discard the recording and immediately repeat the full 24-hour Holter</div>
+            <div class="option" onclick="selectOpt('q6','B')"><span class="opt-letter">B</span> Document the channel 1 artifact in the technical report, note that channels 2 and 3 provide interpretable data for the full recording period, and proceed with analysis — the physician decides if the data quality is sufficient for diagnosis</div>
+            <div class="option" onclick="selectOpt('q6','C')"><span class="opt-letter">C</span> Only submit the 18 hours of clean channel 1 data; discard all data from the 6-hour artifact period</div>
+            <div class="option" onclick="selectOpt('q6','D')"><span class="opt-letter">D</span> Contact the patient and ask her to return for lead replacement before analysis begins</div>
+          </div>
+          <button class="submit-btn" id="q6-btn" onclick="submitQ('q6','B','holter-signal-qc')">Submit</button>
+          <div class="explanation" id="q6-exp">
+            <div class="exp-wrong" id="q6-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q6-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>Document and proceed — the physician interprets, not the technician.</strong> Multi-channel Holter recorders exist precisely for redundancy. If Channels 2 and 3 provide full, uninterrupted, diagnostic-quality data, the recording is likely interpretable. The technician documents what happened (channel 1 artifact, its duration and likely cause), reports the percentage of interpretable data per channel, and presents the data to the physician. The technician should not unilaterally declare the study non-diagnostic or repeat it without physician direction.
+            </div>
+          </div>
+          <div id="q6-replacement"></div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="question-block" id="q7">
+          <div class="q-week">Week 11 · Monitor Selection — Integration <span id="q7-status"></span></div>
+          <div class="q-stem">A 63-year-old patient reports brief palpitations occurring 2–3 times per month, lasting about 1 minute, associated with shortness of breath. She had a 48-hour Holter that was non-diagnostic. Which monitoring strategy is MOST appropriate next?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q7','A')"><span class="opt-letter">A</span> Repeat 48-hour Holter — a second study with the same technology but different timing may succeed</div>
+            <div class="option" onclick="selectOpt('q7','B')"><span class="opt-letter">B</span> Inpatient telemetry — continuous hospital monitoring will capture the next episode</div>
+            <div class="option" onclick="selectOpt('q7','C')"><span class="opt-letter">C</span> 30-day cardiac event monitor — symptoms occurring 2–3 times per month are beyond the Holter window; an event monitor maximizes the probability of capturing a symptomatic rhythm within 30 days</div>
+            <div class="option" onclick="selectOpt('q7','D')"><span class="opt-letter">D</span> Implantable loop recorder — subcutaneous placement for continuous monitoring</div>
+          </div>
+          <button class="submit-btn" id="q7-btn" onclick="submitQ('q7','C','monitor-escalation-algorithm')">Submit</button>
+          <div class="explanation" id="q7-exp">
+            <div class="exp-wrong" id="q7-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="q7-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              <strong>30-day event monitor is the correct next step.</strong> The clinical algorithm is: Holter (daily/near-daily symptoms) → Event monitor (weekly/monthly) → MCT (high-risk/safety concern) → ILR (very rare, disabling events after all external monitors fail). With symptoms 2–3 times per month and an already non-diagnostic 48-hour Holter, a 30-day event monitor is the validated and cost-effective escalation. Inpatient telemetry is not indicated for outpatient, episodic, non-critical palpitations. ILR is reserved for rare, disabling, unexplained syncope after external monitors have failed.
+            </div>
+          </div>
+          <div id="q7-replacement"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<!-- Session summary modal -->
+<div class="modal-bg hidden" id="summary-modal">
+  <div class="modal">
+    <div class="modal-title">📊 Session Performance Report</div>
+    <div class="modal-sub">Ambulatory Monitoring Ward · CCT 4% Domain</div>
+    <div id="modal-score-display" class="modal-score-big" style="text-align:center;margin-bottom:16px"></div>
+    <div id="modal-topic-list"></div>
+    <div class="modal-cta">
+      <button onclick="closeSummary()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Wrong-answer reasoning ───────────────────────────────────────────────
+const WRONG = {
+  q1: {
+    A: "Comfort and free movement are secondary considerations — they matter, but they're not the primary clinical rationale for chest placement. The real driver is that modified bipolar chest leads are specifically engineered for ambulatory recordings. Patient comfort doesn't determine lead system design.",
+    C: "Lead placement location doesn't determine which arrhythmias are captured — that's determined by cardiac electrical activity itself. The rationale for chest leads isn't that they catch 'more arrhythmias'; it's that modified bipolar chest leads provide stable, reliable signal during 24–48 hours of real-world movement, which limb leads cannot.",
+    D: "No insurance policy governs electrode placement protocols. Clinical and technical standards set by the device manufacturer and professional cardiology guidelines determine where electrodes go — not reimbursement rules."
+  },
+  q2: {
+    A: "Repeating a 24-hour Holter when the first was non-diagnostic rarely adds diagnostic value. If symptoms occur only once every 2–3 weeks, a second 24-hour window is statistically unlikely to capture one, for the same reason the first missed it.",
+    B: "A 48-hour Holter, while slightly longer, still covers only 2 days of a 14–21 day symptom interval. Extending from 24 to 48 hours is not meaningful escalation when episodes occur every 2–3 weeks — it's the wrong tool for the symptom frequency.",
+    D: "Inpatient telemetry is reserved for unstable patients who require continuous hospital-based monitoring. Outpatient episodic near-syncope every 2–3 weeks does not meet criteria for hospitalization — that's both clinically inappropriate and cost-prohibitive."
+  },
+  q3: {
+    A: "The pre-event buffer doesn't extend post-trigger recording time — it stores rhythm data BEFORE the button is pressed. Post-trigger recording duration is a separate parameter set by the device and is unrelated to loop memory function.",
+    C: "Automatic transmission to the monitoring center is a feature of Mobile Cardiac Telemetry (MCT), not standard event monitors with loop memory. Event monitors require the patient to actively call in and transmit after a recording — the pre-event buffer has nothing to do with transmission.",
+    D: "The pre-event buffer is a continuous rolling overwrite loop in the device's memory — it captures cardiac rhythm, not movement data. It has no artifact-filtering function. Artifact from a fall would still appear in the recording; the buffer's value is capturing the arrhythmia BEFORE the fall, not cleaning up the signal."
+  },
+  q4: {
+    A: "MCL-1 (or its V1 equivalent) is excellent for differentiating ventricular ectopy and bundle branch block morphology — but that's not the clinical priority for this post-ablation AF patient. The question asks for the best lead for P-wave detection and AF recurrence monitoring, which is Lead II.",
+    C: "Lead aVR has an inverted P wave relative to Lead II, but this doesn't make AF easier to identify — it makes the signal less readable, not more. The inverted morphology in aVR adds no diagnostic advantage for P-wave analysis over the superior upright P waves visible in Lead II.",
+    D: "Lead I is a reasonable rhythm assessment lead, but it does not produce the consistently large, upright P waves that Lead II provides. Lead I's axis is perpendicular to the typical SA node depolarization vector, so P-wave amplitude in Lead I is variable and often smaller than in Lead II."
+  },
+  q5: {
+    A: "Both MCT and standard event monitors have a maximum wear duration of approximately 30 days — not 60. Duration is not the differentiating factor. The key MCT advantage is real-time auto-transmission and continuous monitoring, not wear length.",
+    C: "MCT and standard event monitors use comparable lead configurations — the number of channels isn't the distinguishing feature. The critical MCT advantage is automatic, continuous transmission to a live monitoring center, not signal quality differences.",
+    D: "MCT is an external, wearable device — it is not implantable. The implantable device is the Implantable Loop Recorder (ILR), which is a separate technology used only after all external monitors have failed to capture the diagnosis."
+  },
+  q6: {
+    A: "Unilaterally discarding the recording and ordering a repeat study is outside the technician's scope of practice. The technician's role is to document the artifact and present the available data to the physician. Only the physician can decide if the study is non-diagnostic and whether to repeat it.",
+    C: "Selectively submitting only 18 hours of channel 1 data misrepresents the full dataset. Channels 2 and 3 provide complete, uninterrupted data for all 24 hours. The correct approach is to present all channels with documentation of which had artifact — not to filter the submission based on one channel's quality.",
+    D: "Lead replacement cannot be performed after the recording period has ended and the patient has already returned the monitor. The purpose of post-recording analysis is to work with the data that was captured. Contacting the patient at this stage for lead replacement is not feasible or clinically meaningful."
+  },
+  q7: {
+    A: "A second identical study rarely improves diagnostic yield when the first was non-diagnostic. If symptoms occur 2–3 times per month, the probability of two consecutive 48-hour Holters both coinciding with a symptomatic event is low. Repeating the same test that already failed is not the appropriate escalation.",
+    B: "Inpatient telemetry is for hospitalized patients who require continuous in-hospital monitoring for a clinical indication. Outpatient palpitations occurring 2–3 times per month do not meet inpatient criteria — the episodes are brief, stable, and not emergent. This would be an inappropriate and expensive use of inpatient resources.",
+    D: "The ILR (Implantable Loop Recorder) is the last resort in the monitoring escalation algorithm — reserved for rare, disabling events after all external monitors (Holter, event monitor, MCT) have failed. Jumping to an implantable device as the second step after a non-diagnostic Holter skips the validated, cost-effective external monitoring options that should come first."
+  }
+};
+
+// ─── Topic metadata for adaptive engine ─────────────────────────────────
+const TOPIC_LABELS = {
+  'holter-leads':              'Holter Lead Placement',
+  'monitor-selection':         'Monitor Selection Algorithm',
+  'pre-event-buffer':          'Pre-Event Buffer / Loop Memory',
+  'telemetry-lead-selection':  'Telemetry Lead Selection',
+  'mct-vs-event':              'MCT vs. Event Monitor',
+  'holter-signal-qc':          'Holter Signal QC',
+  'monitor-escalation-algorithm': 'Monitor Escalation Algorithm'
+};
+
+// ─── State ───────────────────────────────────────────────────────────────
+const answers = {};
+const performance = {}; // topic → {attempts, misses}
+let dbReady = false;
+let dbRef = null;
+let sampleRef = null;
+let userId = null;
+
+// ─── Boot capabilities ───────────────────────────────────────────────────
+(async () => {
+  try {
+    const [user, db, sample] = await Promise.all([
+      claude.use('user'), claude.use('db'), claude.use('sample')
+    ]);
+
+    if (user) userId = await user.id();
+    if (db) { dbRef = db; dbReady = true; await loadPerformance(); }
+    if (sample) sampleRef = sample;
+  } catch(e) { /* graceful degradation */ }
+})();
+
+async function loadPerformance() {
+  if (!dbRef || !userId) return;
+  try {
+    const col = dbRef.collection('data/users/' + userId + '/ambulatory-perf');
+    col.onSnapshot(snap => {
+      snap.docs.forEach(doc => {
+        performance[doc.id] = doc.data();
+      });
+      refreshWeaknessPanel();
+      refreshScoreBar();
+    });
+  } catch(e) {}
+}
+
+async function savePerformance(topic, missed) {
+  if (!dbRef || !userId) return;
+  try {
+    const ref = dbRef.collection('data/users/' + userId + '/ambulatory-perf').doc(topic);
+    const existing = performance[topic] || { attempts: 0, misses: 0, lastMissed: null };
+    await ref.set({
+      attempts: (existing.attempts || 0) + 1,
+      misses: (existing.misses || 0) + (missed ? 1 : 0),
+      lastMissed: missed ? new Date().toISOString() : (existing.lastMissed || null),
+      label: TOPIC_LABELS[topic] || topic
+    });
+  } catch(e) {}
+}
+
+// ─── UI helpers ──────────────────────────────────────────────────────────
+function refreshWeaknessPanel() {
+  const list = document.getElementById('weakness-list');
+  const weak = Object.entries(performance).filter(([,v]) => v.misses > 0);
+  if (weak.length === 0) {
+    list.innerHTML = '<div class="weakness-empty">No missed topics yet — keep going!</div>';
+    return;
+  }
+  list.innerHTML = weak.sort((a,b) => b[1].misses - a[1].misses).map(([k,v]) =>
+    `<div class="weakness-item">
+      <div class="weakness-item-topic">${v.label || TOPIC_LABELS[k] || k}</div>
+      <div class="weakness-item-count">Missed ${v.misses} of ${v.attempts} attempt${v.attempts!==1?'s':''}</div>
+    </div>`
+  ).join('');
+}
+
+function refreshScoreBar() {
+  const answered = Object.keys(answers).filter(q => answers[q].submitted).length;
+  const correct = Object.keys(answers).filter(q => answers[q].submitted && answers[q].correct).length;
+
+  document.getElementById('session-score').textContent =
+    answered ? `${correct} / ${answered}` : '—';
+  document.getElementById('topics-mastered').textContent =
+    `${correct} / 7`;
+
+  const badges = document.getElementById('topic-badges');
+  badges.innerHTML = Object.entries(answers)
+    .filter(([,v]) => v.submitted)
+    .map(([qid, v]) => {
+      const topic = v.topic;
+      const cls = v.correct ? 'tb-ok' : 'tb-miss';
+      const icon = v.correct ? '✓' : '✗';
+      return `<span class="topic-badge ${cls}">${icon} ${TOPIC_LABELS[topic]?.split(' ').slice(0,2).join(' ') || topic}</span>`;
+    }).join('');
+}
+
+// ─── Quiz engine ─────────────────────────────────────────────────────────
+function selectOpt(qid, opt) {
+  if (answers[qid]?.submitted) return;
+  document.querySelectorAll(`#${qid} .option`).forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll(`#${qid} .option`).forEach(o => {
+    if (o.textContent.trim()[0] === opt) o.classList.add('selected');
+  });
+  answers[qid] = { ...(answers[qid] || {}), selected: opt, submitted: false };
+}
+
+function submitQ(qid, correct, topic) {
+  if (!answers[qid]?.selected || answers[qid].submitted) return;
+  answers[qid].submitted = true;
+  answers[qid].correct = answers[qid].selected === correct;
+  answers[qid].topic = topic;
+
+  const selected = answers[qid].selected;
+  const missed = selected !== correct;
+
+  // Color options
+  document.querySelectorAll(`#${qid} .option`).forEach(o => {
+    const letter = o.textContent.trim()[0];
+    o.classList.add('disabled');
+    if (letter === correct) o.classList.add('correct');
+    else if (letter === selected && missed) o.classList.add('incorrect');
+  });
+
+  // Disable button
+  const btn = document.getElementById(`${qid}-btn`);
+  if (btn) btn.disabled = true;
+
+  // Wrong-answer explanation
+  if (missed) {
+    const wrongDiv = document.getElementById(`${qid}-wrong`);
+    const wrongText = document.getElementById(`${qid}-wrong-text`);
+    if (wrongDiv && wrongText && WRONG[qid] && WRONG[qid][selected]) {
+      wrongText.textContent = WRONG[qid][selected];
+      wrongDiv.style.display = 'block';
+    }
+
+    // Update status indicator
+    const statusEl = document.getElementById(`${qid}-status`);
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--danger);font-weight:700">✗ Missed</span>';
+
+    // Queue replacement question
+    setTimeout(() => generateReplacement(qid, topic, correct), 600);
+  } else {
+    const statusEl = document.getElementById(`${qid}-status`);
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent2);font-weight:700">✓ Correct</span>';
+  }
+
+  document.getElementById(`${qid}-exp`).classList.add('show');
+
+  // Persist to db
+  savePerformance(topic, missed);
+  refreshScoreBar();
+}
+
+// ─── Replacement question generator ──────────────────────────────────────
+async function generateReplacement(qid, topic, originalCorrect) {
+  const container = document.getElementById(`${qid}-replacement`);
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="replacement-block">
+      <div class="replacement-header">🔄 Follow-Up Question — <em>${TOPIC_LABELS[topic] || topic}</em> (different angle, same concept)</div>
+      <div class="replacement-loading"><span class="spin">⟳</span> Generating replacement question…</div>
+    </div>`;
+
+  if (!sampleRef) {
+    // Fallback: static replacement questions bank
+    const fallback = STATIC_REPLACEMENTS[topic];
+    if (fallback) renderReplacement(container, fallback, topic);
+    else container.innerHTML = '';
+    return;
+  }
+
+  const prompt = `You are a cardiology exam question writer for the CCT (Certified Cardiographic Technician) and CRAT (Certified Rhythm Analysis Technician) exams.
+
+Topic the student just missed: "${TOPIC_LABELS[topic]}"
+
+Write ONE multiple-choice question that:
+- Tests the SAME concept from a DIFFERENT clinical angle (different patient scenario, different wording, different clinical context)
+- Is NOT identical to or a restatement of any of the following used questions on this topic:
+  ${getUsedQuestions(topic)}
+- Has exactly 4 answer choices (A, B, C, D)
+- Has exactly one correct answer
+- Is exam-level difficulty
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "stem": "question text here",
+  "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
+  "correct": "B",
+  "explanation": "Why the correct answer is right (2-3 sentences)",
+  "wrongReasons": {
+    "A": "Why A is wrong",
+    "C": "Why C is wrong",
+    "D": "Why D is wrong"
+  }
+}`;
+
+  try {
+    const result = await sampleRef.json(prompt, { modelTier: 'default' });
+    if (result && result.stem) {
+      renderReplacement(container, result, topic);
+      trackUsedQuestion(topic, result.stem);
+    } else {
+      const fallback = STATIC_REPLACEMENTS[topic];
+      if (fallback) renderReplacement(container, fallback, topic);
+      else container.innerHTML = '';
+    }
+  } catch(e) {
+    const fallback = STATIC_REPLACEMENTS[topic];
+    if (fallback) renderReplacement(container, fallback, topic);
+    else container.innerHTML = '';
+  }
+}
+
+// Track used question stems to avoid repeats
+const usedQuestions = {};
+function getUsedQuestions(topic) {
+  return (usedQuestions[topic] || []).map((q,i) => `${i+1}. "${q}"`).join('\n') || '(none yet — first replacement)';
+}
+function trackUsedQuestion(topic, stem) {
+  if (!usedQuestions[topic]) usedQuestions[topic] = [];
+  usedQuestions[topic].push(stem.substring(0, 100));
+}
+
+function renderReplacement(container, q, topic) {
+  const rqid = 'rq_' + topic + '_' + Date.now();
+  answers[rqid] = {};
+
+  container.innerHTML = `
+    <div class="replacement-block">
+      <div class="replacement-header">🔄 Follow-Up Question — <em>${TOPIC_LABELS[topic] || topic}</em></div>
+      <div class="replacement-body">
+        <div class="question-block" id="${rqid}" style="margin-bottom:0;padding-bottom:0;border-bottom:none">
+          <div class="q-stem" style="margin-bottom:10px">${q.stem}</div>
+          <div class="options">
+            ${['A','B','C','D'].map(letter =>
+              `<div class="option" onclick="selectOpt('${rqid}','${letter}')">
+                <span class="opt-letter">${letter}</span> ${q.options[letter]}
+              </div>`
+            ).join('')}
+          </div>
+          <button class="submit-btn" id="${rqid}-btn" onclick="submitReplacement('${rqid}','${q.correct}','${topic}',${JSON.stringify(q).replace(/'/g,"&#39;")})">Submit</button>
+          <div class="explanation" id="${rqid}-exp">
+            <div class="exp-wrong" id="${rqid}-wrong" style="display:none">
+              <div class="exp-wrong-label">❌ Why your answer is wrong</div>
+              <div id="${rqid}-wrong-text"></div>
+            </div>
+            <div class="exp-correct">
+              <div class="exp-correct-label">✅ Correct Concept</div>
+              ${q.explanation}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function submitReplacement(rqid, correct, topic, qObj) {
+  if (!answers[rqid]?.selected || answers[rqid].submitted) return;
+  answers[rqid].submitted = true;
+  const selected = answers[rqid].selected;
+  const missed = selected !== correct;
+
+  document.querySelectorAll(`#${rqid} .option`).forEach(o => {
+    const letter = o.textContent.trim()[0];
+    o.classList.add('disabled');
+    if (letter === correct) o.classList.add('correct');
+    else if (letter === selected && missed) o.classList.add('incorrect');
+  });
+
+  const btn = document.getElementById(`${rqid}-btn`);
+  if (btn) btn.disabled = true;
+
+  if (missed && qObj.wrongReasons && qObj.wrongReasons[selected]) {
+    const wrongDiv = document.getElementById(`${rqid}-wrong`);
+    const wrongText = document.getElementById(`${rqid}-wrong-text`);
+    if (wrongDiv && wrongText) {
+      wrongText.textContent = qObj.wrongReasons[selected];
+      wrongDiv.style.display = 'block';
+    }
+    // If missed again on replacement, generate another (capped at 3 per topic per session)
+    const missCount = (usedQuestions[topic] || []).length;
+    if (missCount < 3) {
+      setTimeout(() => generateReplacement('r' + rqid.split('_').pop(), topic, correct), 800);
+    }
+  }
+
+  document.getElementById(`${rqid}-exp`).classList.add('show');
+  savePerformance(topic, missed);
+}
+
+// ─── Static replacement questions (fallback when sample unavailable) ─────
+const STATIC_REPLACEMENTS = {
+  'holter-leads': {
+    stem: "A patient asks why her Holter monitor uses only 2 wires instead of the 10 wires from her recent stress test. The technician should explain that Holter monitors:",
+    options: {
+      A: "Use fewer wires to reduce cost and manufacturing complexity",
+      B: "Use modified bipolar chest lead configurations (such as CM5 or CC5) that provide adequate QRS signal with minimal artifact during 24–48 hours of ambulatory activity",
+      C: "Cannot detect as many arrhythmias as a full 12-lead ECG because they use fewer electrodes",
+      D: "Only monitor the left side of the heart with chest-based electrodes"
+    },
+    correct: "B",
+    explanation: "Holter monitors use 2–3 modified bipolar chest leads (CM5, CC5, CH, or similar) rather than the standard 10-electrode 12-lead system. These leads are designed for ambulatory use — they provide stable QRS signal during prolonged activity without the motion artifact that standard limb lead positions would produce.",
+    wrongReasons: {
+      A: "Cost and wire count are incidental — the lead system design choice is driven by signal stability during ambulatory activity, not manufacturing economics.",
+      C: "The reduced channel count doesn't mean fewer arrhythmias are detected. The modified bipolar chest leads capture the QRS complex effectively; arrhythmia detection depends on rhythm analysis, not lead count.",
+      D: "Modified bipolar chest leads capture signals from both ventricles. Lead positioning is about ambulatory stability, not anatomical restriction to one side of the heart."
+    }
+  },
+  'monitor-selection': {
+    stem: "A patient had symptoms of palpitations once per week for the past month. Her 24-hour Holter was normal. The cardiologist asks the technician to recommend the appropriate next monitoring step. The technician should suggest:",
+    options: {
+      A: "Repeat 24-hour Holter with the patient specifically exercising during the study",
+      B: "30-day cardiac event monitor — weekly symptoms fall outside the Holter window and require extended monitoring to maximize capture probability",
+      C: "Immediate inpatient telemetry to ensure continuous monitoring",
+      D: "No further monitoring — if the Holter was normal, the palpitations are benign"
+    },
+    correct: "B",
+    explanation: "Weekly symptoms that were missed by a 24-hour Holter require escalation to a 30-day event monitor. The standard algorithm is: Holter for near-daily symptoms → Event monitor for weekly/monthly symptoms → MCT for high-risk cases. The technician does not make the clinical determination that symptoms are benign.",
+    wrongReasons: {
+      A: "Modifying activity during a repeat Holter may help but still doesn't address the fundamental problem: at one event per week, the probability of two consecutive 24-hour studies both occurring during a symptomatic episode remains low.",
+      C: "Inpatient telemetry for outpatient, stable, weekly palpitations is not indicated — it's expensive, restricts the patient unnecessarily, and may not capture an event that occurs on a scheduled basis.",
+      D: "A technician does not interpret ECG findings to conclude symptoms are benign. Additionally, a normal Holter during a symptom-free period provides no information about rhythm during symptoms."
+    }
+  },
+  'pre-event-buffer': {
+    stem: "A patient with a loop event monitor loses consciousness briefly and wakes up 20 seconds later. She immediately presses the event button. What rhythm data will the monitoring center most likely receive?",
+    options: {
+      A: "Only the rhythm recorded in the 20 seconds after the button press — the device starts recording when triggered",
+      B: "Normal sinus rhythm — the arrhythmia would have self-terminated before she regained consciousness",
+      C: "The rhythm from approximately 30–60 seconds BEFORE the button press through the post-trigger recording period — the loop memory continuously overwrites a rolling buffer that is saved when the button is pressed",
+      D: "An artifact-contaminated strip caused by the patient's body movement during the syncopal episode"
+    },
+    correct: "C",
+    explanation: "The loop recorder (pre-event buffer) continuously overwrites a 30–60 second rolling window of ECG data. When the patient presses the button after regaining consciousness, the device saves everything in that buffer — which includes the rhythm from before the event — plus the post-trigger recording. This is precisely why loop memory is critical for syncope workup: the causative arrhythmia occurred while the patient was unconscious and could not press the button.",
+    wrongReasons: {
+      A: "This describes a simple trigger recorder without loop memory. A loop recorder specifically captures pre-trigger data — that's the defining distinction.",
+      B: "This may or may not be true about the post-syncope rhythm, but the question asks what data the monitor transmits. The buffer captures the pre-event rhythm regardless of what rhythm the patient returns to after consciousness is regained.",
+      D: "Motion artifact may appear in the tracing during the fall, but the clinical value is the rhythm captured before the event. The loop buffer doesn't filter artifact — it preserves all data in the rolling window."
+    }
+  },
+  'telemetry-lead-selection': {
+    stem: "A telemetry technician monitoring a step-down unit notices that the P waves on a patient's current lead are very small and difficult to distinguish. The patient has a history of paroxysmal supraventricular tachycardia (SVT). To improve P-wave visibility and best differentiate SVT from sinus tachycardia, the technician should switch to:",
+    options: {
+      A: "Lead aVR — the inverted morphology often exaggerates small P waves",
+      B: "MCL-1 — the best lead for all supraventricular rhythm analysis",
+      C: "Lead II — produces the largest, most upright P waves in most patients due to its axis alignment with SA node depolarization",
+      D: "Lead III — provides the clearest view of the right atrium"
+    },
+    correct: "C",
+    explanation: "Lead II's axis runs nearly parallel to the typical atrial depolarization vector (SA node→AV node), producing large, upright, easily visible P waves in most patients. For differentiating SVT from sinus tachycardia, P-wave morphology, presence, and relationship to QRS are critical — all of which are best assessed in Lead II.",
+    wrongReasons: {
+      A: "Lead aVR shows inverted P waves relative to Lead II, which typically makes them smaller or negative — not more visible. It is not used for P-wave analysis in monitoring.",
+      B: "MCL-1 (modified chest lead 1, approximating V1) is excellent for QRS morphology and bundle branch differentiation. While P waves can sometimes be seen as biphasic in V1, Lead II consistently produces larger, more upright P waves for routine atrial activity monitoring.",
+      D: "Lead III is not preferred for P-wave analysis in monitoring contexts. Its axis produces variable P-wave amplitude depending on the patient's electrical axis, and it's less reliable than Lead II for this purpose."
+    }
+  },
+  'mct-vs-event': {
+    stem: "A 72-year-old woman with known coronary artery disease had a syncopal episode that resulted in a head injury. Her cardiologist considers her high-risk for a dangerous arrhythmia. A 30-day event monitor was ordered but the cardiologist calls to change the order. What monitoring device is most appropriate and why?",
+    options: {
+      A: "Holter monitor — provides more continuous data than an event monitor",
+      B: "Implantable Loop Recorder — the most comprehensive option available",
+      C: "Mobile Cardiac Telemetry (MCT) — provides continuous monitoring with automatic cellular transmission to a live monitoring center, enabling immediate response if a dangerous arrhythmia is detected without requiring patient action",
+      D: "Repeat standard event monitor — the original order was appropriate and should not be changed"
+    },
+    correct: "C",
+    explanation: "MCT is the appropriate upgrade for a high-risk patient where delayed diagnosis could be dangerous. Unlike a standard event monitor (which requires the patient to feel symptoms and call in), MCT continuously monitors all beats, auto-detects abnormal rhythms, and transmits automatically to a live monitoring technician who can initiate emergency response. This is critical for a patient who may lose consciousness without warning.",
+    wrongReasons: {
+      A: "A Holter monitor provides only 24–48 hours of data. For a patient whose arrhythmia occurs infrequently enough to need a 30-day study, a Holter would be even less likely to capture the event. The concern is not just continuous data but the ability to respond to a dangerous rhythm in real time.",
+      B: "An ILR is subcutaneous and requires a minor surgical procedure — it's the last resort after all external monitors have failed. For a first-line escalation in an ambulatory patient, MCT is the appropriate step before considering implantable devices.",
+      D: "The cardiologist is changing the order for a clinical reason. As a technician, the appropriate response is to process the new order. Standard event monitors require patient action to trigger and transmit — inappropriate for a high-risk patient who may be incapacitated."
+    }
+  },
+  'holter-signal-qc': {
+    stem: "While analyzing a Holter recording, a technician discovers that one of the three channels has intermittent signal loss throughout the entire 24-hour period, while the other two channels are clean. What is the most appropriate action?",
+    options: {
+      A: "Report the entire recording as non-diagnostic due to multi-channel signal issues",
+      B: "Delete the affected channel from the analysis software and submit only the two clean channels, noting the reduction in the technical report",
+      C: "Document the affected channel's signal quality, specify that the remaining two channels provide full 24-hour coverage with diagnostic-quality data, and submit all data for physician review",
+      D: "Call the patient back immediately and re-apply the electrode for the affected channel"
+    },
+    correct: "C",
+    explanation: "Multi-channel Holter systems have redundancy precisely for this situation. The technician documents the technical finding (which channel, what type of artifact, probable cause) and reports what interpretable data is available from the remaining channels. The physician then determines whether the two-channel data is sufficient for diagnosis. The technician does not independently declare the study non-diagnostic or repeat it without physician direction.",
+    wrongReasons: {
+      A: "Two fully intact channels providing complete 24-hour coverage is not a non-diagnostic study — the technician cannot make that determination unilaterally. The physician reviews the available data and decides.",
+      B: "Data should not be deleted. The full dataset, including the affected channel with documentation of its artifact, is submitted. The analysis software may allow annotation of artifact but does not delete recorded data from the report.",
+      D: "Re-applying an electrode after the monitoring period has ended and the patient has returned the device is not feasible. The monitoring is complete; the technician analyzes what was recorded."
+    }
+  },
+  'monitor-escalation-algorithm': {
+    stem: "A 55-year-old man reports episodes of brief presyncope occurring once every 10–14 days. He completed a 30-day event monitor that failed to capture a symptomatic event (the monitor malfunctioned on day 18 and recorded nothing after that). His cardiologist considers him high-risk due to his occupation as a commercial truck driver. What is the most appropriate next monitoring step?",
+    options: {
+      A: "Repeat 30-day event monitor — give the technology a second chance since the first device malfunctioned",
+      B: "Inpatient telemetry observation for 2 weeks",
+      C: "Mobile Cardiac Telemetry (MCT) — given the failed event monitor and high-risk occupation, MCT provides continuous monitoring with real-time transmission and immediate response capability",
+      D: "Implantable Loop Recorder — the external monitors have been exhausted"
+    },
+    correct: "C",
+    explanation: "The escalation algorithm is: Holter → Event monitor → MCT → ILR. A device malfunction does not count as a 'failed' event monitor in the diagnostic sense (the event monitor never had a chance to capture data). However, given the high-risk occupation (commercial driving) and the fact that one event monitor didn't yield diagnostic data, escalating to MCT is appropriate. MCT provides continuous monitoring and real-time response capability that an event monitor lacks — critical when a dangerous arrhythmia during driving could be life-threatening.",
+    wrongReasons: {
+      A: "While repeating the event monitor is not unreasonable after a device malfunction, the clinical context (high-risk occupation, occupational safety concern) makes MCT the more appropriate next step. For a commercial driver, timely diagnosis with real-time response capability is clinically important.",
+      B: "Two weeks of inpatient telemetry for outpatient episodic presyncope is not clinically indicated and would be prohibitively expensive. Telemetry is for inpatient monitoring needs, not outpatient diagnostic workup.",
+      D: "An ILR is reserved for the last resort — after Holter, event monitor, AND MCT have all been tried and failed to capture the diagnostic rhythm. A device malfunction on the first event monitor does not exhaust the external monitoring options."
+    }
+  }
+};
+
+// ─── Patient navigation ───────────────────────────────────────────────────
+function selectPatient(id) {
+  document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('[id$="-content"]').forEach(c => c.classList.add('hidden'));
+  event.currentTarget.classList.add('active');
+  const el = document.getElementById(id + '-content');
+  if (el) el.classList.remove('hidden');
+}
+
+function toggleCheck(el) { el.classList.toggle('checked'); }
+
+// ─── Summary modal ────────────────────────────────────────────────────────
+function showSummary() {
+  const answered = Object.entries(answers).filter(([,v]) => v.submitted && v.topic);
+  const correct = answered.filter(([,v]) => v.correct).length;
+  const total = answered.length;
+
+  const pct = total ? Math.round(correct / total * 100) : 0;
+  const color = pct >= 80 ? 'var(--accent2)' : pct >= 60 ? 'var(--warn)' : 'var(--danger)';
+
+  document.getElementById('modal-score-display').innerHTML =
+    `<span style="color:${color}">${correct}/${total}</span> <span style="font-size:1rem;color:var(--text2)">(${pct}%)</span>`;
+
+  const topicRows = Object.entries(TOPIC_LABELS).map(([key, label]) => {
+    const q = answered.find(([,v]) => v.topic === key);
+    if (!q) return `<div class="modal-topic-row"><span class="modal-topic-name">${label}</span><span class="modal-topic-status" style="background:rgba(46,51,80,.4);color:var(--text2)">Not attempted</span></div>`;
+    const pass = q[1].correct;
+    return `<div class="modal-topic-row">
+      <span class="modal-topic-name">${label}</span>
+      <span class="modal-topic-status ${pass ? 'mts-pass' : 'mts-weak'}">${pass ? '✓ Correct' : '✗ Needs Review'}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modal-topic-list').innerHTML = topicRows;
+  document.getElementById('summary-modal').classList.remove('hidden');
+}
+
+function closeSummary() {
+  document.getElementById('summary-modal').classList.add('hidden');
+}
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>

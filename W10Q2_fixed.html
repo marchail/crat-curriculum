@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W10Q2 — Axis & 12-Lead Quiz</title>
+<style>
+:root {
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--text3:#58a6ff;
+  --accent:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#d29922;
+  --orange:#e3875a;--purple:#bc8cff;--teal:#39c5cf;--card:#161b22;--radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+.hdr{background:linear-gradient(135deg,#0d2137 0%,#0d1117 60%);border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.hdr-icon{width:40px;height:40px;background:linear-gradient(135deg,#1a4a7a,#0d2137);border:1px solid #30567a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.hdr-title{font-size:1.1rem;font-weight:700;}
+.hdr-sub{font-size:0.75rem;color:var(--text2);margin-top:2px;}
+.hdr-badges{margin-left:auto;display:flex;gap:8px;}
+.badge{font-size:0.65rem;font-weight:600;padding:3px 8px;border-radius:4px;}
+.badge-crat{background:rgba(88,166,255,0.15);color:#58a6ff;border:1px solid rgba(88,166,255,0.3);}
+.badge-cct{background:rgba(188,140,255,0.15);color:#bc8cff;border:1px solid rgba(188,140,255,0.3);}
+.prog-wrap{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;}
+.prog-row{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2);margin-bottom:6px;}
+.prog-bar{height:4px;background:var(--bg3);border-radius:2px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));border-radius:2px;transition:width 0.4s ease;}
+#ward-view{padding:20px;}
+.ward-title{font-size:1.3rem;font-weight:700;margin-bottom:4px;}
+.ward-sub{font-size:0.8rem;color:var(--text2);margin-bottom:20px;}
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:24px;}
+.ward-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all 0.2s;position:relative;}
+.ward-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(88,166,255,0.1);}
+.ward-card.done{border-color:var(--green);}
+.ward-card.done::after{content:'✓';position:absolute;top:10px;right:12px;color:var(--green);font-weight:700;font-size:1rem;}
+.wc-id{font-size:0.65rem;font-family:monospace;color:var(--text2);margin-bottom:6px;letter-spacing:1px;}
+.wc-name{font-size:0.95rem;font-weight:700;margin-bottom:2px;}
+.wc-demo{font-size:0.72rem;color:var(--text2);margin-bottom:8px;}
+.wc-dx{font-size:0.75rem;color:var(--accent);font-weight:600;margin-bottom:8px;}
+.wc-strip{width:100%;height:56px;background:#0a1520;border-radius:5px;border:1px solid #1e3550;overflow:hidden;margin-bottom:10px;}
+.wc-qs{font-size:0.68rem;color:var(--text2);}
+.wc-qs span{color:var(--text3);font-weight:600;}
+.start-btn{width:100%;padding:12px;background:linear-gradient(135deg,#1a4a7a,#0d2a50);border:1px solid #2060a0;border-radius:var(--radius);color:var(--text);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+.start-btn:hover{background:linear-gradient(135deg,#2060a0,#1a4a7a);box-shadow:0 4px 16px rgba(88,166,255,0.2);}
+#patient-view{display:none;padding:0;}
+.pt-hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;}
+.pt-back{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text2);padding:5px 12px;cursor:pointer;font-size:0.8rem;}
+.pt-back:hover{border-color:var(--accent);color:var(--accent);}
+.pt-id{font-size:0.65rem;font-family:monospace;color:var(--text2);letter-spacing:1px;}
+.pt-name{font-size:1rem;font-weight:700;}
+.pt-demo{font-size:0.75rem;color:var(--text2);}
+.pt-dx-badge{margin-left:auto;background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.3);border-radius:6px;padding:4px 10px;font-size:0.72rem;color:var(--accent);font-weight:600;}
+.pt-body{padding:16px 20px;}
+.strip-panel{background:#0a1520;border:1px solid #1e3550;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;}
+.strip-label{font-size:0.7rem;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between;}
+.strip-label span{color:var(--accent);font-weight:600;}
+.axis-panel{background:#0a1520;border:1px solid #1e3550;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:16px;}
+.axis-wheel{flex-shrink:0;}
+.axis-info{font-size:0.75rem;color:var(--text2);line-height:1.6;}
+.axis-info strong{color:var(--accent);}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.q-card.carry-pool{border-color:var(--orange);background:rgba(227,135,90,0.04);}
+.q-card.carry-pool .q-num::after{content:' ★ CARRY FWD';color:var(--orange);font-size:0.6rem;margin-left:4px;}
+.q-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.q-num{font-size:0.65rem;font-family:monospace;color:var(--text2);}
+.q-tags{display:flex;gap:5px;}
+.q-tag{font-size:0.6rem;padding:2px 6px;border-radius:3px;font-weight:700;}
+.tag-crat{background:rgba(88,166,255,0.15);color:#58a6ff;}
+.tag-cct{background:rgba(188,140,255,0.15);color:#bc8cff;}
+.tag-both{background:rgba(63,185,80,0.15);color:#3fb950;}
+.q-stem{font-size:0.88rem;line-height:1.55;margin-bottom:12px;}
+.q-stem strong{color:var(--yellow);}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all 0.18s;font-size:0.84rem;line-height:1.4;}
+.opt:hover{border-color:var(--accent);background:rgba(88,166,255,0.06);}
+.opt.selected{border-color:var(--accent);background:rgba(88,166,255,0.12);}
+.opt-letter{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;color:var(--text2);}
+.opt.selected .opt-letter{background:var(--accent);border-color:var(--accent);color:#000;}
+.select-all-hint{font-size:0.7rem;color:var(--yellow);margin-bottom:8px;font-style:italic;}
+.opt-check{width:18px;height:18px;border-radius:3px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.65rem;flex-shrink:0;}
+.opt.selected .opt-check{background:var(--accent);border-color:var(--accent);color:#000;}
+.interval-strip{width:100%;height:70px;background:#060e18;border-radius:6px;margin-bottom:10px;overflow:hidden;}
+.interval-choices{display:flex;flex-direction:column;gap:7px;}
+.interval-opt{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.84rem;}
+.interval-opt:hover{border-color:var(--accent);background:rgba(88,166,255,0.06);}
+.interval-opt.selected{border-color:var(--accent);background:rgba(88,166,255,0.12);}
+.explain-toggle{font-size:0.72rem;color:var(--accent);cursor:pointer;margin-top:8px;user-select:none;}
+.explain-box{font-size:0.75rem;color:var(--text2);line-height:1.5;background:var(--bg3);padding:8px 10px;border-radius:6px;margin-top:6px;display:none;white-space:pre-line;}
+.explain-box.open{display:block;}
+.pt-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--border);background:var(--bg2);position:sticky;bottom:0;}
+.nav-btn{padding:9px 20px;border-radius:7px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.nav-prev{background:none;border:1px solid var(--border);color:var(--text2);}
+.nav-prev:hover{border-color:var(--accent);color:var(--accent);}
+.nav-next{background:linear-gradient(135deg,#1a4a7a,#0d2a50);border:1px solid #2060a0;color:var(--text);}
+.nav-next:hover{background:linear-gradient(135deg,#2060a0,#1a4a7a);}
+.nav-submit{background:linear-gradient(135deg,#1a5c2a,#0d3a18);border:1px solid #2a7a40;color:var(--green);}
+.nav-info{font-size:0.75rem;color:var(--text2);text-align:center;}
+#results-view{display:none;padding:20px;}
+.res-hdr{text-align:center;margin-bottom:24px;}
+.res-title{font-size:1.5rem;font-weight:700;margin-bottom:6px;}
+.res-sub{font-size:0.85rem;color:var(--text2);}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.score-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;}
+.sc-label{font-size:0.72rem;color:var(--text2);margin-bottom:8px;letter-spacing:0.5px;text-transform:uppercase;}
+.sc-score{font-size:2.2rem;font-weight:800;}
+.sc-pct{font-size:0.85rem;color:var(--text2);margin-top:4px;}
+.sc-status{font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:4px;margin-top:8px;display:inline-block;}
+.pass{color:var(--green);background:rgba(63,185,80,0.12);}
+.fail{color:var(--red);background:rgba(248,81,73,0.12);}
+.review-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.r-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.r-item.correct{border-left:3px solid var(--green);}
+.r-item.wrong{border-left:3px solid var(--red);}
+.r-q{font-size:0.82rem;margin-bottom:8px;line-height:1.4;}
+.r-your{font-size:0.75rem;color:var(--red);margin-bottom:3px;}
+.r-correct{font-size:0.75rem;color:var(--green);margin-bottom:6px;}
+.r-explain{font-size:0.75rem;color:var(--text2);line-height:1.5;background:var(--bg3);padding:8px 10px;border-radius:6px;}
+.cf-section{background:rgba(248,81,73,0.06);border:1px solid rgba(248,81,73,0.2);border-radius:var(--radius);padding:14px;margin-bottom:20px;}
+.cf-title{font-size:0.8rem;font-weight:700;color:var(--red);margin-bottom:8px;}
+.cf-item{font-size:0.75rem;color:var(--text2);padding:4px 0;border-bottom:1px solid rgba(248,81,73,0.1);}
+.restart-btn{width:100%;padding:12px;background:linear-gradient(135deg,#1a4a7a,#0d2a50);border:1px solid #2060a0;border-radius:var(--radius);color:var(--text);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-icon">📐</div>
+  <div>
+    <div class="hdr-title">W10Q2 — Axis & 12-Lead Quiz</div>
+    <div class="hdr-sub">Ward 10 · Cardiac Rhythm Assessment Training</div>
+  </div>
+  <div class="hdr-badges">
+    <span class="badge badge-crat">CRAT</span>
+    <span class="badge badge-cct">CCT</span>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-row">
+    <span id="prog-label">Select a patient to begin</span>
+    <span id="prog-frac">0 / 0</span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<!-- WARD VIEW -->
+<div id="ward-view">
+  <div class="ward-title">🏥 Ward 10 — Axis & 12-Lead Assessment</div>
+  <div class="ward-sub">6 patients · 36 questions · Axis, Posterior MI, Lateral STEMI, LVH, Intervals</div>
+  <div class="ward-grid" id="ward-grid"></div>
+  <button class="start-btn" onclick="startExam()">▶ Begin Assessment</button>
+</div>
+
+<!-- PATIENT VIEW -->
+<div id="patient-view">
+  <div class="pt-hdr">
+    <button class="pt-back" onclick="showWard()">← Ward</button>
+    <div>
+      <div class="pt-id" id="pt-id-label"></div>
+      <div class="pt-name" id="pt-name-label"></div>
+      <div class="pt-demo" id="pt-demo-label"></div>
+    </div>
+    <span class="pt-dx-badge" id="pt-dx-badge"></span>
+  </div>
+  <div class="pt-body">
+    <div class="strip-panel">
+      <div class="strip-label">ECG Strip <span id="strip-rhythm-label"></span></div>
+      <div id="strip-container"></div>
+    </div>
+    <div id="axis-panel-container"></div>
+    <div id="questions-container"></div>
+  </div>
+  <div class="pt-nav">
+    <button class="nav-btn nav-prev" id="btn-prev" onclick="prevPatient()">← Prev</button>
+    <div class="nav-info">
+      <div id="nav-pt-label"></div>
+      <div id="nav-answered"></div>
+    </div>
+    <button class="nav-btn nav-next" id="btn-next" onclick="nextPatient()">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS VIEW -->
+<div id="results-view">
+  <div class="res-hdr">
+    <div class="res-title">📊 Results</div>
+    <div class="res-sub" id="res-sub-label"></div>
+  </div>
+  <div class="score-grid">
+    <div class="score-card">
+      <div class="sc-label">CRAT Score</div>
+      <div class="sc-score" id="crat-score">—</div>
+      <div class="sc-pct" id="crat-pct"></div>
+      <div class="sc-status" id="crat-status"></div>
+    </div>
+    <div class="score-card">
+      <div class="sc-label">CCT Score</div>
+      <div class="sc-score" id="cct-score">—</div>
+      <div class="sc-pct" id="cct-pct"></div>
+      <div class="sc-status" id="cct-status"></div>
+    </div>
+  </div>
+  <div class="cf-section" id="cf-section" style="display:none">
+    <div class="cf-title">⚠ Topics for Carry-Forward Review</div>
+    <div id="cf-list"></div>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <button class="restart-btn" onclick="restartExam()">↺ Retake Assessment</button>
+</div>
+
+<script>
+// ── DB ──
+let db = null;
+async function initDB() {
+  try {
+    const d = await claude.use('db');
+    db = d;
+    if (db) {
+      const doc = await db.collection('assessments').doc('W10Q2').get();
+      if (doc.exists) {
+        const data = doc.data();
+        if (data.answers) answers = data.answers;
+      }
+    }
+  } catch(e) { db = null; }
+}
+
+async function saveProgress() {
+  if (!db) return;
+  try {
+    await db.collection('assessments').doc('W10Q2').set({
+      answers,
+      lastUpdated: Date.now()
+    });
+  } catch(e) {}
+}
+
+async function saveResult(cratScaled, cctScaled, cratPct, cctPct, cfTopics) {
+  if (!db) return;
+  try {
+    await db.collection('assessments').doc('W10Q2_result').set({
+      cratScaled, cctScaled, cratPct, cctPct,
+      cfTopics,
+      completedAt: Date.now()
+    });
+    // carry-forward: update consecutive_correct
+    for (const cf of cfTopics) {
+      const ref = db.collection('carry_forward').doc(cf.qid);
+      const snap = await ref.get();
+      const prev = snap.exists ? (snap.data().consecutive_correct || 0) : 0;
+      await ref.set({
+        topic: cf.topic,
+        qid: cf.qid,
+        consecutive_correct: 0,
+        last_seen: Date.now(),
+        source: 'W10Q2'
+      });
+    }
+    // load carry-forward pool to clear correct
+    const cfSnap = await db.collection('carry_forward').get();
+    cfSnap.forEach && cfSnap.forEach(async (d) => {
+      const dat = d.data();
+      if (dat.consecutive_correct >= 2) {
+        await db.collection('carry_forward').doc(d.id).delete();
+      }
+    });
+  } catch(e) {}
+}
+
+// ── SHUFFLE ──
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── SVG GENERATORS ──
+function genNormalAxis() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#1a2a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},26 ${x+9},26 ${x+10},30 ${x+12},30 ${x+13},14 ${x+14},46 ${x+15},14 ${x+16},30 ${x+21},30 ${x+24},26 ${x+28},26 ${x+32},30 ${x+37},30" fill="none" stroke="#3fb950" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genLAD() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#1a2a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},30 ${x+9},10 ${x+10},50 ${x+11},10 ${x+13},32 ${x+16},32 ${x+20},36 ${x+24},40 ${x+28},42 ${x+32},42 ${x+37},30" fill="none" stroke="#58a6ff" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genRAD() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#2a1a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},30 ${x+9},14 ${x+10},46 ${x+11},14 ${x+12},22 ${x+16},20 ${x+21},20 ${x+24},26 ${x+28},26 ${x+32},30 ${x+37},30" fill="none" stroke="#f87171" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genLAFB() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#1a1a2a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+6},26 ${x+9},8 ${x+10},52 ${x+11},8 ${x+12},26 ${x+14},28 ${x+17},32 ${x+22},36 ${x+27},38 ${x+32},38 ${x+37},30" fill="none" stroke="#58a6ff" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genPosteriorMI() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#2a1a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+6},30 ${x+8},14 ${x+12},14 ${x+14},36 ${x+16},42 ${x+18},42 ${x+20},36 ${x+24},36 ${x+28},30 ${x+37},30" fill="none" stroke="#f87171" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genRHStrain() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#2a1a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},30 ${x+9},14 ${x+10},46 ${x+11},14 ${x+12},22 ${x+16},20 ${x+21},20 ${x+24},26 ${x+28},26 ${x+32},30 ${x+37},30" fill="none" stroke="#f87171" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genLateralSTEMI() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#2a1a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},30 ${x+9},14 ${x+10},46 ${x+11},14 ${x+12},14 ${x+16},12 ${x+20},10 ${x+24},10 ${x+28},14 ${x+32},20 ${x+37},30" fill="none" stroke="#f85149" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genLVH() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#1a1a2a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+5},30 ${x+7},30 ${x+9},6 ${x+10},54 ${x+11},6 ${x+13},32 ${x+17},32 ${x+21},36 ${x+25},40 ${x+29},40 ${x+33},32 ${x+37},30" fill="none" stroke="#bc8cff" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genNormalSinus() {
+  return `<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="60">
+  <rect width="320" height="60" fill="#060e18"/>
+  <line x1="0" y1="30" x2="320" y2="30" stroke="#1a2a1a" stroke-width="0.5"/>
+  ${[0,1,2,3,4,5].map(i=>{const x=i*53;return `<polyline points="${x},30 ${x+4},30 ${x+5},26 ${x+7},26 ${x+8},30 ${x+10},30 ${x+11},14 ${x+12},46 ${x+13},14 ${x+14},30 ${x+17},30 ${x+20},27 ${x+24},27 ${x+27},30 ${x+37},30" fill="none" stroke="#3fb950" stroke-width="1.5"/>`;}).join('')}
+  </svg>`;
+}
+
+function genStrip(type) {
+  switch(type) {
+    case 'normalAxis': return genNormalAxis();
+    case 'LAD': return genLAD();
+    case 'RAD': return genRAD();
+    case 'LAFB': return genLAFB();
+    case 'posteriorMI': return genPosteriorMI();
+    case 'RHStrain': return genRHStrain();
+    case 'lateralSTEMI': return genLateralSTEMI();
+    case 'LVH': return genLVH();
+    case 'normalSinus': return genNormalSinus();
+    default: return genNormalAxis();
+  }
+}
+
+function axisWheel(deg, label, color) {
+  const r=38, cx=44, cy=44;
+  const rad=(deg-90)*Math.PI/180;
+  const x2=cx+r*Math.cos(rad), y2=cy+r*Math.sin(rad);
+  return `<svg viewBox="0 0 88 88" width="88" height="88" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e3550" stroke-width="1.2"/>
+    <circle cx="${cx}" cy="${cy}" r="${r-10}" fill="none" stroke="#0d2030" stroke-width="0.5" stroke-dasharray="3,3"/>
+    <line x1="${cx}" y1="${cy-r}" x2="${cx}" y2="${cy+r}" stroke="#1e3550" stroke-width="0.8"/>
+    <line x1="${cx-r}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="#1e3550" stroke-width="0.8"/>
+    <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="${color}"/>
+    <text x="${cx}" y="${cy-r-5}" text-anchor="middle" fill="#8b949e" font-size="7">-90°</text>
+    <text x="${cx}" y="${cy+r+10}" text-anchor="middle" fill="#8b949e" font-size="7">+90°</text>
+    <text x="${cx-r-6}" y="${cy+3}" text-anchor="middle" fill="#8b949e" font-size="7">±180°</text>
+    <text x="${cx+r+6}" y="${cy+3}" text-anchor="middle" fill="#8b949e" font-size="7">0°</text>
+    <text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${color}" font-size="7.5" font-weight="700">${label}</text>
+  </svg>`;
+}
+
+// ── CARRY POOL ──
+const CARRY_POOL = [
+  {
+    qid:'CP1', qtype:'mcq', exam:'BOTH',
+    stem:'A patient\'s ECG shows <strong>Lead I positive</strong> and <strong>aVF negative</strong>. Using the two-lead quick method, what is the axis?',
+    opts:[
+      {id:'a', text:'Left axis deviation (−30° to −90°)'},
+      {id:'b', text:'Normal axis (−30° to +90°)'},
+      {id:'c', text:'Right axis deviation (+90° to +180°)'},
+      {id:'d', text:'Extreme axis (−90° to −180°)'}
+    ],
+    correct:'a',
+    explain:'Two-Lead Quick Method:\n• I+/aVF+ = Normal (−30° to +90°)\n• I+/aVF− = LAD (−30° to −90°)\n• I−/aVF+ = RAD (+90° to +180°)\n• I−/aVF− = Extreme (±90° to ±180°)\nI positive + aVF negative = LEFT axis deviation.'
+  },
+  {
+    qid:'CP2', qtype:'mcq', exam:'CRAT',
+    stem:'Standard 12-lead shows <strong>ST depression ≥2mm in V1-V3</strong> with <strong>tall R waves</strong> in V1-V2. No ST elevation anywhere. What is the FIRST diagnosis to exclude?',
+    opts:[
+      {id:'a', text:'Right bundle branch block — the terminal S wave in V1 explains the tall R'},
+      {id:'b', text:'Posterior STEMI — these findings are RECIPROCAL to posterior wall elevation'},
+      {id:'c', text:'LVH with strain — lateral ST depression commonly affects V1-V3'},
+      {id:'d', text:'Normal variant — tall R in V1 is common in young athletes'}
+    ],
+    correct:'b',
+    explain:'Posterior STEMI Recognition:\nST depression + tall R waves in V1-V3 are the RECIPROCAL (mirror) image of posterior wall ST elevation and Q waves. There is NO standard lead directly overlying the posterior wall. Obtain posterior leads V7-V9 (≥0.5mm elevation = posterior STEMI). This is the most commonly missed STEMI pattern.'
+  },
+  {
+    qid:'CP3', qtype:'mcq', exam:'CCT',
+    stem:'QTc is calculated as <strong>QT ÷ √(RR in seconds)</strong>. QT = 420ms, RR = 900ms. What is QTc and is it prolonged?',
+    opts:[
+      {id:'a', text:'QTc = 420 / √0.9 = 443ms — borderline in men (threshold 450ms)'},
+      {id:'b', text:'QTc = 420 × 0.9 = 378ms — normal'},
+      {id:'c', text:'QTc = 420 / 0.9 = 467ms — prolonged'},
+      {id:'d', text:'QTc = 420 / √900 = 14ms — not measurable'}
+    ],
+    correct:'a',
+    explain:'Bazett QTc: QT ÷ √(RR in seconds)\nRR = 900ms = 0.9s; √0.9 ≈ 0.949\nQTc = 420 / 0.949 ≈ 443ms\nMen: >450ms = prolonged; >500ms = high TdP risk\nWomen: >460ms = prolonged\n443ms is borderline-normal for men. Document and monitor if on QT-prolonging drugs.'
+  },
+  {
+    qid:'CP4', qtype:'mcq', exam:'BOTH',
+    stem:'ECG shows <strong>SV1 + RV5 = 42mm</strong>, mild LAD, and lateral ST depression with T-wave inversions. No prior ECG available. What is the MOST CRITICAL question to answer?',
+    opts:[
+      {id:'a', text:'Is this new compared to a prior ECG? Chronic LVH strain vs. acute ischemia cannot be differentiated without a baseline.'},
+      {id:'b', text:'Are the ST changes in the inferior leads? Only inferior changes indicate ischemia.'},
+      {id:'c', text:'Does the patient have hypertension? Only hypertensive patients develop LVH.'},
+      {id:'d', text:'Is the QRS >120ms? Wide QRS always indicates ischemia in LVH.'}
+    ],
+    correct:'a',
+    explain:'LVH Strain vs. Acute Ischemia:\nSokolow-Lyon 42mm > 35mm = LVH. The strain pattern (lateral ST depression/T inversions) is a SECONDARY repolarization abnormality from hypertrophy — not ischemia. HOWEVER, acute lateral ischemia causes identical changes.\nWithout a prior ECG to compare: treat as POSSIBLE acute ischemia in a symptomatic patient. "Is this new?" is the pivot question that separates chronic LVH strain (benign, same as old) from NSTEMI (new change requiring urgent workup).'
+  }
+];
+
+// ── RAW PATIENT DATA ──
+const PATIENTS_RAW = [
+  {
+    id:'RRRRR-R3', name:'Eugenia Molina', age:67, sex:'F',
+    dx:'Left Axis Deviation — LAFB vs. Inferior MI',
+    stripType:'LAFB',
+    stripLabel:'Left Axis Deviation (−60°)',
+    axisData:{deg:-60, label:'LAD', color:'#58a6ff'},
+    questions:[
+      {qid:'R1', qtype:'mcq', exam:'CRAT',
+       stem:'Eugenia\'s ECG shows <strong>Lead I: tall upright R wave</strong> and <strong>aVF: predominantly negative (rS pattern)</strong>. Using the two-lead method (Lead I positive, aVF negative), which axis zone does this ECG fall into?',
+       opts:[
+         {id:'a', text:'Right axis deviation (+90° to +180°)'},
+         {id:'b', text:'Normal axis (−30° to +90°)'},
+         {id:'c', text:'Extreme axis deviation (−90° to −180°)'},
+         {id:'d', text:'Left axis deviation (−30° to −90°)'}
+       ],
+       correct:'d',
+       explain:'The Two-Lead Quick Method:\n• Lead I positive + aVF positive = NORMAL axis (−30° to +90°)\n• Lead I positive + aVF negative = LEFT axis deviation (−30° to −90°)\n• Lead I negative + aVF positive = RIGHT axis deviation (+90° to +180°)\n• Lead I negative + aVF negative = EXTREME axis deviation (−90° to −180°) ["No Man\'s Land"]\nEugenia has Lead I positive + aVF negative = LAD. The technician must master this quick two-step immediately without counting — it is the core CRAT axis recognition skill.'
+      },
+      {qid:'R2', qtype:'mcq', exam:'CRAT',
+       stem:'What is the difference between <strong>left anterior fascicular block (LAFB)</strong> causing LAD and <strong>inferior MI</strong> causing LAD, and how can the technician distinguish them?',
+       opts:[
+         {id:'a', text:'LAFB: narrow QRS (<120ms) + LAD (−45° to −90°) + qR pattern in I/aVL + rS in II/III/aVF. Inferior MI LAD: may have Q waves in II/III/aVF + ST changes in inferior leads'},
+         {id:'b', text:'Inferior MI produces right axis deviation, not left axis deviation'},
+         {id:'c', text:'Both produce identical ECG patterns — only clinical history distinguishes them'},
+         {id:'d', text:'LAFB always causes LAD >−90°; inferior MI causes LAD <−30°'}
+       ],
+       correct:'a',
+       explain:'LAFB vs Inferior MI LAD:\n• LAFB: (1) narrow QRS <120ms, (2) LAD −45° to −90°, (3) qR pattern in I and aVL (small q, tall R), (4) rS in II, III, aVF (small r, deep S), (5) NO inferior ST/Q wave changes\n• Inferior MI: (1) pathologic Q waves in II, III, aVF (≥40ms, ≥25% R amplitude), (2) ST changes (elevation in acute, inversions in evolved), (3) LAD may occur as a secondary axis shift from inferior wall loss\nThe qR pattern in I/aVL is the LAFB signature. Q waves in II/III/aVF point to inferior MI. Both can coexist — always check for ST elevation when LAD is present in the clinical context of chest pain.'
+      },
+      {qid:'R3', qtype:'mcq', exam:'BOTH',
+       stem:'Eugenia\'s QRS is <strong>88ms (narrow)</strong> and shows the <strong>qR pattern in lead I and aVL</strong>. Lead aVL shows a small q followed by a tall R (R:q ratio 8:1). No inferior ST changes. This confirms LAFB. What fascicle is blocked?',
+       opts:[
+         {id:'a', text:'Right bundle branch'},
+         {id:'b', text:'Left posterior fascicle — the thicker, dual-supply fascicle'},
+         {id:'c', text:'Left anterior fascicle — the thinner, single-supply fascicle that runs anteriorly toward the mitral valve'},
+         {id:'d', text:'The bundle of His — producing complete AV block'}
+       ],
+       correct:'c',
+       explain:'Fascicular Anatomy:\n• Left anterior fascicle (LAF): thin, runs anterosuperiorly toward the anterior papillary muscle; single blood supply (LAD septal perforators); more vulnerable to ischemia\n• Left posterior fascicle (LPF): thick, runs posteroinferiorly toward the posterior papillary muscle; dual blood supply (LAD + RCA); more robust, rarely blocks alone\n\nLAFB blocks the LAF → impulse depolarizes via the LPF first (inferiorly), then spreads superiorly → net axis swings leftward and superiorly → LAD. The thin, single-supply LAF blocks easily; isolated LPFB is rare and usually indicates severe diffuse disease.'
+      },
+      {qid:'R4', qtype:'mcq', exam:'CCT',
+       stem:'Eugenia is found to have LAFB + RBBB on the same ECG (bifascicular block). The cardiology service adds: "If she ever develops Mobitz II, emergency pacing is required." Why?',
+       opts:[
+         {id:'a', text:'LAFB+RBBB is a benign variant with no prognostic significance; Mobitz II would be an unrelated finding'},
+         {id:'b', text:'Bifascicular block causes VF by creating a re-entrant circuit — Mobitz II is not related'},
+         {id:'c', text:'LAFB + RBBB blocks two of three fascicles. Only the left posterior fascicle remains conducting. If that fascicle develops any conduction delay (Mobitz II in that fascicle), the patient will progress to complete (3°) heart block — this is trifascicular disease at the highest risk level'},
+         {id:'d', text:'LAFB+RBBB = complete trifascicular block already; pacing is required immediately regardless of AV conduction'}
+       ],
+       correct:'c',
+       explain:'Trifascicular Disease Risk:\nThe heart has 3 fascicles: RBB, LAF, LPF. LAFB+RBBB blocks 2 of 3. Only the LPF remains conducting. If the LPF shows any additional conduction disease (prolonged PR = HV interval prolongation, or Mobitz II from LPF), the patient is one fascicle failure away from complete heart block.\n\nTrifascicular block = LAFB + RBBB + prolonged PR (1st degree) — highest risk. Mobitz II in a bifascicular patient is a Class I indication for permanent pacemaker (even if asymptomatic), because progression to complete block can be sudden and unpredictable. The technician must recognize and report this combination urgently.'
+      },
+      {qid:'R5', qtype:'mcq', exam:'CRAT',
+       stem:'What is the fastest clinical method to determine whether Lead I is positive or negative when calculating axis at the bedside?',
+       opts:[
+         {id:'a', text:'Lead I is always positive in normal sinus rhythm; axis assessment requires more than two leads'},
+         {id:'b', text:'Measure the QRS amplitude on Lead I with calipers and compare to the isoelectric line'},
+         {id:'c', text:'Count the number of positive deflections (R, R\') vs negative deflections (Q, S) — whichever is greater determines polarity'},
+         {id:'d', text:'Look at the NET QRS deflection of Lead I: sum all positive deflections (mm above baseline) and subtract all negative deflections (mm below baseline). If net positive → Lead I is "up"; if net negative → Lead I is "down."'}
+       ],
+       correct:'d',
+       explain:'Quick Axis Bedside Method:\n1. Find Lead I — look at the NET QRS deflection: sum all positive deflections (mm above baseline) and subtract all negative deflections (mm below baseline)\n2. If net positive → Lead I is "up" (positive)\n3. If net negative → Lead I is "down" (negative)\n4. Repeat for aVF\n5. Apply the quadrant rule: I+/aVF+ = Normal; I+/aVF− = LAD; I−/aVF+ = RAD; I−/aVF− = Extreme\nFor precise degree calculation, use the isoelectric method: find the lead where QRS is most isoelectric (equal positive and negative), then the axis is perpendicular to that lead. The 2-lead bedside method is the CRAT standard for immediate recognition.'
+      },
+      {qid:'R6', qtype:'mcq', exam:'BOTH',
+       stem:'Space medicine scenario: During a lunar base mission, a crewmember\'s biosensor ECG shows new <strong>left axis deviation and LAFB pattern</strong> that was not present pre-mission. What space-medicine-specific cause should be considered first?',
+       opts:[
+         {id:'a', text:'Cosmic radiation-induced focal ischemia to the left anterior fascicle (LAD septal perforator territory) is a plausible mechanism — similar to how LAFB develops in terrestrial LAD disease'},
+         {id:'b', text:'The biosensor is malfunctioning; LAFB cannot develop in space'},
+         {id:'c', text:'Microgravity causes all astronauts to develop LAFB as a normal adaptation'},
+         {id:'d', text:'Lunar gravity (1/6 g) shortens the QRS duration, making LAFB appear as a normal-width complex'}
+       ],
+       correct:'a',
+       explain:'New LAFB in an astronaut on a lunar mission raises concern for galactic cosmic radiation (GCR) or solar particle event (SPE) causing focal myocardial or conduction system injury. The left anterior fascicle has single blood supply from the LAD septal perforators. Radiation-induced microvascular damage in this territory could produce ischemia sufficient to cause conduction block — analogous to terrestrial LAD ischemia causing LAFB. This is a theoretical but clinically relevant space medicine concern: on the lunar surface (beyond Earth\'s magnetosphere), GCR exposure is 200-300x higher than on Earth. Any new conduction abnormality in a space traveler warrants careful evaluation and medical monitoring.'
+      }
+    ]
+  },
+  {
+    id:'SSSSS-S3', name:'Cornelius Hardwick', age:74, sex:'M',
+    dx:'Right Axis Deviation — RVH, Acute PE, LPFB Differential',
+    stripType:'RAD',
+    stripLabel:'Right Axis Deviation (>+90°)',
+    axisData:{deg:+120, label:'RAD', color:'#f87171'},
+    questions:[
+      {qid:'S1', qtype:'mcq', exam:'CRAT',
+       stem:'Cornelius\'s ECG shows <strong>Lead I: predominantly negative (rS)</strong> and <strong>aVF: predominantly positive (tall R)</strong>. What is the differential for right axis deviation (RAD)?',
+       opts:[
+         {id:'a', text:'RAD is caused by left bundle branch block shifting the axis rightward'},
+         {id:'b', text:'RAD only occurs in pediatric patients — adult RAD always indicates congenital heart disease'},
+         {id:'c', text:'The differential includes: left posterior fascicular block (LPFB), right ventricular hypertrophy (RVH), acute PE/right heart strain, Wolff-Parkinson-White (WPW) with left-sided accessory pathway, normal variant in tall thin adults, dextrocardia, and lateral MI (loss of leftward forces)'},
+         {id:'d', text:'RAD has a single cause: acute pulmonary embolism'}
+       ],
+       correct:'c',
+       explain:'Right Axis Deviation Differential (+90° to +180°):\n1. Left posterior fascicular block (LPFB) — rare, diagnosis of exclusion\n2. Right ventricular hypertrophy (RVH) — chronic: COPD, pulmonary HTN, mitral stenosis\n3. Acute right heart strain — PE, acute cor pulmonale\n4. Normal variant — tall thin individuals, children/young adults\n5. WPW with left-sided accessory pathway\n6. Lateral MI — loss of lateral forces shifts axis rightward\n7. Dextrocardia — reversal of all axes\n8. Lead misplacement (most common cause of apparent RAD!)\nThe technician must check lead placement FIRST when RAD appears unexpectedly — left arm/right arm reversal produces apparent RAD.'
+      },
+      {qid:'S2', qtype:'mcq', exam:'CCT',
+       stem:'Cornelius has a history of COPD. His ECG shows RAD (+120°), <strong>P pulmonale</strong> (tall peaked P waves >2.5mm in II), and <strong>dominant R wave in V1</strong>. This constellation suggests:',
+       opts:[
+         {id:'a', text:'Left ventricular hypertrophy — the axis shift is a strain pattern variant'},
+         {id:'b', text:'Inferior STEMI with reciprocal changes'},
+         {id:'c', text:'Wolff-Parkinson-White syndrome — the tall R in V1 is a delta wave'},
+         {id:'d', text:'Right ventricular hypertrophy from chronic cor pulmonale — chronic pressure overload causes RV wall thickening, shifting the axis rightward and producing tall R waves in V1'}
+       ],
+       correct:'d',
+       explain:'RVH ECG Criteria:\n• RAD (>+90°) — rightward shift from hypertrophied RV\n• Dominant R in V1 (R>S in V1) — posterior wall thickening visible in right precordial lead\n• Deep S in V5-V6 (rS pattern) — RV forces dominate, reducing leftward S wave\n• P pulmonale: tall, peaked P ≥2.5mm in lead II — right atrial enlargement from chronic RV pressure\n• ST depression/T inversion V1-V3 — RV strain pattern\n\nCauses: chronic cor pulmonale (COPD), primary pulmonary HTN, mitral stenosis, congenital heart disease, pulmonic stenosis. P pulmonale + RAD + dominant R in V1 = RVH until proven otherwise.'
+      },
+      {qid:'S3', qtype:'mcq', exam:'BOTH',
+       stem:'Cornelius acutely deteriorates — HR 118, O2 sat 84%. His ECG changes to show: <strong>S1Q3T3 pattern</strong> (S wave in I, Q wave in III, T inversion in III) + <strong>new RBBB</strong> + <strong>sinus tachycardia</strong>. What diagnosis is now suspected?',
+       opts:[
+         {id:'a', text:'Massive pulmonary embolism causing acute RV pressure overload and right heart strain'},
+         {id:'b', text:'Hyperkalemia causing diffuse conduction slowing'},
+         {id:'c', text:'Inferior STEMI — Q wave in III + tachycardia is diagnostic'},
+         {id:'d', text:'Acute anterior STEMI from LAD occlusion'}
+       ],
+       correct:'a',
+       explain:'Acute PE ECG Signs (classic but neither sensitive nor specific):\n• S1Q3T3: deep S in Lead I, Q wave and T inversion in Lead III — acute RV dilation shifts axis\n• New RBBB: RV pressure overload causes RV conduction delay\n• Sinus tachycardia: compensatory (most common PE ECG finding)\n• RAD: acute shift from RV dilation\n• T inversions V1-V4: right heart strain\n• P pulmonale (acute): right atrial overload\n• Atrial fibrillation: in massive PE\n\nThe COMBINATION of S1Q3T3 + new RBBB + tachycardia + hypoxia in Cornelius = massive PE until proven otherwise. The technician must document and escalate IMMEDIATELY.'
+      },
+      {qid:'S4', qtype:'mcq', exam:'CRAT',
+       stem:'What distinguishes <strong>left posterior fascicular block (LPFB)</strong> from <strong>right ventricular hypertrophy</strong> as a cause of RAD — both produce similar ECG changes?',
+       opts:[
+         {id:'a', text:'RVH always has P pulmonale; LPFB always has associated RBBB'},
+         {id:'b', text:'LPFB causes T-wave inversions in V1-V4; RVH causes T-wave inversions only in V5-V6'},
+         {id:'c', text:'LPFB produces wider QRS (>160ms); RVH produces narrow QRS'},
+         {id:'d', text:'LPFB is a diagnosis of EXCLUSION — it requires: RAD + rS in I/aVL + qR in III + narrow QRS + NO evidence of RVH, inferior MI, lateral MI, or acute right heart strain'}
+       ],
+       correct:'d',
+       explain:'LPFB Diagnostic Criteria (all must be met):\n1. RAD (+90° to +180°, often +90° to +120°)\n2. rS pattern in Leads I and aVL (small r, deep S)\n3. qR pattern in Leads II, III, aVF (small q, tall R)\n4. Narrow QRS (<120ms)\n5. EXCLUSION of: RVH, right heart strain, inferior MI, lateral MI, WPW, dextrocardia, lead misplacement\n\nLPFB is the rarest hemiblock precisely because exclusion criteria are hard to meet — most RAD has another explanation. The LPF has dual blood supply (LAD + RCA), so isolated LPFB implies severe disease.'
+      },
+      {qid:'S5', qtype:'mcq', exam:'CCT',
+       stem:'In acute PE, why does the right ventricle develop RBBB-pattern conduction delay (even without intrinsic RBB pathology)?',
+       opts:[
+         {id:'a', text:'New RBBB in PE indicates simultaneous anterior STEMI from paradoxical embolism through a PFO'},
+         {id:'b', text:'PE causes acidosis, which blocks sodium channels in all conduction tissue equally'},
+         {id:'c', text:'Acute massive PE causes sudden RV pressure overload → RV dilation → mechanical stretch of the right bundle branch → functional conduction delay (rate-related or pressure-induced RBBB pattern), not anatomic RBB destruction'},
+         {id:'d', text:'The pulmonary embolism directly obstructs blood flow to the right bundle branch'}
+       ],
+       correct:'c',
+       explain:'Acute cor pulmonale mechanism: Massive PE → sudden obstruction of pulmonary vascular bed → acute RV afterload surge → RV dilation → mechanical stretch of RV free wall and interventricular septum → distortion/stretch of right bundle branch → functional conduction slowing (RBBB pattern). This is a pressure-induced, mechanical effect, not anatomic destruction of the RBB. Key clinical implication: new RBBB in PE resolves when the clot is treated and RV pressure normalizes — it is FUNCTIONAL, not fixed.'
+      },
+      {qid:'S6', qtype:'mcq', exam:'BOTH',
+       stem:'Space medicine: An astronaut on the ISS is working in an EVA suit when biosensors detect <strong>sudden-onset sinus tachycardia (HR 128)</strong>, new <strong>right axis shift</strong>, and <strong>O2 sat dropping to 88%</strong>. Ground team suspects PE. What unique space medicine challenge exists for PE management on the ISS?',
+       opts:[
+         {id:'a', text:'PE cannot occur in microgravity because deep vein thrombosis requires gravity to form'},
+         {id:'b', text:'PE management on the ISS is straightforward because thrombolytics are always carried in the medical kit'},
+         {id:'c', text:'Major challenges: (1) DVT/PE risk is increased by immobility and dehydration; (2) CT-PA is not available; (3) thrombolytics have unknown microgravity bleeding effects; (4) evacuation via Soyuz/Dragon takes hours; (5) CPR effectiveness in microgravity is impaired due to absence of reaction force'},
+         {id:'d', text:'Microgravity prevents PE because pulmonary blood flow is uniform without gravitational gradient'}
+       ],
+       correct:'c',
+       explain:'Space PE is a genuine medical emergency with unique challenges:\n1. DIAGNOSIS GAP: No CT-PA → diagnosis relies on clinical criteria, bedside ultrasound (limited training/equipment), and ECG/oximetry pattern\n2. DVT RISK: Immobility during long EVAs, cephalad fluid shift, possible subclinical dehydration all increase thrombotic risk\n3. TREATMENT: Anticoagulation (heparin, LMWH) is typically carried; thrombolytics (alteplase) may be aboard for massive PE/cardiac arrest but: bleeding into closed spaces is catastrophic in space (no emergency surgery), and CPR in microgravity requires restraining the rescuer/patient\n4. EVACUATION: Return to Earth in 4-6 hours if Soyuz/Dragon is undocked — the patient may stabilize or arrest before landing\nThis scenario drives space medicine research into portable diagnostics and telemedicine-guided treatment protocols.'
+      }
+    ]
+  },
+  {
+    id:'TTTTT-T3', name:'Wilhelmina Pryce', age:69, sex:'F',
+    dx:'Posterior MI — The Hidden STEMI (ST Depression V1-V3)',
+    stripType:'posteriorMI',
+    stripLabel:'Posterior MI — Reciprocal pattern V1-V3',
+    axisData:null,
+    questions:[
+      {qid:'T1', qtype:'mcq', exam:'CRAT',
+       stem:'Wilhelmina presents with acute chest pain. Standard 12-lead shows <strong>ST depression ≥2mm in V1-V3</strong> with <strong>tall R waves and upright T waves</strong> in V1-V2. No ST elevation in any standard lead. What diagnosis must be excluded immediately?',
+       opts:[
+         {id:'a', text:'Posterior STEMI — ST depression and tall R waves in V1-V3 are the RECIPROCAL (mirror) of posterior wall ST elevation and Q waves; this is the most commonly missed STEMI pattern'},
+         {id:'b', text:'Normal variant — tall R waves in V1 are common in young athletes and are not pathologic'},
+         {id:'c', text:'Anterior STEMI — the ST depression indicates subendocardial ischemia in the anterior wall'},
+         {id:'d', text:'Right bundle branch block — the tall R wave in V1 is the rSR\' pattern'}
+       ],
+       correct:'a',
+       explain:'Posterior STEMI Recognition:\nThe posterior wall has no standard lead directly overlying it — it is seen ONLY as reciprocal changes in anterior leads:\n• ST depression V1-V3 = mirror of posterior ST elevation (flip the ECG upside down)\n• Tall R wave V1-V2 = mirror of posterior Q waves (electrical infarct)\n• Tall upright T waves V1 = mirror of posterior T wave inversions\n\nTo CONFIRM: rotate the ECG 180° and look at V1-V3 inverted — you should see "classic STEMI" morphology. DEFINITIVE TEST: obtain posterior leads V7, V8, V9 (left subscapular area). ST elevation ≥0.5mm in posterior leads = posterior STEMI.\n\nThis pattern is the most missed STEMI because there is NO ST elevation on standard 12-lead.'
+      },
+      {qid:'T2', qtype:'mcq', exam:'CCT',
+       stem:'Posterior leads V7, V8, V9 are obtained on Wilhelmina. <strong>V8 shows 1.2mm ST elevation</strong>. What is the diagnostic threshold for posterior STEMI in posterior leads, and why is it lower than the standard STEMI threshold?',
+       opts:[
+         {id:'a', text:'≥1mm ST elevation is required; 0.5mm is insufficient for posterior STEMI diagnosis'},
+         {id:'b', text:'≥2mm ST elevation, same as standard STEMI criteria — a lower threshold would increase false positives'},
+         {id:'c', text:'Posterior leads require ≥3mm ST elevation because artifact is more common in posterior lead placement'},
+         {id:'d', text:'≥0.5mm ST elevation in posterior leads (V7-V9) is diagnostic — the threshold is lower because posterior leads have lower voltage amplitude due to greater tissue/air distance from the posterior wall'}
+       ],
+       correct:'d',
+       explain:'Posterior Lead Threshold: ≥0.5mm ST elevation in V7, V8, or V9 = diagnostic for posterior STEMI. The lower threshold (vs ≥1mm in V1-V6 or ≥2mm in V1-V3 for STEMI) accounts for SIGNAL ATTENUATION — the posterior wall is further from the chest leads (separated by lung, ribs, scapula) → lower voltage amplitude → true ischemia generates smaller deflections. Electrode placement: V7 at posterior axillary line, V8 at tip of left scapula, V9 at left paraspinal — same horizontal level as V4-V6.'
+      },
+      {qid:'T3', qtype:'mcq', exam:'BOTH',
+       stem:'Which coronary artery typically causes isolated posterior MI, and what is the relationship to inferior STEMI?',
+       opts:[
+         {id:'a', text:'Left circumflex (LCx) — the dominant LCx supplies the posterior wall via posterior lateral branches; true posterior MI is often LCx territory. Alternatively, in right-dominant systems, the right coronary artery (RCA) posterior descending artery (PDA) supplies the posterior wall — posterior MI often accompanies inferior STEMI from RCA'},
+         {id:'b', text:'Ramus intermedius — the posterior wall is exclusively supplied by this diagonal vessel'},
+         {id:'c', text:'Right coronary (RCA) — always; isolated posterior MI without inferior STEMI is impossible'},
+         {id:'d', text:'Left anterior descending (LAD) — the posterior wall is part of the anterior territory'}
+       ],
+       correct:'a',
+       explain:'Posterior Wall Blood Supply (variable by dominance):\n• Left-dominant circulation (10-15%): LCx is dominant → LCx supplies posterior wall directly → isolated posterior MI with no inferior involvement\n• Right-dominant circulation (85-90%): RCA → posterior descending artery (PDA) → posterior wall → posterior MI often accompanies inferior STEMI from RCA occlusion\n\nClinical implication: When you see inferior STEMI (II/III/aVF elevation), ALWAYS check V1-V3 for reciprocal posterior changes. In 15-20% of inferior STEMIs, posterior MI is concurrent. Getting posterior leads in ALL inferior STEMIs is standard practice.'
+      },
+      {qid:'T4', qtype:'mcq', exam:'CRAT',
+       stem:'The technician is about to place posterior leads. Where are V7, V8, and V9 placed on Wilhelmina?',
+       opts:[
+         {id:'a', text:'V7: anterior axillary line; V8: mid-clavicular line posteriorly; V9: sternal notch — all at the level of V4'},
+         {id:'b', text:'V7: posterior axillary line (left); V8: inferior angle of left scapula (tip of scapula); V9: left paraspinal area (adjacent to spine) — ALL at the same horizontal level as V4, V5, V6'},
+         {id:'c', text:'V7: 4th intercostal space right of sternum; V8: manubrium; V9: left subclavian'},
+         {id:'d', text:'V7-V9 are right-sided leads placed symmetrically to V4-V6 on the right chest'}
+       ],
+       correct:'b',
+       explain:'Posterior Lead Placement (must memorize):\n• Starting point: Continue the same horizontal level as V4-V6 around to the posterior chest\n• V7: Left posterior axillary line (follow the axillary crease to the back)\n• V8: Tip (inferior angle) of the left scapula\n• V9: Left paraspinal area, adjacent to the left side of the spine\n• All THREE leads are at the same horizontal level as V4, V5, V6 — this is non-negotiable\n• Mnemonic: "7-8-9 goes around the back, shoulder blade, and spine"\n\nRight-sided leads (V3R-V6R) are DIFFERENT — placed symmetrically on the RIGHT chest at the corresponding positions of V3-V6. These are for right ventricular MI (inferior STEMI with RVMI concern).'
+      },
+      {qid:'T5', qtype:'mcq', exam:'CCT',
+       stem:'Wilhelmina\'s posterior STEMI is confirmed. PCI is performed and she reperfuses. Post-PCI, her V1-V2 ST depression resolves. What does the resolution of the V1-V3 ST depression indicate?',
+       opts:[
+         {id:'a', text:'The original diagnosis was incorrect; ST depression resolving without Q wave formation means pericarditis not MI'},
+         {id:'b', text:'Reperfusion arrhythmia is occurring — accelerated idioventricular rhythm has spread to the posterior wall'},
+         {id:'c', text:'Posterior wall infarction is complete — Q waves will appear in V7-V9 as a permanent scar'},
+         {id:'d', text:'Successful posterior wall reperfusion — the reciprocal changes in V1-V3 resolve as the posterior wall ST elevation normalizes with restoration of perfusion'}
+       ],
+       correct:'d',
+       explain:'Posterior STEMI reperfusion indicators:\nIn posterior STEMI, the V1-V3 changes are RECIPROCAL (mirror) of the posterior wall changes:\n• Acute occlusion: V1-V3 ST depression + tall R + tall T (mirror of posterior elevation, Q waves, T inversions)\n• Reperfusion: V1-V3 ST depression resolves (mirror of posterior ST elevation resolving)\n• Evolution: V7-V9 may develop T-wave inversions as stunned myocardium repolarizes\n\nIf V1-V3 changes PERSIST post-PCI, it indicates either: (1) ongoing ischemia, (2) incomplete reperfusion, or (3) evolving posterior scar. Resolution = successful reperfusion.'
+      },
+      {qid:'T6', qtype:'select-all', exam:'BOTH',
+       stem:'<strong>Select ALL findings</strong> that are features of ISOLATED posterior MI on a standard 12-lead ECG (no inferior territory involvement):',
+       opts:[
+         {id:'a', text:'ST depression ≥1mm in V1-V3'},
+         {id:'b', text:'Tall, broad R wave in V1 (R:S ratio >1 in V1)'},
+         {id:'c', text:'ST elevation in leads II, III, and aVF'},
+         {id:'d', text:'Tall, upright T waves in V1-V2'}
+       ],
+       correct:['a','b','d'],
+       explain:'Standard 12-lead findings of ISOLATED posterior MI:\n1. ST depression V1-V3 (reciprocal of posterior elevation) ✓\n2. Tall R wave V1-V2: R:S ratio >1 in V1 (reciprocal of posterior Q waves) ✓\n3. Tall upright T waves V1 (reciprocal of posterior T-wave inversions) ✓\nNOT present: ST elevation in II, III, aVF — that is an INFERIOR STEMI finding, not isolated posterior MI.\n\nIf inferior ST elevation IS present alongside V1-V3 reciprocal changes, it suggests RCA occlusion causing BOTH inferior AND posterior STEMI — a larger territory occlusion.'
+      }
+    ]
+  },
+  {
+    id:'UUUUU-U3', name:'Antoine Beaumont', age:62, sex:'M',
+    dx:'Lateral STEMI — High Lateral (I, aVL) vs. Low Lateral (V5-V6)',
+    stripType:'lateralSTEMI',
+    stripLabel:'Lateral STEMI — I, aVL + V5-V6',
+    axisData:{deg:-30, label:'Borderline LAD', color:'#fbbf24'},
+    questions:[
+      {qid:'U1', qtype:'mcq', exam:'BOTH',
+       stem:'Antoine presents with chest pain. 12-lead shows <strong>ST elevation in I, aVL, V5, V6</strong> with <strong>reciprocal ST depression in II, III, aVF</strong>. This is consistent with:',
+       opts:[
+         {id:'a', text:'Inferior STEMI — the inferior leads show changes'},
+         {id:'b', text:'Pericarditis — diffuse ST elevation with PR depression'},
+         {id:'c', text:'Extensive lateral STEMI — high lateral (I/aVL) + low lateral (V5/V6) territory, suggesting LCx or Diagonal branch occlusion'},
+         {id:'d', text:'Anterior STEMI — V5-V6 are part of the anterior territory'}
+       ],
+       correct:'c',
+       explain:'Lateral STEMI Territory:\n• High lateral wall: Leads I and aVL — supplied by diagonal branches of LAD or obtuse marginal branches of LCx\n• Low lateral wall: Leads V5 and V6 — supplied by LCx (obtuse marginals)\n\nExtensive lateral STEMI (I + aVL + V5 + V6): usually LCx occlusion or large diagonal branch.\n\nReciprocal changes: ST depression in II, III, aVF (inferior leads are anatomically opposite to lateral wall) — these are RECIPROCAL (not inferior ischemia). Critical teaching point: when you see inferior ST depression WITH lateral elevation, the inferior depression is RECIPROCAL to the lateral STEMI, not an independent inferior ischemia event.'
+      },
+      {qid:'U2', qtype:'mcq', exam:'CRAT',
+       stem:'Antoine\'s ST elevation is isolated to <strong>only I and aVL</strong> (high lateral) with <strong>no changes in V5-V6</strong>. What coronary territory does this represent, and what is the common culprit?',
+       opts:[
+         {id:'a', text:'Inferior territory — leads I and aVL are inferior leads, indicating RCA occlusion'},
+         {id:'b', text:'High lateral STEMI — isolated I/aVL ST elevation with reciprocal III/aVF depression suggests occlusion of the first diagonal branch of the LAD or a small obtuse marginal from LCx; often a small territory STEMI'},
+         {id:'c', text:'Anterior STEMI — the diagonal branch is part of the LAD and therefore anterior territory'},
+         {id:'d', text:'High lateral STEMI always requires posterior leads because V7-V9 elevation is universally present'}
+       ],
+       correct:'b',
+       explain:'Isolated High Lateral STEMI (I/aVL only):\n• Culprit: First diagonal (D1) branch of the LAD — most common; or small obtuse marginal (OM1) from LCx\n• Territory: HIGH lateral wall (basal lateral), not the more anterior LAD territory and not the larger LCx territory\n• Size: Usually a smaller infarct than anterior or inferior STEMI — but still requires cath lab activation\n• Reciprocal changes: ST depression in III (and sometimes II, aVF) — these inferior leads are anatomically opposite to aVL\n\nRemember: "aVL is the mirror of III" — changes in aVL (elevation) produce reciprocal changes in III (depression) and vice versa.'
+      },
+      {qid:'U3', qtype:'mcq', exam:'CCT',
+       stem:'In Antoine\'s lateral STEMI, there is <strong>ST depression in lead III</strong> and <strong>ST elevation in aVL</strong>. What is the established reciprocal relationship between these two leads?',
+       opts:[
+         {id:'a', text:'aVL and III are coaxial (parallel) leads — they always show identical changes'},
+         {id:'b', text:'aVL and III reciprocity only occurs in complete heart block'},
+         {id:'c', text:'aVL and III are near-perpendicular (aVL at −30°, III at +120°) — changes in one produce reciprocal (opposite) changes in the other; ST elevation in aVL produces ST depression in III'},
+         {id:'d', text:'The relationship between aVL and III is clinically irrelevant — only I and II are used for lateral STEMI assessment'}
+       ],
+       correct:'c',
+       explain:'The aVL-III Reciprocal Relationship:\n• Lead aVL is at −30° on the axis wheel\n• Lead III is at +120° on the axis wheel\n• Separation: 150° — nearly opposite directions\n• Result: Changes in one produce approximately reciprocal (opposite) changes in the other\n\nClinical applications:\n• Inferior STEMI (II/III/aVF elevation) → reciprocal ST depression in aVL\n• High lateral STEMI (aVL elevation) → reciprocal ST depression in III\n• The aVL depression is the FIRST CLUE to inferior STEMI — it often appears before or simultaneously with the inferior leads\n• If you see ST depression isolated to aVL, check II/III/aVF for inferior STEMI\n• If you see ST depression isolated to III, check aVL/I for high lateral STEMI'
+      },
+      {qid:'U4', qtype:'mcq', exam:'BOTH',
+       stem:'What is the difference between a <strong>STEMI</strong> and an <strong>NSTEMI</strong> in terms of ECG findings, and how does this affect the technician\'s urgency protocol?',
+       opts:[
+         {id:'a', text:'STEMI: any ST elevation on ECG; NSTEMI: no ST elevation. Both have the same cath lab urgency (90-minute door-to-balloon time).'},
+         {id:'b', text:'STEMI: ST elevation meeting criteria (≥1mm in ≥2 contiguous limb leads, ≥2mm in ≥2 contiguous precordial leads, or LBBB/equivalents) — associated with complete coronary occlusion; requires emergent cath (90-min door-to-balloon). NSTEMI: ST depression, T-wave inversions, or no ECG changes with elevated troponin — usually subtotal occlusion; urgent but not emergent cath (12-24h, based on risk stratification).'},
+         {id:'c', text:'STEMI and NSTEMI are identical ECG diagnoses — the distinction is based solely on troponin level'},
+         {id:'d', text:'NSTEMI always has a normal ECG; any ECG change means STEMI'}
+       ],
+       correct:'b',
+       explain:'STEMI vs NSTEMI — Critical Distinction:\n\nSTEMI (Complete occlusion):\n• ECG: ST elevation ≥1mm in ≥2 contiguous limb leads OR ≥2mm in ≥2 contiguous precordial leads OR STEMI equivalents (LBBB, de Winter, Wellens on evolution, posterior STEMI)\n• Mechanism: Sudden complete coronary occlusion → transmural ischemia\n• Urgency: EMERGENT — 90-minute door-to-balloon goal (primary PCI)\n• Troponin: Elevated (may be normal in hyperacute presentation)\n\nNSTEMI (Partial occlusion):\n• ECG: ST depression, T-wave inversions, or no ECG changes\n• Mechanism: Partial occlusion or dynamic stenosis → subendocardial ischemia\n• Urgency: URGENT but not emergent — cath within 12-24h (high risk) or 24-72h (low risk)\n• Troponin: REQUIRED for diagnosis (must be elevated)\n\nThe CRAT/CCT technician must recognize STEMI and act IMMEDIATELY — every minute of delay costs myocardium.'
+      },
+      {qid:'U5', qtype:'interval', exam:'CRAT',
+       stem:'Using the axis wheel, calculate the precise axis degree from these two leads: <strong>Lead I: net +8mm (positive)</strong>, <strong>Lead aVF: net +6mm (positive)</strong>. What is the axis zone, and is it normal?',
+       stripType:'normalAxis',
+       choices:[
+         {id:'a', text:'+35° — Normal axis (I+/aVF+, within −30° to +90°)'},
+         {id:'b', text:'−60° — Left axis deviation (Lead I positive means axis is leftward)'},
+         {id:'c', text:'+150° — Right axis deviation (both positive leads = rightward axis)'},
+         {id:'d', text:'+90° — Borderline RAD (aVF tall positive always means +90°)'}
+       ],
+       correct:'a',
+       explain:'Two-lead axis quadrant determination:\n• Lead I positive + Lead aVF positive = NORMAL axis quadrant (−30° to +90°)\n• The approximate degree: when both are positive, the axis lies somewhere in the normal range\n• For precise calculation: arctan(aVF/I) = arctan(6/8) = arctan(0.75) ≈ 37° → approximately +35-40°\n• This is well within the normal range (−30° to +90°)\n\nReminder of all four quadrants:\n- I+/aVF+: Normal (−30° to +90°)\n- I+/aVF−: LAD (−30° to −90°)\n- I−/aVF+: RAD (+90° to +180°)\n- I−/aVF−: Extreme (±90° to ±180°)'
+      },
+      {qid:'U6', qtype:'mcq', exam:'CCT',
+       stem:'Post-PCI monitoring of Antoine shows <strong>new left bundle branch block (LBBB)</strong> that was NOT present on the admission ECG. The LCx territory was successfully stented. What is the clinical significance of new LBBB post-lateral STEMI?',
+       opts:[
+         {id:'a', text:'New LBBB is caused by catheter trauma and is universally transient, resolving within 24 hours'},
+         {id:'b', text:'New LBBB is a benign reperfusion arrhythmia equivalent to AIVR; no action required'},
+         {id:'c', text:'New LBBB after LCx stenting always requires urgent EP study within 24 hours for risk stratification'},
+         {id:'d', text:'New LBBB post-lateral STEMI indicates ischemic damage has extended to the left bundle branch (the left bundle runs in the interventricular septum, supplied by septal perforators from both LAD and LCx territory); this is a marker of large infarct and may indicate involvement beyond the initially identified territory'}
+       ],
+       correct:'d',
+       explain:'New LBBB Post-MI Significance:\nThe left bundle branch receives blood from both LAD septal perforators AND left circumflex territory. New LBBB post-lateral STEMI suggests:\n1. Infarct territory extended to involve septal tissue with left bundle branch supply\n2. Larger-than-expected infarct size (LBB involvement = more myocardium damaged)\n3. Potentially poorer hemodynamic function (LBBB reduces LV efficiency via dyssynchrony)\n4. Higher arrhythmia risk in the peri-infarction period\n\nManagement: (1) Transcutaneous pacing pads on standby (LBBB can mask bradycardia), (2) Consider ICD evaluation long-term if EF drops, (3) Serial ECGs to track persistence vs. resolution.'
+      }
+    ]
+  },
+  {
+    id:'VVVVV-V3', name:'Meredith Ashford', age:77, sex:'F',
+    dx:'LVH + Strain Pattern — Mimics and Voltage Criteria',
+    stripType:'LVH',
+    stripLabel:'LVH with strain — Lateral ST depression/T inversions',
+    axisData:{deg:-15, label:'Normal/Borderline', color:'#4ade80'},
+    questions:[
+      {qid:'V1', qtype:'mcq', exam:'CCT',
+       stem:'Meredith has hypertension for 25 years. Her ECG shows: <strong>SV1 = 20mm, RV5 = 28mm</strong>. The <strong>Sokolow-Lyon criterion</strong> is SV1 + RV5 (or RV6) ≥ 35mm. Does she meet voltage criteria for LVH?',
+       opts:[
+         {id:'a', text:'Voltage criteria for LVH requires a QRS duration >120ms in addition to amplitude measurements'},
+         {id:'b', text:'No — 20 + 28 = 48mm meets Sokolow-Lyon only if >50mm'},
+         {id:'c', text:'Sokolow-Lyon requires all precordial leads to be measured, not just V1 and V5'},
+         {id:'d', text:'Yes — SV1 + RV5 = 20 + 28 = 48mm, which exceeds the 35mm threshold for LVH by Sokolow-Lyon criteria'}
+       ],
+       correct:'d',
+       explain:'Sokolow-Lyon LVH Criteria:\nSV1 + RV5 (or RV6, whichever is larger) ≥ 35mm = LVH\nMeredith: 20 + 28 = 48mm → exceeds 35mm → meets Sokolow-Lyon for LVH\n\nOther LVH voltage criteria:\n• Cornell: SV3 + RaVL ≥ 28mm (men) / ≥ 20mm (women)\n• Lewis Index: (R in I + S in III) − (S in I + R in III) ≥ 17mm\n\nImportant limitations: Voltage criteria have poor sensitivity (~50%) but good specificity (~90%). Thin-walled patients, children, and athletes may have high voltage without LVH. Echo is the gold standard for LVH diagnosis — ECG voltage is a screening tool only.'
+      },
+      {qid:'V2', qtype:'mcq', exam:'CRAT',
+       stem:'Meredith\'s ECG also shows <strong>ST depression and T-wave inversion in V5-V6, I, and aVL</strong> — the strain pattern. When assessing Meredith\'s ECG for acute ischemia, what is the most critical question?',
+       opts:[
+         {id:'a', text:'The strain pattern cannot coexist with acute ischemia — if strain is present, ischemia is ruled out'},
+         {id:'b', text:'Is this NEW compared to a prior ECG? Chronic LVH strain is a stable secondary repolarization abnormality; NEW or worsening ST/T changes on a background of LVH strain may indicate superimposed acute ischemia that the strain pattern is masking'},
+         {id:'c', text:'The strain pattern is diagnostic of NSTEMI and requires immediate heparin'},
+         {id:'d', text:'LVH strain pattern always requires a stress test to determine if ischemia is present'}
+       ],
+       correct:'b',
+       explain:'The LVH Masking Problem:\nLVH strain creates secondary ST/T changes (ST depression + T inversion in lateral leads) as a NORMAL consequence of hypertrophy — not ischemia. The challenge: acute lateral ischemia causes the SAME changes (ST depression, T inversions in I/aVL/V5/V6).\n\nResolution: ALWAYS compare to a prior ECG:\n• Same as old ECG → likely chronic strain, not acute ischemia\n• NEW or WORSE than prior → acute ischemia must be excluded despite strain\n• Patient with LVH + new chest pain + new ST changes = NSTEMI until proven otherwise\n\nThis is why the CRAT exam stresses baseline comparison as a core skill — the technician must always search for prior ECGs and document whether changes are "new," "worse than prior," or "stable compared to [date]."'
+      },
+      {qid:'V3', qtype:'mcq', exam:'BOTH',
+       stem:'Which ECG finding, if present on Meredith\'s LVH ECG, would most strongly suggest ACUTE ischemia SUPERIMPOSED on the chronic strain pattern?',
+       opts:[
+         {id:'a', text:'Deepening of the T-wave inversions in V5-V6 from −2mm to −3mm (mild worsening)'},
+         {id:'b', text:'Prolongation of the PR interval from 180ms to 200ms'},
+         {id:'c', text:'New ST elevation in V5-V6 OR new concordant ST depression in leads that previously showed strain-pattern changes — especially if associated with symptoms and new compared to baseline'},
+         {id:'d', text:'Increased QRS voltage (SV1+RV5 increasing from 48mm to 52mm)'}
+       ],
+       correct:'c',
+       explain:'Acute Ischemia Superimposed on LVH Strain — Warning Signs:\n1. NEW ST ELEVATION in leads with strain (highly abnormal — strain does NOT cause elevation)\n2. CONCORDANT changes: ST depression in the same direction as the already-depressed strain pattern → further deviation from baseline\n3. New changes in leads NOT typically showing strain (e.g., new ST depression in inferior leads in a patient whose strain was lateral only)\n4. Symptoms + any new ST/T change\n5. Progressive ST depression or T deepening on serial ECGs\n\nChanges that are EXPECTED with strain:\n• Stable ST depression/T inversions in V5-V6 unchanged from prior\n• Slight voltage variation day-to-day\n• Rate-related ST/T variations'
+      },
+      {qid:'V4', qtype:'mcq', exam:'CRAT',
+       stem:'What does the term "secondary repolarization abnormality" mean in the context of LVH strain, and why does it produce ST/T changes without ischemia?',
+       opts:[
+         {id:'a', text:'Secondary repolarization means the ventricle repolarizes backwards — from endocardium to epicardium instead of the normal direction'},
+         {id:'b', text:'In LVH, the hypertrophied LV takes longer to depolarize (thicker wall) — this delays repolarization in the thicker regions. The normal repolarization gradient is disrupted by the abnormal depolarization sequence, producing ST depression and T inversions in leads overlying the hypertrophied wall — without any ischemia or necrosis'},
+         {id:'c', text:'Secondary repolarization means the T wave is generated by secondary depolarization (a second action potential) rather than primary repolarization'},
+         {id:'d', text:'Secondary repolarization is caused by K+ channel hyperactivation in the hypertrophied wall'}
+       ],
+       correct:'b',
+       explain:'Secondary Repolarization Abnormality Mechanism:\nNormal: Repolarization proceeds from epicardium to endocardium (opposite to depolarization) → T waves upright in leads with tall R waves.\nIn LVH: (1) Hypertrophied wall takes longer to depolarize (thicker = slower conduction through muscle), (2) This altered depolarization sequence SECONDARILY alters the repolarization sequence, (3) Leads overlying the thickened lateral wall (V5-V6, I, aVL) show ST depression and T-wave inversions as a SECONDARY consequence of abnormal depolarization — not from ischemia.\n\nKey: "secondary" = caused BY the depolarization abnormality, not by ischemia. Primary T-wave inversion = from ischemia, inflammation, or primary electrical disease.'
+      },
+      {qid:'V5', qtype:'mcq', exam:'CCT',
+       stem:'In addition to Sokolow-Lyon voltage criteria, what are two ECG findings (non-voltage) that support LVH?',
+       opts:[
+         {id:'a', text:'QRS >200ms and PR <100ms'},
+         {id:'b', text:'RAD and new RBBB'},
+         {id:'c', text:'Prolonged QT >600ms and shortened PR <80ms'},
+         {id:'d', text:'Left axis deviation (mild, −15° to −30°) and increased intrinsicoid deflection time >50ms in left precordial leads (V5-V6) — the time from QRS onset to R wave peak in V5-V6 reflects the thickness and slower conduction of the hypertrophied LV'}
+       ],
+       correct:'d',
+       explain:'Non-Voltage LVH ECG Features:\n1. LEFT AXIS DEVIATION: Mild LAD (0 to −30°) is common in LVH from disproportionate lateral wall thickening shifting axis leftward. Not LAFB (which requires ≥−45°), but subtle leftward shift.\n2. INTRINSICOID DEFLECTION TIME: The time from QRS onset to the peak of the R wave in V5 or V6. Normal <45ms. LVH: ≥50ms. This reflects the slower conduction through thickened myocardium.\n3. Additional features: Left atrial abnormality (P-terminal force in V1 ≥0.04mm·s), ST-T strain pattern (V5-V6 depression/inversion), and increased QRS duration (not wide like BBB, but approaching 100-110ms)\n\nThese non-voltage features, combined with Sokolow-Lyon or Cornell criteria, strengthen the LVH diagnosis.'
+      },
+      {qid:'V6', qtype:'mcq', exam:'BOTH',
+       stem:'Space medicine scenario: Astronauts on long-duration missions have been found to have <strong>reduced LV mass</strong> and <strong>decreased cardiac output</strong> after 6+ months in microgravity. How would chronic spaceflight-induced cardiac atrophy affect LVH voltage criteria interpretation on return ECGs?',
+       opts:[
+         {id:'a', text:'Cardiac atrophy would REDUCE Sokolow-Lyon voltage — the LV walls become thinner (atrophy) and generate less electrical amplitude; an astronaut who had borderline LVH pre-flight may have normal voltage post-flight, while pre-existing LVH may appear less severe post-flight but then recur as readaptation to gravity occurs'},
+         {id:'b', text:'Cardiac atrophy would increase LVH voltage criteria because the smaller heart generates higher electrical density'},
+         {id:'c', text:'Microgravity does not affect cardiac muscle mass; only hydration affects ECG voltage in space'},
+         {id:'d', text:'Cardiac atrophy in space increases LV wall thickness from fluid shifts'}
+       ],
+       correct:'a',
+       explain:'Spaceflight Cardiac Remodeling:\n• Mechanism: In microgravity, the heart faces less afterload (no orthostatic resistance), cephalad fluid shift initially increases preload then normalizes, and cardiac workload decreases → cardiac muscle atrophies (similar to any deconditioning)\n• NASA data: 6-month ISS missions → 10-15% reduction in LV mass; VO2max decreases ~15-20%\n• ECG implications: Reduced cardiac mass → lower voltage → Sokolow-Lyon and Cornell criteria underestimate true cardiac size on return\n• Paradox: A hypertensive astronaut who had LVH pre-flight may appear to have "resolved" LVH post-flight from atrophy — but as they readapt to Earth gravity and blood pressure rises, LVH will recur\n• Space medicine must track serial ECGs AND echocardiography throughout spaceflight and during readaptation to properly assess cardiac structure'
+      }
+    ]
+  },
+  {
+    id:'WWWWW-W3', name:'Franklin Oduya', age:55, sex:'M',
+    dx:'ECG Intervals — QT, PR, QRS Measurement & Clinical Significance',
+    stripType:'normalSinus',
+    stripLabel:'Normal Sinus — Interval Assessment Focus',
+    axisData:{deg:+45, label:'Normal', color:'#4ade80'},
+    questions:[
+      {qid:'W1', qtype:'mcq', exam:'BOTH',
+       stem:'Franklin\'s ECG shows QT interval = <strong>440ms</strong> and RR interval = <strong>840ms</strong> (HR 71 bpm). Calculate the corrected QT (QTc) using Bazett\'s formula: <strong>QTc = QT / √(RR interval in seconds)</strong>. Is this prolonged?',
+       opts:[
+         {id:'a', text:'QTc = 440 / √0.84 = 440 / 0.917 = 480ms — PROLONGED (men >450ms, women >460ms)'},
+         {id:'b', text:'QTc = 440 / √840 = 440 / 29 = 15ms — Not prolonged'},
+         {id:'c', text:'QTc = 440 × 0.84 = 370ms — Normal'},
+         {id:'d', text:'QTc = 440 / 0.84 = 524ms — Critically prolonged'}
+       ],
+       correct:'a',
+       explain:'Bazett\'s QTc Calculation:\nQTc = QT ÷ √(RR in seconds)\nRR = 840ms = 0.840 seconds\n√0.840 = 0.917\nQTc = 440ms ÷ 0.917 = 479ms ≈ 480ms\n\nNormal QTc thresholds:\n• Men: ≤450ms normal; 451-470ms borderline; >470ms prolonged\n• Women: ≤460ms normal; 461-480ms borderline; >480ms prolonged\n\nFranklin\'s QTc 480ms = borderline-prolonged in a man, prolonged in a woman context. At 480ms, TdP risk is moderate. >500ms = high TdP risk. The technician must report QTc >450ms (men) or >460ms (women) promptly.\n\nBazett limitation: Over-corrects at high HR, under-corrects at low HR. Fridericia formula (QTc = QT/RR^⅓) is more accurate but Bazett remains most widely used clinically.'
+      },
+      {qid:'W2', qtype:'mcq', exam:'CRAT',
+       stem:'Franklin is started on <strong>azithromycin</strong> for a respiratory infection. The ECG technician notices the QTc increases to <strong>510ms</strong>. What is the clinical concern and what should the technician do?',
+       opts:[
+         {id:'a', text:'QTc 510ms is within normal variation — no action required'},
+         {id:'b', text:'QTc 510ms is critically prolonged (>500ms threshold). Risk for Torsades de Pointes (TdP). The technician must immediately notify the treating physician/team, document the QTc trend, check electrolytes (K+, Mg2+), and list QT-prolonging medications. Do NOT wait for the next scheduled check.'},
+         {id:'c', text:'Notify the pharmacist only — this is a medication interaction issue outside the technician\'s scope'},
+         {id:'d', text:'Defibrillate immediately — QTc >500ms always causes VF'}
+       ],
+       correct:'b',
+       explain:'QTc >500ms Critical Action:\nAzithromycin is a known QT-prolonging medication (Class III QT effect — potassium channel blockade). QTc 510ms = HIGH risk for Torsades de Pointes (TdP), a potentially fatal polymorphic VT.\n\nTechnician actions:\n1. IMMEDIATELY notify treating provider — do not wait\n2. Document QTc trend (baseline → current) with times\n3. Check orders for other QT-prolonging drugs (antiarrhythmics, antipsychotics, fluoroquinolones, ondansetron)\n4. Flag for electrolyte check (hypokalemia + hypomagnesemia worsen TdP risk)\n5. Transcutaneous pacing pads on standby (TdP is pause-dependent — may need pacing to maintain rate)\n\nIf TdP occurs: IV magnesium sulfate 2g is first-line. Defibrillation if hemodynamically unstable. The CRAT scope is recognition and notification — not drug administration.'
+      },
+      {qid:'W3', qtype:'mcq', exam:'CCT',
+       stem:'Franklin\'s baseline ECG shows <strong>PR interval = 240ms</strong> (normal <200ms). Heart rate is 65 bpm and the QRS is narrow (88ms). This represents:',
+       opts:[
+         {id:'a', text:'Complete (3°) AV block — requires immediate transcutaneous pacing'},
+         {id:'b', text:'First-degree AV block — PR prolongation >200ms with EVERY P wave conducting; benign in isolation, but requires monitoring for progression'},
+         {id:'c', text:'Mobitz II — fixed PR then dropped beat'},
+         {id:'d', text:'Junctional rhythm — PR prolongation indicates retrograde conduction'}
+       ],
+       correct:'b',
+       explain:'First-Degree AV Block:\n• Definition: PR interval >200ms (5 small squares on 25mm/sec paper) with EVERY P wave successfully conducting to the ventricles\n• Key: NO dropped beats — 1:1 P:QRS relationship is preserved\n• Mechanism: Slowed conduction through the AV node (most common site) or less commonly infranodal\n\nClinical significance:\n• Isolated 1° AV block in otherwise healthy adults: benign, often no treatment needed\n• In athletes: vagotonic (may be normal)\n• With medications: digoxin, beta-blockers, calcium channel blockers\n• With inferior MI: RCA/AV nodal ischemia\n• Progression risk: Alone is low; with bundle branch blocks → trifascicular risk\n\nPR 240ms = 1° AV block. The narrow QRS (88ms) confirms AV nodal level block (not infranodal).'
+      },
+      {qid:'W4', qtype:'mcq', exam:'BOTH',
+       stem:'What is the clinical significance of the <strong>delta wave</strong> in Wolff-Parkinson-White (WPW) syndrome, and how does it affect QRS and PR intervals?',
+       opts:[
+         {id:'a', text:'Delta wave: a notch in the terminal QRS caused by right bundle branch block; PR is prolonged in WPW'},
+         {id:'b', text:'Delta wave: slurring of the INITIAL QRS from early ventricular pre-excitation via the accessory pathway (Bundle of Kent). Features: (1) SHORT PR <120ms (bypass of AV node delay), (2) WIDE QRS >120ms (delta wave widens the QRS), (3) DELTA WAVE (slurred initial QRS upstroke), (4) secondary ST-T changes opposite to QRS direction'},
+         {id:'c', text:'Delta wave is a P-wave variant caused by ectopic atrial activation in WPW'},
+         {id:'d', text:'Delta wave only occurs during tachycardia episodes — the resting ECG in WPW is normal'}
+       ],
+       correct:'b',
+       explain:'WPW ECG Triad:\n1. SHORT PR <120ms: The accessory pathway (AP) bypasses the AV node (which normally delays conduction by 120-200ms) → impulse reaches ventricle EARLY → shortened PR\n2. WIDE QRS >120ms: Pre-excitation via AP depolarizes part of the ventricle BEFORE the normal His-Purkinje system — this slow myocyte-to-myocyte conduction creates a delta wave (slurred initial QRS portion), which widens the total QRS\n3. DELTA WAVE: The slurred upstroke of the QRS (the pre-excited portion)\n\nClinical dangers:\n• AF with rapid conduction: If the patient develops AF, the AP can conduct at extremely high rates (200-300 bpm) → hemodynamic collapse\n• AV nodal blockers CONTRAINDICATED in WPW + AF (digoxin, verapamil, diltiazem, adenosine) — may accelerate AP conduction\n• Treatment: Procainamide is first-line for AF+WPW; definitive = AP ablation'
+      },
+      {qid:'W5', qtype:'mcq', exam:'CRAT',
+       stem:'Franklin\'s ECG paper speed is set to <strong>50mm/second</strong> instead of the standard <strong>25mm/second</strong>. How does this affect interval measurements?',
+       opts:[
+         {id:'a', text:'50mm/sec doubles the paper speed — all intervals appear TWICE as long on paper but represent the SAME actual time. The technician must halve all measured distances when the speed is 50mm/sec.'},
+         {id:'b', text:'50mm/sec halves the paper speed — all intervals appear half as long on paper'},
+         {id:'c', text:'Paper speed does not affect interval measurements because the ECG machine automatically corrects for speed'},
+         {id:'d', text:'50mm/sec is the standard speed — 25mm/sec is non-standard and would shorten all intervals'}
+       ],
+       correct:'a',
+       explain:'Paper Speed Effect on ECG Measurement:\n• Standard speed: 25mm/sec → 1 small box (1mm) = 0.04 seconds; 1 large box (5mm) = 0.20 seconds\n• Double speed: 50mm/sec → 1 small box (1mm) = 0.02 seconds; 1 large box (5mm) = 0.10 seconds\n\nAt 50mm/sec, the ECG is "stretched out" — waveforms appear WIDER:\n• A QRS that is actually 80ms appears as 2mm at 25mm/sec OR 4mm at 50mm/sec\n• The ACTUAL duration is the same — only the visual representation differs\n\nTechnician action: Always note the paper speed on the ECG strip. If measuring intervals on a 50mm/sec strip, divide all distances by 2 to get the actual time.\n\nWhen is 50mm/sec used? To better visualize P-wave morphology, flutter waves in atrial flutter, or narrow complex tachycardias where details are compressed at standard speed.'
+      },
+      {qid:'W6', qtype:'mcq', exam:'CCT',
+       stem:'Franklin\'s 12-lead shows Lead I appearing normal, but Lead II looks like what should be Lead III and Lead III looks like what should be Lead II. Lead aVL and aVF appear swapped from expected. The precordial leads look normal. What electrode reversal BEST explains this pattern?',
+       opts:[
+         {id:'a', text:'Right arm/left arm (RA-LA) reversal — RA-LA swap inverts Lead I completely (all deflections reversed) and swaps Lead II with Lead III; it does NOT leave Lead I looking normal, so it does not fit this pattern'},
+         {id:'b', text:'Left arm/left leg (LA-LL) reversal — swapping the left arm and left leg electrodes leaves Lead I unchanged (I = RA minus LA, and RA is unaffected), swaps Lead II with Lead III, and swaps aVL with aVF; precordial leads are unaffected'},
+         {id:'c', text:'Right arm/left leg (RA-LL) reversal — this swaps Lead I with Lead II and alters Lead III; Lead I would not remain normal with this reversal'},
+         {id:'d', text:'Right leg/left leg (RL-LL) reversal — the right leg is the ground reference; swapping RL and LL makes Lead I appear as Lead II and significantly distorts all limb leads in a characteristic pattern distinct from LA-LL swap'}
+       ],
+       correct:'b',
+       explain:'LA-LL reversal — the key limb lead reversal that leaves Lead I intact: Swapping the left arm (LA) and left leg (LL) electrodes does NOT affect Lead I, because Lead I = RA minus LA, and the RA electrode is untouched. What changes: Lead II (normally RA minus LL) now measures RA minus LA = what Lead III used to measure; Lead III (normally LA minus LL) now measures LA minus RA = what Lead II used to measure → Leads II and III are swapped. aVL and aVF are also swapped. aVR is unchanged (it references RA, which is untouched). Precordial leads are always unaffected by limb lead reversals. Contrast with RA-LA reversal: Lead I is completely inverted, aVR looks like a normal-axis lead (aVR should always be predominantly negative in normal sinus rhythm — if it looks "normal," suspect RA-LA swap). ACTION: Recheck all limb electrode placement and repeat the ECG. Document "possible limb lead misplacement — repeat ECG obtained."'
+      }
+    ]
+  },
+  {
+    id:'GGGGG-HS',
+    name:'Holter & Stress Lab',
+    age:null,
+    sex:null,
+    dx:'Ambulatory Monitoring & Stress Testing',
+    cc:'Review station: Holter monitor indications, stress test interpretation, and chronotropic competence.',
+    vitals:{hr:'—',bp:'—',spo2:'—',rr:'—'},
+    strip:{rate:'—',rhythm:'—',p:'—',pr:'—',qrs:'—',qt:'—'},
+    questions:[
+    {qid:'W10Q2-HS1',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient with long-standing type 2 diabetes, autonomic neuropathy, and known multi-vessel CAD undergoes a 48-hour Holter. The technician identifies three episodes of ≥1mm horizontal ST depression lasting 4–6 minutes each, occurring at heart rates of 80–90 bpm, with NO diary entries noting symptoms. This pattern is MOST consistent with:',
+   opts:[
+     {id:'a',text:'Motion artifact — the episodes are recurrent, sustained (4–6 minutes each), and have consistent morphology (horizontal ST depression); artifact does not produce sustained, morphologically consistent ST depression'},
+     {id:'b',text:'Silent myocardial ischemia — ST depression without symptoms is a classic presentation of silent ischemia, particularly in diabetics with autonomic neuropathy (who have impaired anginal perception); in multi-vessel CAD, significant ischemia can occur without pain; this requires urgent physician notification'},
+     {id:'c',text:'Normal variant in a diabetic patient — diabetes does not create a "normal variant" of horizontal ST depression; horizontal ST depression ≥1mm is an abnormal finding regardless of diabetes status; autonomous neuropathy may mask symptoms but does not change the ECG criterion for ischemia'},
+     {id:'d',text:'Electrolyte disturbance causing diffuse repolarization changes — electrolyte disturbances (hypokalemia, hypomagnesemia) can cause ST/T changes, but these are typically diffuse baseline changes, not episodic horizontal ST depression occurring at specific heart rates and correlating with physiologic demand'}
+   ],
+   correct:'b',
+   explain:'Silent ischemia and diabetic autonomic neuropathy: Diabetics with autonomic neuropathy have impaired pain perception (cardiac denervation). Silent ischemia prevalence: ~20–40% of myocardial ischemia episodes may be painless in diabetics; In general CAD patients, 70–80% of Holter-detected ischemia is silent. Diagnostic criteria: ST depression ≥1mm, horizontal or downsloping, ≥1 minute duration, on Holter = ischemia regardless of symptoms. Prognostic significance: Total ischemic burden (silent + symptomatic combined) predicts adverse outcomes; Silent ischemia alone is associated with higher mortality in multi-vessel CAD. Action: URGENT physician notification; echocardiogram and coronary evaluation.'},
+    {qid:'W10Q2-HS2',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with known severe mitral regurgitation (MR), exercise stress echocardiography is performed. At peak exercise, the echocardiographer reports a sudden doubling of the mitral regurgitant jet area and pulmonary artery systolic pressure rising from 35 to 65 mmHg. This finding indicates:',
+   opts:[
+     {id:'a',text:'Normal hemodynamic response to exercise — in severe MR, exercise normally reduces regurgitation as systemic vascular resistance drops; a doubling of the MR jet and marked pulmonary hypertension with exercise represents hemodynamic deterioration'},
+     {id:'b',text:'Exercise-induced worsening of MR with exercise-induced pulmonary hypertension — dynamic MR worsening with exercise (exercise-induced severe MR) is associated with exercise symptoms and adverse outcomes; pulmonary artery pressure ≥60–70 mmHg with exercise → significant exercise-induced pulmonary hypertension → triggers earlier surgical mitral valve repair/replacement consideration'},
+     {id:'c',text:'Artifact from patient movement — doppler measurements during exercise echo are taken at peak or near-peak exercise with the patient stationary; a doubling of the regurgitant jet with bilateral PA pressure rise represents a true hemodynamic worsening, not artifact'},
+     {id:'d',text:'Adequate response indicating no need for surgical intervention — a doubling of MR severity with exercise-induced pulmonary hypertension (PASP 65 mmHg) actually lowers the threshold for surgical intervention; it identifies patients who may remain asymptomatic at rest but have significant hemodynamic consequences with activity'}
+   ],
+   correct:'b',
+   explain:'Exercise stress echocardiography in MR: Dynamic MR worsening with exercise: Exercise-induced increase in MR severity → exercise symptoms → earlier intervention. Exercise pulmonary hypertension: Exercise PASP ≥60 mmHg → AHA/ACC valvular guideline now considers this a reason to intervene earlier even in asymptomatic patients with preserved LVEF. Clinical implications: This finding (exercise-induced severe MR + exercise PASP 65 mmHg) + symptoms → surgical mitral valve repair consideration even if resting parameters meet "watchful waiting" criteria. This represents CCT-level understanding of how functional stress testing informs valvular intervention timing.'},
+    {qid:'W10Q2-HS3',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A 25-year-old athlete undergoes a preparticipation cardiac evaluation. Holter monitoring reveals: (1) sinus bradycardia averaging 44 bpm, (2) Wenckebach (Mobitz I) AV block during sleep, (3) no pauses >2.0 seconds, (4) no NSVT. These findings are MOST consistent with:',
+   opts:[
+     {id:'a',text:'Sick sinus syndrome requiring pacemaker implantation — SSS presents with symptomatic bradycardia, pauses, chronotropic incompetence, or tachy-brady syndrome; in an asymptomatic young athlete, these findings represent normal physiologic adaptation, not SSS'},
+     {id:'b',text:'Normal physiologic cardiac adaptations of athletic training (athlete\'s heart) — regular endurance training produces increased vagal tone → resting sinus bradycardia (may be 30–50 bpm in elite athletes); nocturnal Wenckebach → common vagally mediated finding in athletes during sleep; absence of pauses >2 seconds and no VT → reassuring; in an asymptomatic athlete, these are expected findings, not pathology'},
+     {id:'c',text:'Brugada syndrome — Brugada syndrome produces Type 1 ST elevation in V1–V2 with risk of VF; it does not primarily present as bradycardia, Wenckebach, and low heart rates; this presentation is vagotonia, not channelopathy'},
+     {id:'d',text:'Complete heart block requiring pacemaker implantation — complete heart block produces AV dissociation with independent atrial and ventricular rates and a slow escape rhythm; Wenckebach (Mobitz I) is progressive PR prolongation with eventual dropped beat — it is intermittent, rate-related, and in an athlete during sleep → physiologic vagal AV block, not complete heart block'}
+   ],
+   correct:'b',
+   explain:'Athlete\'s heart on Holter: Normal athletic findings: Sinus bradycardia (may reach 30–50 bpm at rest in elite endurance athletes); Sinus arrhythmia (marked variation with respiration); Wenckebach AV block (nocturnal) → vagally mediated, benign, disappears with exercise; Junctional escape rhythm (nocturnal); Pauses up to 2.0–2.5 seconds during sleep. NOT expected in athlete (requires evaluation): NSVT; Complete AV block; Pauses >3 seconds during wakefulness; Symptomatic bradycardia; Structural heart disease (HCM, ARVC). The CCT differentiates athletic adaptation from pathologic bradyarrhythmia — this distinction is critical for preparticipation screening and preventing misdiagnosis.'},
+    {qid:'W10Q2-HS4',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'A 68-year-old patient with severe systolic heart failure (EF 20%), LBBB, and no anginal symptoms undergoes dobutamine stress echocardiography. The cardiologist reports "biphasic response" in the anterior wall — improved wall motion at low-dose dobutamine (5–10 mcg/kg/min) followed by deterioration at high dose. This response indicates:',
+   opts:[
+     {id:'a',text:'Pacemaker-mediated tachycardia from dobutamine — PMT is a pacemaker circuit tachycardia, not an echocardiographic finding; this patient has LBBB (not a pacemaker rhythm) and the finding is wall motion response, not a rhythm issue'},
+     {id:'b',text:'Normal wall motion response — a biphasic echocardiographic response (improvement then worsening with increasing dobutamine dose) is not normal; it is specifically associated with ischemic hibernating myocardium'},
+     {id:'c',text:'Hibernating myocardium (ischemic but viable) — the biphasic response is PATHOGNOMONIC of hibernating myocardium: low-dose dobutamine recruits contractile reserve (viable, stunned, or hibernating myocardium responds to inotropic stimulation → wall motion improves); high-dose dobutamine exceeds the ischemic threshold of the severely stenotic territory → wall motion worsens (ischemia unmasked); this pattern predicts functional recovery after revascularization'},
+     {id:'d',text:'Artifact from LBBB — LBBB can produce paradoxical septal motion on echo, but the described biphasic wall motion response to dobutamine dose escalation in the anterior wall represents a true ischemia/viability response, not LBBB artifact'}
+   ],
+   correct:'c',
+   explain:'Dobutamine stress echo — biphasic response: Classic interpretation: Biphasic (improve → worsen) = HIBERNATING MYOCARDIUM. Low-dose dobutamine (5–10 mcg/kg/min): Inotropic stimulation → hibernating myocardium has contractile reserve → wall motion improves. High-dose dobutamine (20–40 mcg/kg/min): Exceeds ischemic threshold of territory supplied by severe stenosis → worsens → ischemia unmasked. Clinical significance: Hibernating myocardium is viable (not dead/scarred) and can recover function after revascularization (PCI or CABG); It is a substrate for reverse remodeling — EF can improve from 20% to 35–40% after successful revascularization of the hibernating zone. This is the primary clinical use of dobutamine stress echo for viability assessment in ischemic cardiomyopathy.'},
+    {qid:'W10Q2-HS5',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient\'s Holter shows episodes of T-wave alternans (TWA) — beat-to-beat alternation in T-wave amplitude or polarity — during waking hours at heart rates of 100–110 bpm. This finding has which clinical significance?',
+   opts:[
+     {id:'a',text:'It is a normal rate-related T-wave change seen in all patients at high heart rates — T-wave alternans is NOT a normal finding; it represents microvolt-level repolarization heterogeneity and is an independent predictor of ventricular arrhythmia risk and SCD'},
+     {id:'b',text:'T-wave alternans (macro-TWA on Holter) is associated with increased risk of ventricular arrhythmias and SCD, particularly in patients with structural heart disease or channelopathies — TWA reflects dispersion of repolarization (different cells repolarize alternately), which is a substrate for reentrant VT/VF; in patients with structural heart disease (reduced EF, HCM) or inherited arrhythmia syndromes (LQTS, Brugada), TWA is associated with significantly increased SCD risk and may guide ICD implantation decisions'},
+     {id:'c',text:'TWA indicates electrolyte deficiency and should be treated with IV magnesium immediately — while hypomagnesemia can produce T-wave changes, TWA itself is an electrophysiologic marker of repolarization instability, not a simple electrolyte effect; treatment decisions depend on the underlying cause and substrate, not simply magnesium replacement'},
+     {id:'d',text:'TWA is a Holter artifact caused by respiratory variation — respiratory variation produces subtle P-wave and QRS amplitude changes from axis movement; it does not produce alternating T-wave polarity or amplitude; TWA is a true electrophysiologic phenomenon'}
+   ],
+   correct:'b',
+   explain:'T-wave alternans (TWA) — clinical significance: What it is: Beat-to-beat alternation in T-wave morphology (amplitude, polarity, or duration); Reflects spatial or temporal heterogeneity of repolarization (some cells repolarize on even beats, others on odd beats). Macro-TWA (visible on Holter): More dramatic, associated with acute ischemia, electrolyte disturbance, or severe cardiomyopathy. Microvolt TWA (special testing): Sophisticated detection method; Independent SCD predictor. Clinical associations: Ischemic cardiomyopathy + TWA → higher VT/SCD risk; LQTS + TWA → risk marker for TdP; Brugada + TWA → associated with VF events. CCT implication: Recognize and report TWA; Understand prognostic significance for physician consultation.'},
+    {qid:'W10Q2-HS6',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with ARVC (arrhythmogenic right ventricular cardiomyopathy), exercise stress testing is SPECIFICALLY associated with which risk?',
+   opts:[
+     {id:'a',text:'Acute pulmonary embolism from exertion — exercise does not specifically cause PE in ARVC; PE is a thrombotic event unrelated to the arrhythmia substrate of ARVC'},
+     {id:'b',text:'Exercise-induced VT arising from the ARVC substrate, with risk of degeneration to VF and SCD — exercise is a known trigger for ventricular arrhythmias in ARVC due to the fatty/fibrous replacement of the RV myocardium (which provides an arrhythmia substrate) combined with exercise-induced catecholamine surges; competitive athletics is specifically restricted in ARVC patients'},
+     {id:'c',text:'Complete AV block from exercise — complete AV block is not a recognized complication of exertion in ARVC; ARVC\'s arrhythmia substrate is ventricular, not AV nodal'},
+     {id:'d',text:'ST elevation in V1–V3 during exercise — the Brugada pattern (not ARVC) is associated with ST elevation in V1–V3; ARVC produces epsilon waves, right precordial T-wave inversions, and ventricular arrhythmias with LBBB morphology (RV origin); ST elevation is not the primary stress ECG finding in ARVC'}
+   ],
+   correct:'b',
+   explain:'ARVC and exercise: ARVC pathophysiology: Fatty/fibrous replacement of RV myocardium → reentrant VT circuit in RV (LBBB morphology if RV origin → conducts to LV aberrantly). Exercise risk: Catecholamines during exercise → lower VT threshold in ARVC substrate; Exercise-triggered VT can degenerate to VF → SCD. Clinical guidelines: Competitive sports RESTRICTED in ARVC (AHA/HRS recommendation); Even vigorous recreational exercise restricted. Stress testing in ARVC: Can be performed by experienced centers for assessment, but carries risk; May trigger LBBB-morphology VT originating from RV. Historical note: Exercise-induced VT in young patients with LBBB QRS morphology → consider ARVC. CCT recognition: Know ARVC red flags (epsilon waves, V1–V3 T inversions, LBBB VT in young athletes).'},
+    {qid:'W10Q2-HS7',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced-Interpretation',
+   stem:'A Holter recording shows the QRS complex preceded by a sharp deflection (pacemaker spike) in SOME beats, with other beats showing a narrow native QRS without a preceding spike. The PR interval of the native beats is 240ms. The paced QRS is wider (LBBB morphology). This is MOST consistent with:',
+   opts:[
+     {id:'a',text:'Complete AV block — complete AV block produces AV dissociation with NO conduction from atria to ventricles; the described pattern shows successful native conduction when the AV interval allows (native QRS appearing), so complete AV block is excluded'},
+     {id:'b',text:'Normal DDD pacemaker function with native conduction when AV delay allows — the native beats with narrow QRS and 240ms PR indicate the sinus node and AV node are intact; pacing only occurs when native conduction falls below the programmed AV interval; this represents demand pacing with intrinsic conduction occasionally breaking through; for complete interpretation, the programmed AV interval would be needed'},
+     {id:'c',text:'Complete pacemaker battery failure — battery failure produces NO pacing output; the description shows active pacing spikes in some beats; battery failure is inconsistent with any pacemaker output'},
+     {id:'d',text:'Pacemaker undersensing causing unnecessary pacing — undersensing fires the pacemaker despite intrinsic beats; in this case, pacing spikes precede SOME beats; if the pacemaker consistently senses native P waves and the AV interval is long enough for intrinsic QRS to occur, alternate native and paced beats represent demand behavior, not undersensing (which would show spikes inside QRS complexes or competing with intrinsic rhythm)'}
+   ],
+   correct:'b',
+   explain:'Mixed native and paced beats on Holter: This pattern (some paced, some native) is NORMAL for a demand pacemaker when: (1) Intrinsic AV conduction is variable (sometimes fast enough to beat the pacemaker, sometimes too slow); (2) The PR interval (240ms in this case) is long and variable; When intrinsic PR beats the programmed AV delay → pacemaker inhibited (native QRS); When intrinsic PR exceeds AV delay → pacemaker fires (paced QRS). Fusion beats may also appear (simultaneous native + paced depolarization → intermediate QRS morphology). Key: First-degree AV block (PR 240ms) + demand pacing → intermittent pacing = normal demand behavior. No malfunction detected based on description.'},
+    {qid:'W10Q2-HS8',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Risk',
+   stem:'In a patient who cannot exercise due to severe peripheral arterial disease (PAD), which pharmacologic stress agent provides the BEST assessment of myocardial viability AND ischemia simultaneously?',
+   opts:[
+     {id:'a',text:'Adenosine (pharmacologic vasodilation with perfusion imaging) — adenosine perfusion imaging evaluates ischemia (perfusion defects) but provides less viability information; viability requires distinguishing scar from hibernating myocardium, which requires contractile reserve assessment (dobutamine) or metabolic imaging (PET)'},
+     {id:'b',text:'Dobutamine stress echocardiography (DSE) — dobutamine at LOW doses assesses viability (contractile reserve — hibernating or stunned myocardium improves with inotropic stimulation); at HIGH doses, dobutamine assesses ischemia (wall motion abnormality emerges when oxygen demand exceeds supply in ischemic territory); BOTH questions are answered in one test'},
+     {id:'c',text:'Regadenoson nuclear perfusion imaging — regadenoson (A2A agonist) produces coronary vasodilation → perfusion imaging → identifies reversible defects (ischemia) and fixed defects (scar); it does NOT assess viability via contractile reserve (which requires dobutamine); for viability specifically, dobutamine echo or PET is superior'},
+     {id:'d',text:'Dipyridamole treadmill testing — dipyridamole is a pharmacologic agent but requires IV administration; combining pharmacologic stress with treadmill exercise is not standard; dipyridamole stress (like adenosine) provides perfusion data, not contractile reserve/viability assessment'}
+   ],
+   correct:'b',
+   explain:'Dobutamine stress echo for viability AND ischemia: Viability protocol: Low-dose dobutamine (5–10 mcg/kg/min) → contractile reserve → viable myocardium improves wall motion (hibernating) or at least shows improved thickening (stunned). Ischemia protocol: Progressive dose increase → high-dose (up to 40 mcg/kg/min) + atropine → wall motion abnormality in ischemic territory. Combined: DSE provides BOTH: (1) Viability: low-dose contractile reserve; (2) Ischemia: high-dose wall motion deterioration. This makes DSE uniquely suited for patients with reduced EF where the question is "is this territory viable AND is there additional ischemia?" — both answers guide revascularization decisions in one test session without radiation.'},
+    {qid:'W10Q2-HS9',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient with WPW (Wolff-Parkinson-White) syndrome undergoes Holter monitoring after an episode of palpitations. The Holter shows several episodes of a narrow-complex tachycardia at 180 bpm followed by a single episode of an EXTREMELY RAPID, irregular, wide-complex tachycardia at rates reaching 290 bpm. This tachycardia sequence is MOST concerning for:',
+   opts:[
+     {id:'a',text:'Sinus tachycardia with LBBB aberrancy — sinus tachycardia at 290 bpm is not physiologically achievable; sinus tachycardia with LBBB would not be irregular; this rate and irregularity in WPW has a specific, dangerous meaning'},
+     {id:'b',text:'AFib with rapid conduction over an accessory pathway (pre-excited AFib) — WPW patients who develop AFib can conduct atrial fibrillatory impulses rapidly through the accessory pathway (which lacks the rate-limiting properties of the AV node) → extremely rapid, irregular, wide-complex tachycardia at rates 200–300 bpm → risk of VF; this is the MOST dangerous arrhythmia in WPW (can be fatal) and requires urgent evaluation'},
+     {id:'c',text:'Atrial flutter with 1:1 conduction — atrial flutter with 1:1 accessory pathway conduction would be REGULAR (not irregular) at ~300 bpm; AFib with pre-excitation is IRREGULAR because the fibrillatory atrial impulses are irregular'},
+     {id:'d',text:'Normal WPW tachycardia with rate-related aberrancy — AVRT in WPW at 180 bpm is a typical orthodromic tachycardia; it is regular and narrow; the 290 bpm IRREGULAR wide-complex rhythm represents a qualitatively different and far more dangerous arrhythmia — pre-excited AFib'}
+   ],
+   correct:'b',
+   explain:'Pre-excited AFib in WPW — a cardiac emergency: What happens: AFib develops → atrial fibrillation impulses bypass AV node via accessory pathway → ventricular rates 200–300 bpm irregular → risk of degeneration to VF → SCD. ECG features: Irregular rhythm; Wide QRS (pre-excitation via accessory pathway); Rates 200–300 bpm; Positive delta waves; "Wiggly" baseline with no clear flutter waves. Critical distinction from VF: Pre-excited AFib is rapid ORGANIZED impulses (irregular but patterned QRS) vs. VF (chaotic, no QRS). Treatment: DC cardioversion (hemodynamically unstable); Procainamide or ibutilide IV (blocks accessory pathway, slows conduction) if stable. NEVER: AV nodal blockers (adenosine, digoxin, non-DHP CCBs, beta-blockers) → block AV node → ALL conduction via accessory pathway → accelerate ventricular rate → VF. Urgency: This Holter finding requires URGENT physician notification and EP referral for accessory pathway ablation.'},
+    {qid:'W10Q2-HS10',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient who develops 3mm ST elevation in lead V2–V4 during the first minute of exercise stress testing (which immediately terminates the test), this finding most likely represents:',
+   opts:[
+     {id:'a',text:'Normal ST elevation in leads with early repolarization — early repolarization ST elevation is a benign baseline finding; it does not appear specifically at the onset of exercise and would typically diminish with exercise-induced tachycardia; 3mm ST elevation appearing in the first minute of exercise represents an acute event'},
+     {id:'b',text:'Prinzmetal (vasospastic) angina or severe proximal LAD stenosis with transmural ischemia — ST elevation during stress testing (without prior anterior MI) in V2–V4 represents ACUTE TRANSMURAL ISCHEMIA (not subendocardial); in the anterior leads, this indicates: Severe proximal LAD stenosis producing total occlusion with exercise; Or vasospastic (Prinzmetal) angina triggered by exertion; This is an ABSOLUTE indication to stop immediately and an emergency'},
+     {id:'c',text:'Normal response to achieving maximum heart rate — ST elevation does not occur as a normal response to any heart rate; it represents transmural ischemia or acute coronary occlusion requiring immediate termination and physician notification'},
+     {id:'d',text:'Cardiac tamponade — cardiac tamponade produces equalization of filling pressures and electrical alternans; it does not produce exercise-induced anterior ST elevation; tamponade is a clinical diagnosis requiring echocardiography, not a stress test finding'}
+   ],
+   correct:'b',
+   explain:'ST ELEVATION during stress testing: Normal leads without prior Q waves: ST elevation ≥1mm during stress testing = acute transmural ischemia or coronary spasm; This represents a cardiac emergency and is an ABSOLUTE test termination criterion. Anterior V2–V4 ST elevation: Transmural anterior ischemia = severe proximal LAD disease; Vasospastic angina (Prinzmetal) can be exercise-triggered. Emergency protocol: Stop immediately; Supine; 12-lead ECG; IV access; Physician at bedside; Emergency cardiology notification; Prepare for emergency PCI if STEMI pattern confirmed; Nitroglycerin if not hypotensive (for vasospasm); This patient may be having a STEMI during the stress test. Never continue a test with exercise-induced ST elevation in a non-Q-wave lead.'},
+    {qid:'W10Q2-HS11',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A pediatric patient (age 14) with congenital complete heart block (not post-surgical) has a resting ventricular escape rate of 52 bpm on a 48-hour Holter. During a brief period of activity (climbing stairs per diary), the ventricular rate fails to increase beyond 56 bpm while the atrial rate increases to 150 bpm. This finding indicates:',
+   opts:[
+     {id:'a',text:'Normal complete heart block — complete heart block has an independent, non-adapting ventricular escape rate by definition; a ventricular rate that fails to increase during exertion is expected, not abnormal within the context of CHB; however, the rate of 52–56 bpm and the failure to augment cardiac output with activity has clinical significance for pacemaker timing'},
+     {id:'b',text:'Chronotropic incompetence in complete heart block — in complete AV block, the ventricular escape (junctional or ventricular) rhythm rate is fixed and cannot respond to the increasing atrial rate; during exertion, the atrial rate increases appropriately (150 bpm) but the ventricles remain at 52–56 bpm → cardiac output cannot augment → exercise intolerance, fatigue, risk of presyncope; this is a primary pacemaker indication in pediatric CHB'},
+     {id:'c',text:'Appropriate junctional rhythm — junctional escape rhythms in CHB can show slight rate variation (autonomic modulation), but the described failure to augment from 52 to 56 bpm while the atrial rate triples represents significant rate limitation; this is not an "appropriate" response in a physically active 14-year-old'},
+     {id:'d',text:'First-degree AV block — first-degree AV block has PR prolongation but 1:1 conduction; complete heart block has total AV dissociation (atrial and ventricular rates completely independent); the described pattern (atrial rate 150, ventricular rate 56) = AV dissociation = complete heart block, not first-degree'}
+   ],
+   correct:'b',
+   explain:'Congenital CHB and pacemaker timing: Congenital CHB: AV dissociation present since birth; Ventricular escape rate (40–60 bpm) is set by the escape focus (junctional or ventricular); Cannot track atrial rate → cardiac output limited during exercise. Pediatric pacemaker indications in CHB (AHA): Symptomatic bradycardia (fatigue, presyncope, syncope); Ventricular rate <55 bpm (or <70 bpm with CHD); NSVT or long QTc; Wide-complex escape rhythm; Failure to augment rate with exertion (chronotropic incompetence). This case: 14-year-old, rate 52–56 bpm, fails to augment during exertion → symptomatic chronotropic incompetence → Class I pediatric pacemaker indication. The CCT-level understanding here is the pediatric pacemaker timing in CHB, which requires the same rigorous indications framework as adult pacing.'},
+    {qid:'W10Q2-HS12',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with hypertrophic cardiomyopathy (LVOT gradient 35 mmHg at rest) undergoing exercise stress echocardiography, the LVOT gradient increases to 85 mmHg at peak exercise with exercise-induced systolic anterior motion (SAM) of the mitral valve. This finding is clinically significant because:',
+   opts:[
+     {id:'a',text:'It is a normal HOCM exercise response — an increase in LVOT gradient from 35 to 85 mmHg (a >50 mmHg increase) is NOT a normal exercise response; a resting gradient of ≥30 mmHg or provoked gradient ≥50 mmHg is defined as obstructive HCM'},
+     {id:'b',text:'Exercise-provoked LVOT gradient ≥50 mmHg with worsening SAM indicates significant dynamic obstruction that can cause exercise-induced symptoms and sudden cardiac death risk — a provoked gradient ≥50 mmHg is clinically significant even if the resting gradient is <30 mmHg; exercise-provoked obstruction (from resting gradient of 35 to 85 mmHg) indicates significant functional impairment and may lower the threshold for septal reduction therapy (alcohol septal ablation or surgical myectomy)'},
+     {id:'c',text:'The finding requires immediate IV adenosine to reduce the gradient — adenosine vasodilation would WORSEN LVOT obstruction (reduces afterload → ↑ SAM → ↑ gradient); IV beta-blocker or hydration is appropriate if the gradient needs acute reduction during the test; adenosine is dangerous in HOCM'},
+     {id:'d',text:'The finding is irrelevant because the patient\'s resting gradient of 35 mmHg already qualifies as HOCM — provokable gradients provide additional prognostic and therapeutic information even when resting obstruction already qualifies the diagnosis; exercise-provoked gradient of 85 mmHg significantly changes the clinical picture and may lower the bar for intervention'}
+   ],
+   correct:'b',
+   explain:'HOCM exercise stress echo — LVOT gradient: Resting gradient ≥30 mmHg = obstructive HCM; Provoked gradient ≥50 mmHg (after Valsalva, exercise, or amyl nitrite) = obstructive HCM if resting is non-obstructive. This case: Resting 35 mmHg (already obstructive) → Exercise 85 mmHg (significant worsening). SAM of mitral valve: Systolic anterior motion → mitral leaflet tips enter LVOT during systole → turbulence + obstruction + mitral regurgitation → ↓ stroke volume. Implications of exercise-provoked gradient 85 mmHg: Contributes to exercise intolerance and symptoms; May trigger exercise-induced presyncope/syncope risk; Lowers threshold for septal reduction therapy (myectomy or ASA) for symptom relief and potentially SCD risk reduction. Exercise stress echo is the preferred test to quantify dynamic LVOT obstruction in HOCM.'}
+    ]
+  }
+];
+// ── SHUFFLE ENGINE ──
+let shuffledQuestions = {}; // { qid: [{id,text},...] }
+let PATIENTS = [];
+
+function initShuffle() {
+  shuffledQuestions = {};
+  PATIENTS = shuffle(PATIENTS_RAW).map(pt => {
+    const qs = shuffle(pt.questions).map(q => {
+      if (q.qtype === 'mcq' || q.qtype === 'select-all') {
+        const shuffledOpts = shuffle(q.opts);
+        shuffledQuestions[q.qid] = shuffledOpts;
+        return { ...q, opts: shuffledOpts };
+      }
+      if (q.qtype === 'interval') {
+        const shuffledChoices = shuffle(q.choices);
+        shuffledQuestions[q.qid] = shuffledChoices;
+        return { ...q, choices: shuffledChoices };
+      }
+      return q;
+    });
+    return { ...pt, questions: qs };
+  });
+}
+
+// ── CARRY POOL INJECTION ──
+let activeCarryPool = [];
+
+async function loadCarryPool() {
+  if (!db) return;
+  try {
+    const snap = await db.collection('carry_forward').get();
+    const cfQids = [];
+    snap.forEach && snap.forEach(d => {
+      const dat = d.data();
+      if (dat.consecutive_correct < 2) cfQids.push(dat.qid);
+    });
+    activeCarryPool = CARRY_POOL.filter(q => cfQids.includes(q.qid)).map(q => {
+      const shuffledOpts = shuffle(q.opts);
+      shuffledQuestions[q.qid] = shuffledOpts;
+      return { ...q, opts: shuffledOpts, _isCarry: true };
+    });
+  } catch(e) { activeCarryPool = []; }
+}
+
+// ── STATE ──
+let answers = {}, currentPatientIdx = 0, examStarted = false;
+let submitted = false;
+
+function getAllQs() {
+  const qs = [];
+  PATIENTS.forEach(pt => pt.questions.forEach(q => qs.push(q)));
+  activeCarryPool.forEach(q => qs.push(q));
+  return qs;
+}
+
+// ── GRADE ──
+function gradeAnswer(q) {
+  const ans = answers[q.qid];
+  if (q.qtype === 'select-all') {
+    if (!Array.isArray(ans) || !Array.isArray(q.correct)) return false;
+    return [...ans].sort().join(',') === [...q.correct].sort().join(',');
+  }
+  return ans === q.correct;
+}
+
+// ── RENDER WARD ──
+function renderWard() {
+  const grid = document.getElementById('ward-grid');
+  grid.innerHTML = '';
+  PATIENTS.forEach((pt, idx) => {
+    const answered = pt.questions.filter(q => {
+      if (q.qtype === 'select-all') return Array.isArray(answers[q.qid]) && answers[q.qid].length > 0;
+      return answers[q.qid] !== undefined;
+    }).length;
+    const done = answered === pt.questions.length;
+    const card = document.createElement('div');
+    card.className = `ward-card${done ? ' done' : ''}`;
+    card.onclick = () => goToPatient(idx);
+    card.innerHTML = `
+      <div class="wc-id">${pt.id}</div>
+      <div class="wc-name">${pt.name}</div>
+      <div class="wc-demo">${pt.age}${pt.sex} · Room ${idx+1}</div>
+      <!-- dx hidden -->
+      <div class="wc-strip">${genStrip(pt.stripType)}</div>
+      <div class="wc-qs"><span>${answered}/${pt.questions.length}</span> questions answered</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showWard() {
+  document.getElementById('ward-view').style.display = 'block';
+  document.getElementById('patient-view').style.display = 'none';
+  document.getElementById('results-view').style.display = 'none';
+  renderWard(); updateProgress();
+}
+
+function startExam() { examStarted = true; goToPatient(0); }
+function goToPatient(idx) {
+  currentPatientIdx = idx;
+  document.getElementById('ward-view').style.display = 'none';
+  document.getElementById('patient-view').style.display = 'block';
+  document.getElementById('results-view').style.display = 'none';
+  renderPatient(idx);
+}
+
+// ── RENDER QUESTION TYPES ──
+const tagMap = {
+  CRAT: '<span class="q-tag tag-crat">[CRAT]</span>',
+  CCT: '<span class="q-tag tag-cct">[CCT]</span>',
+  BOTH: '<span class="q-tag tag-both">[BOTH]</span>'
+};
+const letters = ['A','B','C','D','E'];
+
+function renderMCQ(q, qi, ptIdx, isCarry) {
+  const shOpts = shuffledQuestions[q.qid] || q.opts;
+  const optsHtml = shOpts.map((o, oi) => {
+    const sel = answers[q.qid] === o.id ? 'selected' : '';
+    return `<div class="opt ${sel}" onclick="selectOpt('${q.qid}','${o.id}')">
+      <div class="opt-letter">${letters[oi]}</div><div>${o.text}</div></div>`;
+  }).join('');
+  return `
+    <div class="q-top">
+      <div class="q-num">Q${isCarry ? '★' : (ptIdx*6+qi+1)} · ${isCarry ? 'Carry Forward' : ('Patient '+(ptIdx+1)+'/'+PATIENTS.length)}</div>
+      <div class="q-tags">${tagMap[q.exam] || ''}</div>
+    </div>
+    <div class="q-stem">${q.stem}</div>
+    <div class="opts" id="opts-${q.qid}">${optsHtml}</div>
+    <div class="explain-toggle" onclick="toggleExplain('${q.qid}')">▸ Show explanation</div>
+    <div class="explain-box" id="exp-${q.qid}">${q.explain}</div>`;
+}
+
+function renderSelectAll(q, qi, ptIdx) {
+  const shOpts = shuffledQuestions[q.qid] || q.opts;
+  const selArr = answers[q.qid] || [];
+  const optsHtml = shOpts.map((o, oi) => {
+    const sel = selArr.includes(o.id) ? 'selected' : '';
+    return `<div class="opt ${sel}" onclick="toggleSelectAll('${q.qid}','${o.id}')">
+      <div class="opt-check">${selArr.includes(o.id) ? '✓' : ''}</div>
+      <div>${letters[oi]}. ${o.text}</div></div>`;
+  }).join('');
+  return `
+    <div class="q-top">
+      <div class="q-num">Q${ptIdx*6+qi+1} · Patient ${ptIdx+1}/${PATIENTS.length}</div>
+      <div class="q-tags">${tagMap[q.exam] || ''}</div>
+    </div>
+    <div class="q-stem">${q.stem}</div>
+    <div class="select-all-hint">Select ALL that apply — may be more than one answer</div>
+    <div class="opts" id="opts-${q.qid}">${optsHtml}</div>
+    <div class="explain-toggle" onclick="toggleExplain('${q.qid}')">▸ Show explanation</div>
+    <div class="explain-box" id="exp-${q.qid}">${q.explain}</div>`;
+}
+
+function renderInterval(q, qi, ptIdx) {
+  const shChoices = shuffledQuestions[q.qid] || q.choices;
+  const choicesHtml = shChoices.map((c, ci) => {
+    const sel = answers[q.qid] === c.id ? 'selected' : '';
+    return `<div class="interval-opt ${sel}" onclick="selectInterval('${q.qid}','${c.id}')">
+      <div class="opt-letter" style="width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;">${letters[ci]}</div>
+      <div>${c.text}</div></div>`;
+  }).join('');
+  return `
+    <div class="q-top">
+      <div class="q-num">Q${ptIdx*6+qi+1} · Patient ${ptIdx+1}/${PATIENTS.length}</div>
+      <div class="q-tags">${tagMap[q.exam] || ''}</div>
+    </div>
+    <div class="q-stem">${q.stem}</div>
+    <div class="interval-strip">${genStrip(q.stripType || 'normalAxis')}</div>
+    <div class="interval-choices" id="opts-${q.qid}">${choicesHtml}</div>
+    <div class="explain-toggle" onclick="toggleExplain('${q.qid}')">▸ Show explanation</div>
+    <div class="explain-box" id="exp-${q.qid}">${q.explain}</div>`;
+}
+
+function renderPatient(idx) {
+  const pt = PATIENTS[idx];
+  document.getElementById('pt-id-label').textContent = pt.id;
+  document.getElementById('pt-name-label').textContent = pt.name;
+  document.getElementById('pt-demo-label').textContent = `${pt.age}${pt.sex}`;
+  document.getElementById('pt-dx-badge').textContent = '';
+  document.getElementById('strip-rhythm-label').textContent = pt.stripLabel;
+
+  const sc = document.getElementById('strip-container');
+  sc.innerHTML = genStrip(pt.stripType);
+
+  const apc = document.getElementById('axis-panel-container');
+  if (pt.axisData) {
+    apc.innerHTML = `<div class="axis-panel">
+      <div class="axis-wheel">${axisWheel(pt.axisData.deg, pt.axisData.label, pt.axisData.color)}</div>
+      <div class="axis-info">
+        <strong>Axis: ${pt.axisData.deg > 0 ? '+' : ''}${pt.axisData.deg}° — ${pt.axisData.label}</strong><br>
+        Normal: −30° to +90°<br>LAD: −30° to −90°<br>RAD: +90° to +180°<br>Extreme: ±90° to ±180°
+      </div>
+    </div>`;
+  } else { apc.innerHTML = ''; }
+
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  pt.questions.forEach((q, qi) => {
+    const qcard = document.createElement('div');
+    qcard.className = 'q-card';
+    let inner = '';
+    if (q.qtype === 'mcq') inner = renderMCQ(q, qi, idx, false);
+    else if (q.qtype === 'select-all') inner = renderSelectAll(q, qi, idx);
+    else if (q.qtype === 'interval') inner = renderInterval(q, qi, idx);
+    else inner = renderMCQ(q, qi, idx, false);
+    qcard.innerHTML = inner;
+    container.appendChild(qcard);
+  });
+
+  // Carry pool bonus at last patient
+  if (idx === PATIENTS.length - 1 && activeCarryPool.length > 0) {
+    activeCarryPool.forEach((q, qi) => {
+      const qcard = document.createElement('div');
+      qcard.className = 'q-card carry-pool';
+      qcard.innerHTML = renderMCQ(q, qi, idx, true);
+      container.appendChild(qcard);
+    });
+  }
+
+  updateNav(idx); updateProgress();
+}
+
+// ── INTERACTION ──
+function selectOpt(qid, optId) {
+  if (submitted) return;
+  answers[qid] = optId;
+  const optsWrap = document.getElementById('opts-' + qid);
+  if (!optsWrap) return;
+  const opts = optsWrap.querySelectorAll('.opt');
+  opts.forEach((o, i) => {
+    const shOpts = shuffledQuestions[qid];
+    const thisId = shOpts ? shOpts[i].id : null;
+    const isSel = thisId === optId;
+    o.classList.toggle('selected', isSel);
+    const ltr = o.querySelector('.opt-letter');
+    if (ltr) {
+      ltr.style.background = isSel ? 'var(--accent)' : '';
+      ltr.style.borderColor = isSel ? 'var(--accent)' : '';
+      ltr.style.color = isSel ? '#000' : '';
+    }
+  });
+  saveProgress();
+  updateNav(currentPatientIdx); updateProgress();
+}
+
+function toggleSelectAll(qid, id) {
+  if (submitted) return;
+  if (!answers[qid]) answers[qid] = [];
+  const arr = answers[qid];
+  const idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+  saveProgress();
+  renderPatient(currentPatientIdx);
+  updateNav(currentPatientIdx); updateProgress();
+}
+
+function selectInterval(qid, id) {
+  if (submitted) return;
+  answers[qid] = id;
+  const optsWrap = document.getElementById('opts-' + qid);
+  if (!optsWrap) return;
+  const opts = optsWrap.querySelectorAll('.interval-opt');
+  opts.forEach((o, i) => {
+    const shOpts = shuffledQuestions[qid];
+    const thisId = shOpts ? shOpts[i].id : null;
+    const isSel = thisId === id;
+    o.classList.toggle('selected', isSel);
+    const ltr = o.querySelector('.opt-letter');
+    if (ltr) {
+      ltr.style.background = isSel ? 'var(--accent)' : '';
+      ltr.style.color = isSel ? '#000' : '';
+    }
+  });
+  saveProgress();
+  updateNav(currentPatientIdx); updateProgress();
+}
+
+function toggleExplain(qid) {
+  const box = document.getElementById('exp-' + qid);
+  if (!box) return;
+  const toggle = box.previousElementSibling;
+  if (box.classList.toggle('open')) {
+    if (toggle) toggle.textContent = '▾ Hide explanation';
+  } else {
+    if (toggle) toggle.textContent = '▸ Show explanation';
+  }
+}
+
+function updateNav(idx) {
+  const pt = PATIENTS[idx];
+  const answered = pt.questions.filter(q => {
+    if (q.qtype === 'select-all') return Array.isArray(answers[q.qid]) && answers[q.qid].length > 0;
+    return answers[q.qid] !== undefined;
+  }).length;
+  document.getElementById('nav-pt-label').textContent = `Patient ${idx+1} of ${PATIENTS.length}`;
+  document.getElementById('nav-answered').textContent = `${answered}/${pt.questions.length} answered`;
+  const prev = document.getElementById('btn-prev');
+  prev.style.opacity = idx === 0 ? '0.3' : '1'; prev.disabled = idx === 0;
+  const next = document.getElementById('btn-next');
+  const allDone = PATIENTS.every(p => p.questions.every(q => {
+    if (q.qtype === 'select-all') return Array.isArray(answers[q.qid]) && answers[q.qid].length > 0;
+    return answers[q.qid] !== undefined;
+  }));
+  if (idx === PATIENTS.length - 1 && allDone) {
+    next.textContent = '✓ Submit Exam'; next.className = 'nav-btn nav-submit'; next.onclick = submitExam;
+  } else if (idx === PATIENTS.length - 1) {
+    next.textContent = 'Submit →'; next.className = 'nav-btn nav-next'; next.onclick = submitExam;
+  } else {
+    next.textContent = 'Next →'; next.className = 'nav-btn nav-next'; next.onclick = nextPatient;
+  }
+}
+
+function prevPatient() { if (currentPatientIdx > 0) goToPatient(currentPatientIdx - 1); }
+function nextPatient() { if (currentPatientIdx < PATIENTS.length - 1) goToPatient(currentPatientIdx + 1); else submitExam(); }
+
+function updateProgress() {
+  const total = PATIENTS.reduce((s, p) => s + p.questions.length, 0);
+  const done = PATIENTS.reduce((s, p) => s + p.questions.filter(q => {
+    if (q.qtype === 'select-all') return Array.isArray(answers[q.qid]) && answers[q.qid].length > 0;
+    return answers[q.qid] !== undefined;
+  }).length, 0);
+  const pct = total > 0 ? (done/total)*100 : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-frac').textContent = `${done} / ${total}`;
+  document.getElementById('prog-label').textContent = examStarted
+    ? `Patient ${currentPatientIdx+1} — ${PATIENTS[currentPatientIdx]?.name}`
+    : 'Select a patient to begin';
+}
+
+function scaleScore(pct) { return Math.round(100 + (pct/100) * 800); }
+
+function submitExam() {
+  submitted = true;
+  let cratTotal=0, cratCorrect=0, cctTotal=0, cctCorrect=0;
+  const reviewItems = [], cfTopics = [];
+  const allQs = getAllQs();
+  allQs.forEach(q => {
+    const correct = gradeAnswer(q);
+    if (q.exam === 'CRAT' || q.exam === 'BOTH') { cratTotal++; if (correct) cratCorrect++; }
+    if (q.exam === 'CCT' || q.exam === 'BOTH') { cctTotal++; if (correct) cctCorrect++; }
+    // find parent patient
+    let ptObj = null;
+    PATIENTS.forEach(pt => { if (pt.questions.find(x => x.qid === q.qid)) ptObj = pt; });
+    reviewItems.push({ pt: ptObj || {name:'Carry Forward',id:'CF'}, q, ans: answers[q.qid], correct });
+    if (!correct) cfTopics.push({ topic: ptObj ? ptObj.dx : 'Carry Forward', qid: q.qid });
+  });
+  const cratPct = cratTotal > 0 ? Math.round(cratCorrect/cratTotal*100) : 0;
+  const cctPct = cctTotal > 0 ? Math.round(cctCorrect/cctTotal*100) : 0;
+  const cratScaled = scaleScore(cratPct), cctScaled = scaleScore(cctPct);
+  saveResult(cratScaled, cctScaled, cratPct, cctPct, cfTopics);
+  showResults(reviewItems, cratScaled, cctScaled, cratPct, cctPct, cfTopics);
+}
+
+function getAnswerDisplay(q, ans) {
+  if (q.qtype === 'select-all') {
+    if (!Array.isArray(ans) || ans.length === 0) return 'No answer';
+    return ans.map(id => {
+      const oi = (shuffledQuestions[q.qid] || q.opts).findIndex(o => o.id === id);
+      return oi >= 0 ? `${letters[oi]}. ${(shuffledQuestions[q.qid] || q.opts)[oi].text}` : id;
+    }).join(' + ');
+  }
+  if (q.qtype === 'interval') {
+    if (!ans) return 'No answer';
+    const shC = shuffledQuestions[q.qid] || q.choices;
+    const ci = shC.findIndex(c => c.id === ans);
+    return ci >= 0 ? `${letters[ci]}. ${shC[ci].text}` : 'No answer';
+  }
+  if (!ans) return 'No answer';
+  const shO = shuffledQuestions[q.qid] || q.opts;
+  const oi = shO ? shO.findIndex(o => o.id === ans) : -1;
+  if (shO && oi >= 0) return `${letters[oi]}. ${shO[oi].text}`;
+  return String(ans);
+}
+
+function getCorrectDisplay(q) {
+  if (q.qtype === 'select-all') {
+    if (!Array.isArray(q.correct)) return String(q.correct);
+    return q.correct.map(id => {
+      const shO = shuffledQuestions[q.qid] || q.opts;
+      const oi = shO.findIndex(o => o.id === id);
+      return oi >= 0 ? `${letters[oi]}. ${shO[oi].text}` : id;
+    }).join(' + ');
+  }
+  if (q.qtype === 'interval') {
+    const shC = shuffledQuestions[q.qid] || q.choices;
+    const ci = shC.findIndex(c => c.id === q.correct);
+    return ci >= 0 ? `${letters[ci]}. ${shC[ci].text}` : String(q.correct);
+  }
+  const shO = shuffledQuestions[q.qid] || q.opts;
+  const oi = shO ? shO.findIndex(o => o.id === q.correct) : -1;
+  if (shO && oi >= 0) return `${letters[oi]}. ${shO[oi].text}`;
+  return String(q.correct);
+}
+
+function showResults(reviewItems, cratScaled, cctScaled, cratPct, cctPct, cfTopics) {
+  document.getElementById('ward-view').style.display = 'none';
+  document.getElementById('patient-view').style.display = 'none';
+  document.getElementById('results-view').style.display = 'block';
+  const total = reviewItems.length, correct = reviewItems.filter(r => r.correct).length;
+  document.getElementById('res-sub-label').textContent = `W10Q2 — Axis & 12-Lead | ${correct}/${total} correct`;
+  document.getElementById('crat-score').textContent = cratScaled;
+  document.getElementById('crat-pct').textContent = `${cratPct}% raw`;
+  const cp = document.getElementById('crat-status');
+  cp.textContent = cratScaled >= 650 ? 'ON TRACK ✓' : 'NEEDS WORK';
+  cp.className = 'sc-status ' + (cratScaled >= 650 ? 'pass' : 'fail');
+  document.getElementById('cct-score').textContent = cctScaled;
+  document.getElementById('cct-pct').textContent = `${cctPct}% raw`;
+  const cc = document.getElementById('cct-status');
+  cc.textContent = cctScaled >= 650 ? 'ON TRACK ✓' : 'NEEDS WORK';
+  cc.className = 'sc-status ' + (cctScaled >= 650 ? 'pass' : 'fail');
+  const cfSec = document.getElementById('cf-section');
+  if (cfTopics.length > 0) {
+    cfSec.style.display = 'block';
+    document.getElementById('cf-list').innerHTML = cfTopics.map(cf =>
+      `<div class="cf-item">⚠ ${cf.topic} (Q#${cf.qid})</div>`).join('');
+  } else cfSec.style.display = 'none';
+  document.getElementById('review-list').innerHTML = reviewItems.map((r, i) => `
+    <div class="r-item ${r.correct ? 'correct' : 'wrong'}">
+      <div class="r-q"><strong>Q${i+1} [${r.q.exam}] — ${r.pt.name}:</strong> ${r.q.stem.replace(/<[^>]+>/g,'')}</div>
+      ${!r.correct ? `<div class="r-your">✗ Your answer: ${getAnswerDisplay(r.q, r.ans)}</div>` : ''}
+      <div class="r-correct">✓ Correct: ${getCorrectDisplay(r.q)}</div>
+      <div class="r-explain">${r.q.explain}</div>
+    </div>`).join('');
+}
+
+async function restartExam() {
+  answers = {}; examStarted = false; currentPatientIdx = 0; submitted = false;
+  await saveDB();
+  initShuffle();
+  showWard();
+}
+
+// ── INIT ──
+window.addEventListener('load', async () => {
+  initShuffle();
+  await initDB();
+  await loadCarryPool();
+  showWard();
+});
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>

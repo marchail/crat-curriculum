@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>W9Q1 — Pacemaker Rhythms Ward</title>
+<style>
+:root{
+  --gold:#d4a017;--bg:#080c14;--bg2:#0d1421;--bg3:#131c2e;
+  --border:#1e2d45;--fg:#e8edf5;--fg2:#8899b4;--fg3:#4a5a78;
+  --teal:#00b4d8;--teal-bg:#001a22;
+  --purple:#9b72cf;--purple-bg:#1a0f2e;
+  --green:#2ea043;--green-bg:#0d1f12;
+  --red:#f85149;--red-bg:#2d0f0d;
+  --orange:#d29922;--orange-bg:#1e1700;
+  --accent:#4f8ef7;--accent2:#7c3aed;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#loading{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px}
+.spinner{width:48px;height:48px;border:4px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:2px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+.logo{font-size:1.1rem;font-weight:800;color:var(--teal);letter-spacing:1px}
+.exam-info{font-size:0.75rem;color:var(--fg2);text-align:right;line-height:1.5}
+#progressBar{height:3px;background:var(--border);position:sticky;top:calc(env(safe-area-inset-top,0px) + 53px);z-index:9}
+#progressFill{height:3px;background:linear-gradient(90deg,var(--teal),var(--purple));transition:width 0.3s;width:0%}
+
+/* WARD GRID */
+#wardGrid{display:none;padding:20px;max-width:1100px;margin:0 auto}
+.ward-title{font-size:1.4rem;font-weight:800;color:var(--teal);margin-bottom:4px}
+.ward-sub{font-size:0.85rem;color:var(--fg2);margin-bottom:24px}
+.patient-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.pt-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all 0.2s}
+.pt-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,180,216,0.15)}
+.pt-card.complete{border-color:var(--green)}
+.pt-id{font-size:0.68rem;font-weight:700;color:var(--fg3);letter-spacing:1px;margin-bottom:4px}
+.pt-name{font-size:0.95rem;font-weight:700;color:var(--fg);margin-bottom:3px}
+.pt-dx{font-size:0.78rem;color:var(--teal);margin-bottom:10px;line-height:1.4}
+.pt-badge{display:inline-block;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:20px}
+.badge-pending{background:var(--border);color:var(--fg2)}
+.badge-inprog{background:#1e3a5f;color:var(--accent)}
+.badge-done{background:var(--green-bg);color:var(--green)}
+.start-btn{background:linear-gradient(135deg,var(--teal),var(--accent));color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity 0.2s;letter-spacing:0.5px}
+.start-btn:hover{opacity:0.88}
+
+/* EXAM VIEW */
+#examView{display:none;padding:20px;max-width:960px;margin:0 auto}
+.pt-header{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.pt-header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pt-header-info{flex:1}
+.pt-header-id{font-size:0.7rem;color:var(--fg3);font-weight:700;letter-spacing:1px}
+.pt-header-name{font-size:1.3rem;font-weight:800;color:var(--fg);margin:4px 0}
+.pt-header-dx{font-size:0.9rem;color:var(--teal);font-weight:600}
+.rhythm-box{background:#04070f;border:1px solid var(--border);border-radius:8px;padding:10px;overflow:hidden}
+.rhythm-label{font-size:0.62rem;color:var(--fg3);margin-bottom:6px;letter-spacing:1px;font-weight:700}
+.vitals-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px}
+.vital{text-align:center}
+.vital-val{font-size:1.1rem;font-weight:800;color:var(--teal)}
+.vital-lbl{font-size:0.62rem;color:var(--fg3)}
+.hx-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;font-size:0.84rem;line-height:1.7;color:var(--fg2)}
+.hx-block strong{color:var(--teal)}
+.question-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;transition:border-color 0.2s}
+.question-block.answered{border-color:var(--fg3)}
+.q-num{font-size:0.68rem;font-weight:700;color:var(--fg3);letter-spacing:1px;margin-bottom:6px}
+.q-tags{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:20px}
+.tag-crat{background:#1e3a5f;color:#60a5fa}
+.tag-cct{background:var(--purple-bg);color:#a78bfa}
+.tag-both{background:var(--green-bg);color:#4ade80}
+.tag-carry{background:#2d1b4e;color:var(--purple)}
+.q-stem{font-size:0.95rem;line-height:1.65;margin-bottom:14px;color:var(--fg)}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:0.88rem;line-height:1.5;transition:all 0.15s;background:var(--bg2)}
+.opt:hover{border-color:var(--teal);background:rgba(0,180,216,0.07)}
+.opt.selected{border-color:var(--accent);background:rgba(79,142,247,0.12)}
+.opt.correct{border-color:var(--green);background:rgba(46,160,67,0.12)}
+.opt.wrong{border-color:var(--red);background:rgba(248,81,73,0.12)}
+.opt-letter{font-weight:800;color:var(--accent);min-width:20px;font-size:0.9rem}
+.opt.correct .opt-letter{color:var(--green)}
+.opt.wrong .opt-letter{color:var(--red)}
+.explain-block{margin-top:12px;padding:12px 14px;background:var(--bg2);border-left:3px solid var(--teal);border-radius:0 6px 6px 0;font-size:0.82rem;color:var(--fg2);line-height:1.65;display:none}
+.explain-block.show{display:block}
+
+/* NAV */
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.nav-btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;transition:all 0.2s}
+.nav-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+.nav-btn:disabled{opacity:0.35;cursor:default}
+.nav-btn.primary{background:linear-gradient(135deg,var(--teal),var(--accent));border-color:transparent;color:#fff}
+.nav-btn.primary:hover{opacity:0.88}
+.nav-counter{font-size:0.85rem;color:var(--fg2)}
+.ward-link-btn{text-align:center;margin-top:12px}
+
+/* RESULTS */
+#resultsView{display:none;padding:20px;max-width:800px;margin:0 auto}
+.results-header{text-align:center;margin-bottom:28px}
+.results-title{font-size:2rem;font-weight:900;color:var(--teal);margin-bottom:6px}
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.score-card{background:var(--bg3);border:2px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+.score-card.pass{border-color:var(--green)}
+.score-card.fail{border-color:var(--red)}
+.score-label{font-size:0.72rem;font-weight:700;color:var(--fg3);letter-spacing:1px;margin-bottom:8px}
+.score-value{font-size:2.6rem;font-weight:900}
+.score-value.pass{color:var(--green)}
+.score-value.fail{color:var(--red)}
+.score-sub{font-size:0.78rem;color:var(--fg2);margin-top:4px}
+.review-section{margin-bottom:28px}
+.review-title{font-size:1rem;font-weight:700;color:var(--fg);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.review-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px}
+.review-q{font-size:0.82rem;color:var(--fg2);margin-bottom:6px;line-height:1.5}
+.review-your{font-size:0.86rem;color:var(--red);margin-bottom:4px}
+.review-correct{font-size:0.86rem;color:var(--green);margin-bottom:8px}
+.review-explain{font-size:0.8rem;color:var(--fg2);line-height:1.65;padding:10px;background:var(--bg2);border-radius:6px;border-left:3px solid var(--teal)}
+.cf-banner{background:var(--purple-bg);border:1px solid var(--purple);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:0.85rem;line-height:1.5}
+.cf-banner strong{color:var(--purple)}
+.action-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.carry-badge{background:var(--purple-bg);border:1px solid var(--purple);color:var(--purple);font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div style="color:var(--fg2);font-size:0.9rem;margin-top:4px">Initializing Pacemaker Rhythms Ward…</div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo">⚡ CRAT/CCT PREP</div>
+    <div class="exam-info">Week 9 · Quiz 1 · Pacemaker Rhythms<br>6 Patients · 36 Questions</div>
+  </header>
+  <div id="progressBar"><div id="progressFill"></div></div>
+
+  <div id="wardGrid">
+    <div class="ward-title">🫀 Pacemaker Rhythms Ward — W9Q1</div>
+    <div class="ward-sub">6 patients · Pacemaker recognition, malfunctions, programming concepts · [CRAT] [CCT] [BOTH]</div>
+    <div class="patient-grid" id="patientGrid"></div>
+    <button class="start-btn" onclick="startExam()">▶ Begin Assessment</button>
+  </div>
+
+  <div id="examView">
+    <div class="pt-header" id="ptHeader"></div>
+    <div class="hx-block" id="hxBlock"></div>
+    <div id="questionsBlock"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="btnPrev" onclick="prevPatient()">← Previous</button>
+      <span class="nav-counter" id="navCounter"></span>
+      <button class="nav-btn" id="btnNext" onclick="nextPatient()">Next →</button>
+      <button class="nav-btn primary" id="btnSubmit" onclick="submitExam()" style="display:none">Submit Exam</button>
+    </div>
+    <div class="ward-link-btn">
+      <button class="nav-btn" onclick="showWard()" style="font-size:0.8rem;margin-top:8px">🏥 Ward Overview</button>
+    </div>
+  </div>
+
+  <div id="resultsView">
+    <div class="results-header">
+      <div class="results-title">📊 Assessment Complete</div>
+      <div style="color:var(--fg2);font-size:0.9rem">W9Q1 · Pacemaker Rhythms Ward</div>
+    </div>
+    <div class="scores-grid" id="scoresGrid"></div>
+    <div id="cfBanner"></div>
+    <div class="review-section" id="reviewSection"></div>
+    <div class="action-row">
+      <button class="nav-btn primary" onclick="restartExam()">🔄 Restart Assessment</button>
+      <button class="nav-btn" onclick="showWard()">🏥 Ward Overview</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// SVG ECG STRIP GENERATORS
+// ═══════════════════════════════════════
+function svgWrap(path,w=700,h=80){
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="${w}" height="${h}" fill="#04070f"/>
+    <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#1a2a1a" stroke-width="1"/>
+    ${path}
+  </svg>`;
+}
+
+function genVVI(){
+  let p='';const mid=40,sp=90;
+  for(let i=0;i<7;i++){
+    const x=30+i*sp;
+    p+=`<line x1="${x}" y1="${mid-18}" x2="${x}" y2="${mid+8}" stroke="#f97316" stroke-width="2.5"/>`;
+    const q=x+2;
+    p+=`<polyline points="${q},${mid} ${q+4},${mid-24} ${q+10},${mid+22} ${q+16},${mid-10} ${q+22},${mid+6} ${q+30},${mid}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+    p+=`<polyline points="${q+30},${mid} ${q+36},${mid+14} ${q+46},${mid}" fill="none" stroke="#4f8ef7" stroke-width="1.5"/>`;
+  }
+  return svgWrap(p);
+}
+
+function genDDD(){
+  let p='';const mid=40,sp=95;
+  for(let i=0;i<6;i++){
+    const x=20+i*sp;
+    p+=`<line x1="${x}" y1="${mid-15}" x2="${x}" y2="${mid+5}" stroke="#a78bfa" stroke-width="2"/>`;
+    p+=`<polyline points="${x},${mid} ${x+8},${mid-10} ${x+16},${mid}" fill="none" stroke="#a78bfa" stroke-width="1.5"/>`;
+    const vx=x+22;
+    p+=`<line x1="${vx}" y1="${mid-18}" x2="${vx}" y2="${mid+8}" stroke="#f97316" stroke-width="2.5"/>`;
+    const q=vx+2;
+    p+=`<polyline points="${q},${mid} ${q+4},${mid-22} ${q+9},${mid+20} ${q+15},${mid-8} ${q+20},${mid+5} ${q+27},${mid}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+    p+=`<polyline points="${q+27},${mid} ${q+33},${mid+13} ${q+43},${mid}" fill="none" stroke="#4f8ef7" stroke-width="1.5"/>`;
+  }
+  return svgWrap(p);
+}
+
+function genFailCapture(){
+  let p='';const mid=40,sp=95;
+  const caps=[true,false,true,false,false,true,false];
+  for(let i=0;i<7;i++){
+    const x=20+i*sp;
+    p+=`<line x1="${x}" y1="${mid-20}" x2="${x}" y2="${mid+10}" stroke="#ef4444" stroke-width="2.5"/>`;
+    if(caps[i]){
+      const q=x+2;
+      p+=`<polyline points="${q},${mid} ${q+3},${mid-20} ${q+8},${mid+18} ${q+14},${mid-7} ${q+19},${mid+4} ${q+25},${mid}" fill="none" stroke="#4f8ef7" stroke-width="2"/>`;
+      p+=`<polyline points="${q+25},${mid} ${q+30},${mid+12} ${q+40},${mid}" fill="none" stroke="#4f8ef7" stroke-width="1.5"/>`;
+    }
+  }
+  return svgWrap(p);
+}
+
+function genFailSense(){
+  let p='';const mid=40;
+  const native=[60,180,300];
+  native.forEach(x=>{
+    p+=`<polyline points="${x-10},${mid} ${x-5},${mid-9} ${x},${mid}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+    p+=`<polyline points="${x},${mid} ${x+2},${mid-24} ${x+5},${mid+16} ${x+8},${mid-4} ${x+10},${mid}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+    p+=`<polyline points="${x+10},${mid} ${x+16},${mid+10} ${x+24},${mid}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`;
+  });
+  for(let i=0;i<8;i++){
+    const x=20+i*85;
+    p+=`<line x1="${x}" y1="${mid-16}" x2="${x}" y2="${mid+6}" stroke="#f59e0b" stroke-width="2"/>`;
+    const nearNative=native.some(nb=>Math.abs(nb-x)<30);
+    if(!nearNative){
+      const q=x+2;
+      p+=`<polyline points="${q},${mid} ${q+3},${mid-18} ${q+8},${mid+16} ${q+13},${mid-6} ${q+18},${mid+3} ${q+23},${mid}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`;
+    }
+  }
+  return svgWrap(p);
+}
+
+function genFailPace(){
+  let p='';const mid=40;
+  [80,240,400,560].forEach(x=>{
+    p+=`<polyline points="${x},${mid} ${x+3},${mid-20} ${x+9},${mid+17} ${x+15},${mid-6} ${x+20},${mid+3} ${x+27},${mid}" fill="none" stroke="#94a3b8" stroke-width="1.8"/>`;
+    p+=`<polyline points="${x+27},${mid} ${x+33},${mid+11} ${x+43},${mid}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+  });
+  [140,300,460,620].forEach(x=>{
+    p+=`<text x="${x}" y="${mid-24}" fill="#ef4444" font-size="10" text-anchor="middle" opacity="0.7">×</text>`;
+  });
+  return svgWrap(p);
+}
+
+function genPMT(){
+  let p='';const mid=40,sp=65;
+  for(let i=0;i<9;i++){
+    const x=15+i*sp;
+    const px=x-10;
+    if(px>5)p+=`<polyline points="${px},${mid} ${px+5},${mid+8}" fill="none" stroke="#a78bfa" stroke-width="1.2" opacity="0.7"/>`;
+    p+=`<line x1="${x}" y1="${mid-16}" x2="${x}" y2="${mid+7}" stroke="#f97316" stroke-width="2.5"/>`;
+    const q=x+2;
+    p+=`<polyline points="${q},${mid} ${q+3},${mid-19} ${q+8},${mid+17} ${q+13},${mid-7} ${q+17},${mid+3} ${q+22},${mid}" fill="none" stroke="#4f8ef7" stroke-width="1.8"/>`;
+    p+=`<polyline points="${q+22},${mid} ${q+27},${mid+11} ${q+35},${mid}" fill="none" stroke="#4f8ef7" stroke-width="1.3"/>`;
+  }
+  return svgWrap(p);
+}
+
+function genStrip(type){
+  switch(type){
+    case 'vvi':return genVVI();
+    case 'ddd':return genDDD();
+    case 'fail_cap':return genFailCapture();
+    case 'fail_sense':return genFailSense();
+    case 'fail_pace':return genFailPace();
+    case 'pmt':return genPMT();
+    default:return genVVI();
+  }
+}
+
+// ═══════════════════════════════════════
+// FISHER-YATES SHUFFLE
+// ═══════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════
+// CARRY-FORWARD POOL
+// Key distribution: CP1→a, CP2→b, CP3→c, CP4→d
+// ═══════════════════════════════════════
+const CARRY_POOL=[
+  {
+    qid:'W9Q1-CP1',qtype:'mcq',exam:'BOTH',topic:'Pacemaker-ERI-Detection',
+    stem:'A pacemaker-dependent patient\'s device check shows the magnetic rate has decreased from 100 bpm to 65 bpm. What does this finding indicate?',
+    opts:[
+      {id:'a',text:'Elective Replacement Indicator (ERI) — battery voltage declining, replacement needed within 1–3 months'},
+      {id:'b',text:'Normal device function — magnetic rate varies with activity level'},
+      {id:'c',text:'Failure to pace — the device is about to stop functioning completely'},
+      {id:'d',text:'Lead fracture causing reduced output to the magnet coil'}
+    ],
+    correct:'a',
+    explain:'ERI Detection via Magnetic Rate: When the pacemaker battery approaches depletion, the magnetic rate decreases from the beginning-of-life rate (~100 bpm) to the ERI alert rate (~65-85 bpm depending on manufacturer). This signals the clinician to schedule elective replacement within 1-3 months — the device still functions safely at ERI. Complete EOL/battery depletion causes no output, not just rate change.'
+  },
+  {
+    qid:'W9Q1-CP2',qtype:'mcq',exam:'CRAT',topic:'Transcutaneous-Pacing-Recognition',
+    stem:'During transcutaneous pacing at 80 mA, wide QRS complexes appear on the monitor after each pacing spike. What additional assessment is essential to confirm effective pacing?',
+    opts:[
+      {id:'a',text:'Increase the current to 120 mA to ensure capture'},
+      {id:'b',text:'Palpate a pulse or check pulse oximetry waveform — electrical capture does not guarantee mechanical capture (pulseless electrical activity possible)'},
+      {id:'c',text:'The wide QRS confirms mechanical capture — no further assessment needed'},
+      {id:'d',text:'Apply a magnet to verify the pacemaker is functioning'}
+    ],
+    correct:'b',
+    explain:'Electrical vs. Mechanical Capture: Electrical capture = pacing spikes followed by wide QRS complexes on the monitor. Mechanical capture = the ventricle actually contracts with adequate output. These are NOT the same. A patient can have electrical capture with PEA (pulseless electrical activity) — no pulse despite organized ECG. ALWAYS confirm mechanical capture by palpating a pulse (femoral artery preferred during TCP) or confirming SpO₂ waveform. This is a core CRAT competency.'
+  },
+  {
+    qid:'W9Q1-CP3',qtype:'mcq',exam:'CCT',topic:'Pacemaker-Pseudofusion',
+    stem:'A strip shows a pacing spike that falls exactly on the upstroke of a native QRS, with the resulting complex appearing slightly wider than either alone. What is this called?',
+    opts:[
+      {id:'a',text:'Failure to sense — pacemaker ignoring the native beat'},
+      {id:'b',text:'Failure to capture — pacing spike without effective depolarization'},
+      {id:'c',text:'Pseudofusion — pacing spike coincides with native depolarization; no change in myocardial activation'},
+      {id:'d',text:'Pacemaker-mediated tachycardia initiating'}
+    ],
+    correct:'c',
+    explain:'Pseudofusion Beat: Pacing spike fires at the same time the myocardium has already begun its native depolarization (spike on early QRS upstroke). The pacing output has NO effect on the QRS — the ventricle was already activating natively. The resulting complex morphology is a hybrid appearance (slightly wider) but represents only native depolarization. Pseudofusion is a normal finding and does NOT indicate malfunction. Distinguished from true fusion (spike slightly before QRS, hybrid morphology, QRS DOES have contribution from both).'
+  },
+  {
+    qid:'W9Q1-CP4',qtype:'mcq',exam:'BOTH',topic:'Pacemaker-Magnet-Response',
+    stem:'A patient with an ICD (implantable cardioverter-defibrillator) is about to have elective surgery using monopolar electrocautery. The anesthesiologist applies a magnet to the device. What effect does the magnet have on the ICD\'s shock function?',
+    opts:[
+      {id:'a',text:'Magnet suspends tachycardia detection and shock delivery only; pacing function is not converted to asynchronous mode (unlike with standard pacemakers)'},
+      {id:'b',text:'Magnet has no effect on ICD function — only affects standalone pacemakers'},
+      {id:'c',text:'Magnet permanently deactivates the ICD, requiring reprogramming'},
+      {id:'d',text:'Magnet immediately triggers a test shock to verify ICD function'}
+    ],
+    correct:'a',
+    explain:'ICD Magnet Response: Applying a magnet to an ICD suspends tachyarrhythmia detection and shock delivery (anti-tachycardia pacing + shocks) while the magnet is in place. Pacing function is NOT converted to asynchronous mode — this is a key distinction from standard pacemakers, where magnet application causes asynchronous pacing. Used perioperatively to prevent inappropriate shocks from electrocautery EMI. When magnet is removed, ICD resumes normal detection/therapy. CAUTION: Some ICDs (manufacturer-specific) can be permanently disabled by magnet — confirm device behavior with EP team. EP team involvement is required in surgical planning for all ICD patients.'
+  }
+];
+
+// ═══════════════════════════════════════
+// RAW PATIENT DATA
+// Key distribution per patient:
+// N: a,b,c,d,a,b | O: c,d,a,b,c,d | P: a,b,c,d,a,b | Q: c,d,a,b,c,d | R: a,b,c,d,a,b | S: c,d,a,b,c,d
+// ═══════════════════════════════════════
+const PATIENTS_RAW=[
+{
+  id:'NNNNN-N2',name:'Gerald Whitmore',age:'71M',
+  dx:'VVI Single-Chamber Pacing',stripType:'vvi',
+  color:'var(--teal)',
+  vitals:{hr:'70 (paced)',bp:'126/78',spo2:'97%',rr:'16'},
+  hx:`<strong>HPI:</strong> 71-year-old male presenting for routine pacemaker follow-up. Implanted 6 years ago for complete heart block. Currently reports no syncope, palpitations, or dyspnea. Device: single-chamber ventricular pacemaker (VVI), lower rate limit 60 bpm, sensing threshold 2.8 mV, output 5V/0.5ms.<br><br>
+<strong>PMH:</strong> Complete AV block (post-TAVI), HTN, type 2 DM, CKD stage 3.<br><br>
+<strong>Meds:</strong> Lisinopril, amlodipine, metformin.<br><br>
+<strong>Monitor finding:</strong> Regular rhythm at 70 bpm. Upright pacing artifact (spike) precedes each wide QRS. No discernible P waves in relationship to QRS. QRS duration 148ms with LBBB morphology.`,
+  questions:[
+    {qid:'W9Q1-N1',qtype:'mcq',exam:'BOTH',topic:'Paced-LBBB-Morphology',
+     stem:'The rhythm strip shows a pacing spike followed immediately by a wide QRS complex. The QRS has LBBB morphology. What is the most accurate interpretation of this finding?',
+     opts:[
+       {id:'a',text:'Normal ventricular-paced rhythm with RV apical lead placement'},
+       {id:'b',text:'Failure to capture — spike without mechanical contraction'},
+       {id:'c',text:'Failure to sense — intrinsic beats ignored'},
+       {id:'d',text:'Atrial pacing with aberrant conduction'}
+     ],
+     correct:'a',
+     explain:'RV apical pacing delivers current directly to the right ventricle, producing activation that spreads cell-to-cell (not via His-Purkinje) → wide QRS with LBBB morphology (left ventricle activated late). This is normal for single-chamber ventricular pacing. CRAT: recognize paced morphology. CCT: understand lead position/activation sequence.'},
+    {qid:'W9Q1-N2',qtype:'mcq',exam:'CRAT',topic:'NBG-Pacemaker-Code',
+     stem:'In VVI pacing mode, the letters describe pacemaker function. What do the three letters V-V-I represent?',
+     opts:[
+       {id:'a',text:'Chamber paced = Ventricle; Chamber sensed = Atrium; Response to sensing = Inhibit'},
+       {id:'b',text:'Chamber paced = Ventricle; Chamber sensed = Ventricle; Response to sensing = Inhibit'},
+       {id:'c',text:'Chamber paced = Ventricle; Chamber sensed = Ventricle; Response to sensing = Initiate'},
+       {id:'d',text:'Chamber paced = Ventricle; Chamber sensed = Ventricle; Response to sensing = Increase'}
+     ],
+     correct:'b',
+     explain:'The NBG/NASPE pacemaker code: Position 1 = chamber PACED (A, V, D), Position 2 = chamber SENSED (A, V, D, O), Position 3 = response to sensing (I=Inhibit, T=Trigger, D=Dual, O=None). VVI: paces ventricle, senses ventricle, inhibits if native beat sensed. Classic demand-mode pacing.'},
+    {qid:'W9Q1-N3',qtype:'mcq',exam:'BOTH',topic:'Rate-Responsive-Pacing',
+     stem:'Mr. Whitmore\'s pacemaker is programmed to 60 bpm lower rate limit. During monitoring, you observe regular paced beats at 70 bpm. What is the most likely explanation?',
+     opts:[
+       {id:'a',text:'Pacemaker is malfunctioning — rate should be fixed at 60 bpm'},
+       {id:'b',text:'Battery depletion causes rate acceleration'},
+       {id:'c',text:'Rate-responsive (VVIR) mode — sensor increasing rate with activity'},
+       {id:'d',text:'Pacemaker-mediated tachycardia is developing'}
+     ],
+     correct:'c',
+     explain:'Rate-responsive pacing (VVIR) uses sensors (piezoelectric accelerometer, minute ventilation, or temperature) to increase pacing rate during exertion — like a normal sinus node. The "R" in VVIR = rate-responsive. At 70 bpm (above 60 LRL), this patient likely has mild activity. Battery depletion classically causes rate DECREASE (magnetic rate), not increase.'},
+    {qid:'W9Q1-N4',qtype:'mcq',exam:'CRAT',topic:'Technician-Scope-Pacemaker',
+     stem:'As a cardiac monitor technician, you observe what appears to be a pacing artifact followed by a wide QRS. Your MOST important immediate action is:',
+     opts:[
+       {id:'a',text:'Independently increase the pacemaker output voltage via the programmer'},
+       {id:'b',text:'Apply a magnet to convert to asynchronous mode'},
+       {id:'c',text:'Administer atropine 1mg IV to increase rate'},
+       {id:'d',text:'Document the rhythm, verify patient symptoms, alert nurse/physician if patient is symptomatic'}
+     ],
+     correct:'d',
+     explain:'CRAT/CCT SCOPE: Technicians DOCUMENT and ALERT — never independently program pacemakers or administer medications. Proper action: document rhythm strip, note time, correlate with patient symptoms, notify nursing/physician. A magnet or drug administration is a medical/nursing intervention, not technician scope. This is a high-yield exam scenario.'},
+    {qid:'W9Q1-N5',qtype:'mcq',exam:'BOTH',topic:'Pacemaker-Syndrome-AV-Dyssynchrony',
+     stem:'VVI pacing has a known limitation called "pacemaker syndrome." Which finding on the rhythm strip is MOST consistent with pacemaker syndrome physiology?',
+     opts:[
+       {id:'a',text:'Absence of P waves coordinated with paced QRS (AV dyssynchrony)'},
+       {id:'b',text:'LBBB morphology of paced QRS complexes'},
+       {id:'c',text:'Rate variation between 60-70 bpm during monitoring'},
+       {id:'d',text:'Pacing spikes of uniform amplitude throughout'}
+     ],
+     correct:'a',
+     explain:'Pacemaker syndrome = AV dyssynchrony. In VVI pacing, ventricles fire without coordinated atrial kick. P waves may occur at any time — including during or after QRS (retrograde conduction possible). Loss of atrial contribution to cardiac output → fatigue, dyspnea, neck pulsations (cannon A waves), hypotension. Solution: upgrade to dual-chamber (DDD) pacing.'},
+    {qid:'W9Q1-N6',qtype:'mcq',exam:'CCT',topic:'Space-Medicine-Pacemaker-Threshold',
+     stem:'Space medicine and pacemakers: which of the following statements about pacemaker-dependent astronauts is BEST supported by current evidence?',
+     opts:[
+       {id:'a',text:'The effect of prolonged microgravity on pacing capture thresholds in humans is not yet firmly established — it remains an open area of active space medicine research'},
+       {id:'b',text:'Microgravity reliably and predictably increases pacing threshold by >30% in all device types, requiring mandatory pre-flight output doubling'},
+       {id:'c',text:'Cosmic radiation selectively destroys pacemaker lithium batteries within 72 hours of deep-space exposure'},
+       {id:'d',text:'Weightlessness has been proven to have no effect on cardiac electrophysiology in pacemaker-dependent patients'}
+     ],
+     correct:'a',
+     explain:'Space medicine and pacemakers: The specific effect of prolonged microgravity on capture thresholds in pacemaker-dependent humans is an active research question — data are limited because pacemaker-dependent individuals have historically been excluded from crewed spaceflight. What is established: (1) Cosmic radiation and solar particle events can damage pacemaker circuitry and cause resets; (2) Cephalad fluid shifts and autonomic deconditioning alter cardiovascular physiology broadly; (3) Pre-flight device evaluation and radiation risk assessment are required by NASA for any cardiac implant. The honest answer for CRAT/CCT purposes: the threshold question remains open. Clinicians and mission planners should follow current NASA/ESA guidance rather than assume a fixed magnitude of effect.'}
+  ]
+},
+{
+  id:'OOOOO-O2',name:'Beverly Stanton',age:'68F',
+  dx:'DDD Dual-Chamber Pacing',stripType:'ddd',
+  color:'var(--purple)',
+  vitals:{hr:'72 (paced)',bp:'134/82',spo2:'98%',rr:'14'},
+  hx:`<strong>HPI:</strong> 68-year-old female with sick sinus syndrome and chronotropic incompetence. DDD pacemaker implanted 3 years ago. Reports excellent exercise tolerance. Device: dual-chamber (DDD), lower rate limit 60, upper rate limit 130, AV delay 160ms, PVARP 300ms.<br><br>
+<strong>PMH:</strong> Sick sinus syndrome, paroxysmal AF (on anticoagulation), HTN, osteoporosis.<br><br>
+<strong>Meds:</strong> Apixaban, atenolol, amlodipine, alendronate.<br><br>
+<strong>Monitor finding:</strong> Two distinct pacing artifacts visible — first (atrial) followed by P wave deflection, then ventricular spike followed by wide QRS at regular 160ms AV delay. Rate 72 bpm.`,
+  questions:[
+    {qid:'W9Q1-O1',qtype:'mcq',exam:'BOTH',topic:'DDD-AP-VP-Mode',
+     stem:'The rhythm strip shows two sets of pacing artifacts per cycle. What does the first (smaller) spike represent, and what is the expected result?',
+     opts:[
+       {id:'a',text:'Electromagnetic interference artifact with no physiologic effect'},
+       {id:'b',text:'Backup ventricular spike in case of AV block'},
+       {id:'c',text:'Atrial spike causing atrial depolarization (P wave) and triggering AV sensing window'},
+       {id:'d',text:'Ventricular spike causing atrial depolarization via retrograde conduction'}
+     ],
+     correct:'c',
+     explain:'In DDD pacing: First spike = atrial output → atrial depolarization (P wave). The pacer then opens an AV delay window (programmed here at 160ms). If no native ventricular beat sensed in that window → ventricular spike fires. Two artifacts per cycle = fully A+V paced = "AP-VP" mode (atrial paced, ventricular paced). Classic DDD appearance.'},
+    {qid:'W9Q1-O2',qtype:'mcq',exam:'CRAT',topic:'DDD-Upper-Rate-Wenckebach',
+     stem:'Mrs. Stanton has a programmed upper rate limit of 130 bpm. During exercise monitoring, her sinus rate increases to 140 bpm. What pacemaker behavior do you expect?',
+     opts:[
+       {id:'a',text:'Pacemaker ignores upper rate limit — tracks all atrial activity including 140 bpm'},
+       {id:'b',text:'Device delivers shock for perceived rapid rhythm'},
+       {id:'c',text:'Pacemaker immediately switches to VVI mode at 130 bpm'},
+       {id:'d',text:'Pacemaker will show Wenckebach-like behavior: progressively longer AV delay then dropped V pace'}
+     ],
+     correct:'d',
+     explain:'Upper Rate Limit behavior: When atrial rate exceeds the URL, the pacemaker cannot track 1:1. It exhibits pacemaker Wenckebach: progressively prolongs AV delay until a ventricular output is dropped — analogous to Mobitz I. This prevents pacemaker-mediated tachycardia at the URL while maintaining AV synchrony as much as possible. Distinct from mode-switch behavior in AF.'},
+    {qid:'W9Q1-O3',qtype:'mcq',exam:'BOTH',topic:'DDD-Mode-Switch-AF',
+     stem:'During monitoring of Mrs. Stanton, her rhythm abruptly changes from DDD pacing to irregular rhythm with no visible P waves and irregular QRS complexes. The pacing artifacts disappear. What has most likely occurred?',
+     opts:[
+       {id:'a',text:'Mode switch from DDD to DDI or VVI due to detection of atrial tachyarrhythmia (AF)'},
+       {id:'b',text:'Battery depletion causing complete loss of pacing output'},
+       {id:'c',text:'Lead fracture causing simultaneous atrial and ventricular lead failure'},
+       {id:'d',text:'Failure to sense causing competitive pacing in both chambers'}
+     ],
+     correct:'a',
+     explain:'Mode Switch: DDD pacemakers automatically switch to a non-tracking mode (DDI, VVI, or VDIR) when they detect rapid atrial activity (e.g., AF) — prevents tracking AF at high ventricular rates. When AF terminates, the device resumes DDD mode. This is a normal, programmed safety response. Document the rhythm change, alert clinical team (new AF episode).'},
+    {qid:'W9Q1-O4',qtype:'mcq',exam:'CCT',topic:'PVARP-PMT-Prevention',
+     stem:'What is the significance of the PVARP (Post-Ventricular Atrial Refractory Period) in DDD pacing, specifically regarding pacemaker-mediated tachycardia?',
+     opts:[
+       {id:'a',text:'PVARP prevents atrial pacing from occurring too close to the prior ventricular beat'},
+       {id:'b',text:'PVARP is the period after ventricular pacing during which retrograde P waves are ignored — preventing PMT initiation'},
+       {id:'c',text:'PVARP defines the minimum rate at which the pacemaker will pace the ventricle'},
+       {id:'d',text:'PVARP is the interval between the two pacing spikes in DDD mode'}
+     ],
+     correct:'b',
+     explain:'PVARP (Post-Ventricular Atrial Refractory Period): After every ventricular event (paced or sensed), the atrial channel is refractory for the PVARP duration. If a retrograde P wave falls within PVARP → it is NOT sensed → cannot trigger a ventricular output → PMT cannot be initiated or sustained. Extending PVARP prevents PMT at the cost of reducing maximum tracking rate.'},
+    {qid:'W9Q1-O5',qtype:'mcq',exam:'CRAT',topic:'DDD-Normal-AP-VP',
+     stem:'In DDD mode, the AV delay is set to 160ms. You observe a rhythm where every atrial spike is followed by a ventricular spike exactly 160ms later. The QRS is wide at 148ms. What is the correct characterization?',
+     opts:[
+       {id:'a',text:'Failure to sense — intrinsic beats not detected'},
+       {id:'b',text:'1st-degree AV block superimposed on DDD pacing'},
+       {id:'c',text:'Normal DDD pacing with AP-VP (atrial paced, ventricular paced)'},
+       {id:'d',text:'Pacemaker-mediated tachycardia at 72 bpm'}
+     ],
+     correct:'c',
+     explain:'AP-VP (Atrial Paced - Ventricular Paced): Both chambers are paced because: (1) no native sinus activity sensed in atrium, AND (2) no native AV conduction within the 160ms AV delay window. Wide QRS from ventricular pacing is expected. This is completely normal DDD function for sick sinus syndrome with concurrent AV node disease. Rate 72 bpm = at LRL = appropriate.'},
+    {qid:'W9Q1-O6',qtype:'mcq',exam:'BOTH',topic:'Sensing-Threshold-vs-Capture-Threshold',
+     stem:'Mrs. Stanton\'s DDD pacemaker has a "sensing threshold" of 2.0 mV for the atrial channel. What does this parameter mean clinically?',
+     opts:[
+       {id:'a',text:'The minimum voltage output the pacemaker delivers to capture the atrium'},
+       {id:'b',text:'The maximum voltage that can be programmed for atrial pacing safety'},
+       {id:'c',text:'The threshold at which the pacemaker switches from DDD to VVI mode'},
+       {id:'d',text:'The minimum amplitude of intrinsic atrial signal that the pacemaker can detect (sense)'}
+     ],
+     correct:'d',
+     explain:'Sensing threshold = minimum intrinsic signal amplitude detectable by the pacemaker. If native P waves are <2.0 mV, the device may not sense them → undersensing → inappropriate pacing despite native activity. Capture threshold (output) is a separate parameter. Safety margin: set sensitivity at half the measured native signal amplitude. CRAT/CCT: know the difference between sensing (input) and capture (output).'}
+  ]
+},
+{
+  id:'PPPPP-P2',name:'Darnell Hughes',age:'59M',
+  dx:'Failure to Capture',stripType:'fail_cap',
+  color:'var(--red)',
+  vitals:{hr:'34',bp:'82/50',spo2:'88%',rr:'22'},
+  hx:`<strong>HPI:</strong> 59-year-old male with complete heart block and VVI pacemaker implanted 8 years ago. Presents via EMS with syncope, diaphoresis, and near-syncope ×3 today. BP 82/50, HR 34 bpm. Family reports he "collapsed and his color went grey."<br><br>
+<strong>PMH:</strong> Complete AV block (idiopathic), HTN, hyperlipidemia. Last pacemaker check 14 months ago — threshold 1.2V at 0.5ms, output 5V/0.5ms (4× safety margin at that time).<br><br>
+<strong>Meds:</strong> Metoprolol succinate, atorvastatin, aspirin.<br><br>
+<strong>Monitor finding:</strong> Pacing spikes at regular 70 bpm intervals. Some spikes followed by wide QRS, others followed by no deflection (flat line). Effective ventricular rate = 34 bpm.`,
+  questions:[
+    {qid:'W9Q1-P1',qtype:'mcq',exam:'BOTH',topic:'Failure-to-Capture-Recognition',
+     stem:'The monitor shows pacing spikes at 70 bpm, but only approximately half are followed by QRS complexes. The underlying rate is 34 bpm. What pacemaker malfunction does this represent?',
+     opts:[
+       {id:'a',text:'Failure to Capture — pacing output present but does not depolarize the myocardium'},
+       {id:'b',text:'Failure to Pace — pacemaker generates no output'},
+       {id:'c',text:'Failure to Sense — pacemaker ignores native beats'},
+       {id:'d',text:'Pacemaker-mediated tachycardia'}
+     ],
+     correct:'a',
+     explain:'Failure to Capture: Pacing SPIKES are present (output delivered) but NOT FOLLOWED by QRS complexes. The electrical stimulus fails to depolarize enough myocardium for propagation. Causes: elevated capture threshold (lead maturation, electrolyte disturbance, infarction, fibrosis at lead tip, drug effects), lead displacement, insulation breach, battery depletion, or programming error (output too low). Patient is severely bradycardic at 34 bpm = hemodynamically compromised.'},
+    {qid:'W9Q1-P2',qtype:'mcq',exam:'CRAT',topic:'Hemodynamic-Compromise-Technician-Role',
+     stem:'Mr. Hughes is hemodynamically unstable with BP 82/50 and HR 34. What is the IMMEDIATE priority intervention, and what is the technician\'s role?',
+     opts:[
+       {id:'a',text:'Technician should immediately increase pacemaker output via the programmer'},
+       {id:'b',text:'Alert the clinical team immediately; prepare transcutaneous pacing pads if available; document the rhythm; support as directed'},
+       {id:'c',text:'Administer atropine 1mg IV to restore AV conduction'},
+       {id:'d',text:'Apply defibrillator pads and prepare for cardioversion at 100J'}
+     ],
+     correct:'b',
+     explain:'Hemodynamic compromise from failure to capture = EMERGENCY. Technician role: (1) Immediately alert nurse/physician/rapid response, (2) Continuously document rhythm, (3) Support clinical team (apply transcutaneous pacing pads if ordered/protocol-driven), (4) Do NOT independently program device or administer medications. Medical team will: consider transcutaneous pacing bridge → EP consultation → device reprogramming/lead repositioning.'},
+    {qid:'W9Q1-P3',qtype:'mcq',exam:'BOTH',topic:'Exit-Block-Late-Failure-Capture',
+     stem:'Which of the following is the MOST common cause of late (years post-implant) failure to capture in a pacemaker-dependent patient?',
+     opts:[
+       {id:'a',text:'Battery depletion reducing output voltage below capture threshold'},
+       {id:'b',text:'Lead fracture visible as intermittent spikes'},
+       {id:'c',text:'Exit block from fibrosis at lead-myocardium interface elevating capture threshold'},
+       {id:'d',text:'Electromagnetic interference from hospital equipment'}
+     ],
+     correct:'c',
+     explain:'Exit block (chronic threshold elevation): Fibrosis develops at the lead-tip/myocardium interface over years → capture threshold rises from initial ~0.5-1.0V to potentially >5V → exceeds programmed output → failure to capture. This is the most common late cause. Distinguished from lead fracture (which causes intermittent/no spikes, not spikes without capture). Active-fixation leads and steroid-eluting leads reduce exit block. Battery depletion is also a cause but presents differently (rate change first).'},
+    {qid:'W9Q1-P4',qtype:'mcq',exam:'CCT',topic:'Electrolytes-Pacing-Threshold',
+     stem:'Mr. Hughes\' electrolytes return: Na 136, K 6.8 mEq/L (high), Mg 0.7 mEq/L (low). How do these values contribute to failure to capture?',
+     opts:[
+       {id:'a',text:'Hyperkalemia decreases capture threshold, making it easier to pace; hypomagnesemia has no effect on pacing'},
+       {id:'b',text:'Neither value is clinically significant for pacemaker function'},
+       {id:'c',text:'Hypokalemia (not hyperkalemia) is the electrolyte most associated with pacing failure'},
+       {id:'d',text:'Hyperkalemia increases myocardial resting membrane potential, raising capture threshold; hypomagnesemia reduces myocardial stability'}
+     ],
+     correct:'d',
+     explain:'Electrolyte effects on pacing threshold: HYPERKALEMIA → raises resting membrane potential toward threshold → paradoxically ELEVATES capture threshold (more voltage needed) → failure to capture. Severe hyperkalemia (K>7) can abolish pacemaker capture. HYPOMAGNESEMIA → myocardial instability, increased threshold. KEY IONS: Hyperkalemia = most common electrolyte cause of failure to capture. Hyperkalemia also causes peaked T waves, wide QRS — look for both on ECG.'},
+    {qid:'W9Q1-P5',qtype:'mcq',exam:'CRAT',topic:'Combined-Failure-Capture-Sense',
+     stem:'You observe on the monitor that pacing spikes occur at EXACTLY 70 bpm regardless of Mr. Hughes\' attempts to generate a native rhythm. No native QRS is visible between spikes. What additional malfunction might also be present?',
+     opts:[
+       {id:'a',text:'Failure to Sense — pacemaker not detecting native activity (possible, but underlying rhythm is too slow to tell)'},
+       {id:'b',text:'Pacemaker-mediated tachycardia is simultaneously present'},
+       {id:'c',text:'Failure to Pace — pacing spikes are not being generated'},
+       {id:'d',text:'Upper rate limit behavior'}
+     ],
+     correct:'a',
+     explain:'Combined malfunction: When a patient with failure to capture fires at a fixed rate without being inhibited by any native QRS, failure to sense may ALSO be present (or the native rate is slower than the paced rate so no inhibition occurs). With underlying HR of 34 bpm and pacing at 70 bpm, the pacemaker should be inhibiting when native QRS occurs — if it fires through native beats, undersensing is concurrent. Document precisely: spike timing relative to native beats confirms sensing status.'},
+    {qid:'W9Q1-P6',qtype:'mcq',exam:'BOTH',topic:'Transcutaneous-Pacing-Pad-Placement',
+     stem:'The clinical team asks you to place transcutaneous pacing pads per protocol while they are called. When applying pads for transcutaneous pacing, what is the CORRECT pad placement?',
+     opts:[
+       {id:'a',text:'Both pads on anterior chest — right upper sternal border and left lower rib'},
+       {id:'b',text:'Anterior-posterior: anterior pad over left precordium (apex), posterior pad below left scapula'},
+       {id:'c',text:'Defibrillation position: anterior right shoulder and posterior right back'},
+       {id:'d',text:'Both pads on the left lateral chest wall'}
+     ],
+     correct:'b',
+     explain:'Transcutaneous pacing pad placement: Anterior = left precordium (apex/V5-6 position). Posterior = below left scapula / left paraspinal. Anterior-posterior placement maximizes current across the myocardium. This is the same as anterolateral defibrillation but with posterior pad. Some protocols use anterolateral (apex + right infraclavicular) — also acceptable. Know both positions. High current (60-120mA) required → painful in conscious patients → procedural sedation if time allows.'}
+  ]
+},
+{
+  id:'QQQQQ-Q2',name:'Iris Chen',age:'76F',
+  dx:'Failure to Sense (Undersensing)',stripType:'fail_sense',
+  color:'var(--orange)',
+  vitals:{hr:'75 (mixed)',bp:'138/86',spo2:'97%',rr:'15'},
+  hx:`<strong>HPI:</strong> 76-year-old female with sick sinus syndrome and VVI pacemaker (implanted 5 years ago, LRL 70 bpm). Referred for palpitations described as "skipped beats and double beats." Hemodynamically stable. Device interrogation shows sensing threshold set at 2.0 mV, but current native R-wave amplitude measures 1.4 mV.<br><br>
+<strong>PMH:</strong> Sick sinus syndrome, type 2 DM, mild cognitive impairment.<br><br>
+<strong>Monitor finding:</strong> Native sinus beats at 60-65 bpm. Pacing spikes visible at regular 70 bpm intervals that DO NOT respect native QRS complexes — spikes fall ON and after native QRS complexes (competitive pacing). Most spikes followed by wide paced QRS.`,
+  questions:[
+    {qid:'W9Q1-Q1',qtype:'mcq',exam:'BOTH',topic:'Undersensing-Competitive-Pacing',
+     stem:'The monitor shows pacing spikes occurring on top of native QRS complexes. The patient\'s native rate is 65 bpm but the pacer fires at 70 bpm regardless. What malfunction does this represent?',
+     opts:[
+       {id:'a',text:'Failure to Capture — spikes present without QRS'},
+       {id:'b',text:'Failure to Pace — pacemaker battery depletion'},
+       {id:'c',text:'Failure to Sense (Undersensing) — pacemaker not detecting native beats, fires competitively'},
+       {id:'d',text:'Pacemaker-mediated tachycardia'}
+     ],
+     correct:'c',
+     explain:'Failure to Sense (Undersensing): The pacemaker does NOT detect native QRS complexes → not inhibited → fires at its programmed rate regardless of native activity = competitive pacing. Here, native R waves are 1.4 mV but sensing threshold is set to 2.0 mV (too insensitive) → native signals below threshold → undersensing. Result: spikes land during native QRS or T waves. DANGER: spike on T wave → R-on-T phenomenon → potential VF initiation.'},
+    {qid:'W9Q1-Q2',qtype:'mcq',exam:'CRAT',topic:'R-on-T-VF-Risk',
+     stem:'A pacing spike falls on the T wave of a native QRS complex (R-on-T phenomenon). What is the primary danger of this event?',
+     opts:[
+       {id:'a',text:'The spike simply fails to capture — no rhythm disturbance'},
+       {id:'b',text:'T-wave stimulation causes accelerated junctional rhythm'},
+       {id:'c',text:'The pacemaker automatically switches to asynchronous mode to prevent recurrence'},
+       {id:'d',text:'R-on-T can initiate ventricular fibrillation if the spike delivers current during the vulnerable period'}
+     ],
+     correct:'d',
+     explain:'R-on-T phenomenon: Ventricular myocardium is heterogeneously repolarizing during the T wave — the "vulnerable period" of cardiac cycle (corresponds to relative refractory period). Electrical stimulation during this window can trigger re-entrant VF. Historically demonstrated in asynchronous (AOO/VOO) pacing studies. Modern demand pacemakers (VVI/DDD) are designed to SENSE and INHIBIT to avoid this — undersensing destroys this safety mechanism. Failure to sense is a potentially lethal malfunction.'},
+    {qid:'W9Q1-Q3',qtype:'mcq',exam:'CCT',topic:'Sensing-Threshold-Correction',
+     stem:'What is the technical correction for Mrs. Chen\'s undersensing problem (native R waves 1.4 mV, sensing threshold set at 2.0 mV)?',
+     opts:[
+       {id:'a',text:'Decrease the sensing threshold (increase sensitivity) to below 1.4 mV — e.g., set to 0.5-1.0 mV'},
+       {id:'b',text:'Increase the output voltage to improve signal detection'},
+       {id:'c',text:'Increase the sensing threshold above 2.0 mV to prevent T-wave oversensing'},
+       {id:'d',text:'Switch the pacemaker from VVI to VOO (asynchronous) mode'}
+     ],
+     correct:'a',
+     explain:'Sensing threshold correction: Native R wave = 1.4 mV. Sensing threshold set at 2.0 mV → pacemaker only detects signals >2.0 mV → misses 1.4 mV native beats = undersensing. FIX: DECREASE the sensing threshold (increase sensitivity) to below the native R-wave amplitude — typically 50% of measured amplitude as safety margin → set to ~0.7 mV. Lower threshold number = MORE sensitive. Opposite would cause oversensing (sensing T waves or noise). VOO mode eliminates sensing entirely — worsens R-on-T risk.'},
+    {qid:'W9Q1-Q4',qtype:'mcq',exam:'CRAT',topic:'Physiologic-Refractory-Failure-Capture',
+     stem:'You notice on the monitor that after the pacemaker fires ON a native QRS, a wide paced QRS does NOT follow. What explains this?',
+     opts:[
+       {id:'a',text:'The pacemaker has detected its own output and self-inhibits'},
+       {id:'b',text:'The myocardium is refractory from the native depolarization — physiologic failure to capture'},
+       {id:'c',text:'The battery voltage has dropped below the capture threshold'},
+       {id:'d',text:'The pacing spike triggered the QRS but the QRS was hidden in the native deflection'}
+     ],
+     correct:'b',
+     explain:'Physiologic (absolute refractory) failure to capture: When the pacemaker fires during or immediately after a native QRS, the myocardium is in its absolute refractory period — depolarized and cannot respond to ANY stimulus regardless of voltage. This is NOT a device malfunction — it is normal physiology. The absence of a paced QRS when a spike falls on/in a native QRS does not indicate failure to capture — it indicates appropriate refractoriness. Only spikes in diastole (between beats) should capture.'},
+    {qid:'W9Q1-Q5',qtype:'mcq',exam:'BOTH',topic:'Oversensing-Pacemaker',
+     stem:'In contrast to undersensing, what is OVERSENSING, and what rhythm problem does it produce on the monitor?',
+     opts:[
+       {id:'a',text:'Oversensing = pacemaker fires faster than programmed rate → inappropriate tachycardia'},
+       {id:'b',text:'Oversensing = pacemaker captures the atrium instead of the ventricle → retrograde P waves'},
+       {id:'c',text:'Oversensing = pacemaker detects signals it should ignore (T waves, myopotentials, EMI) → inappropriate inhibition → pauses or bradycardia'},
+       {id:'d',text:'Oversensing = battery current drains faster than expected → early replacement needed'}
+     ],
+     correct:'c',
+     explain:'Oversensing: Pacemaker detects signals it should IGNORE — T waves (T-wave oversensing), far-field R waves (atrial channel sensing ventricular depolarization), myopotentials (muscle artifacts from diaphragm or pectoralis), electromagnetic interference (cautery, MRI). Result: device "sees" these false signals → interprets as native beats → INHIBITS pacing output → pauses, bradycardia, syncope. Treatment: increase sensing threshold (reduce sensitivity) to filter out unwanted signals.'},
+    {qid:'W9Q1-Q6',qtype:'mcq',exam:'CRAT',topic:'Electrocautery-Pacemaker-Precautions',
+     stem:'Mrs. Chen is taken for a surgical procedure requiring monopolar electrocautery. The surgical team asks what precautions are needed for her pacemaker. What is the CORRECT response?',
+     opts:[
+       {id:'a',text:'No precautions needed — modern pacemakers are immune to electrocautery'},
+       {id:'b',text:'The pacemaker must be surgically removed before any procedure using electrocautery'},
+       {id:'c',text:'Switch the pacemaker to VOO mode immediately using the programmer in the OR'},
+       {id:'d',text:'Ensure grounding pad is placed far from the pacemaker; notify EP/cardiology; have external pacer/defibrillator available; monitor continuously'}
+     ],
+     correct:'d',
+     explain:'Electrocautery and pacemakers: Monopolar electrocautery generates EMI that can cause: (1) oversensing → inhibition → bradycardia/asystole in pacemaker-dependent patients, OR (2) inappropriate mode changes, (3) in rare cases: device damage or inappropriate shock (ICD). Precautions: grounding pad placed distant from device (inferior extremity preferred), use bipolar cautery when possible, have external pacing/defibrillation available, EP/device team notification, continuous monitoring. Programming to asynchronous (VOO) mode may be performed by qualified EP team — not independently by technicians.'}
+  ]
+},
+{
+  id:'RRRRR-R2',name:'Thomas Okafor',age:'82M',
+  dx:'Failure to Pace (No Output)',stripType:'fail_pace',
+  color:'var(--red)',
+  vitals:{hr:'28',bp:'68/40',spo2:'84%',rr:'28'},
+  hx:`<strong>HPI:</strong> 82-year-old pacemaker-dependent male with complete AV block. Family activated EMS after finding patient unresponsive on floor. BP 68/40, HR 28, SpO₂ 84% on 15L NRB. No pacing spikes visible on monitor despite known VVI pacemaker (implanted 11 years ago).<br><br>
+<strong>PMH:</strong> Complete AV block, prior anteroseptal MI (2015), ischemic cardiomyopathy (EF 25%), CKD stage 4.<br><br>
+<strong>Meds:</strong> Sacubitril/valsartan, carvedilol, furosemide, spironolactone, apixaban.<br><br>
+<strong>Monitor finding:</strong> No visible pacing spikes. Slow wide complex escape rhythm at 28 bpm (idioventricular). Absent P waves. QRS 160ms. T-wave alternans visible.`,
+  questions:[
+    {qid:'W9Q1-R1',qtype:'mcq',exam:'BOTH',topic:'Failure-to-Pace-Recognition',
+     stem:'Mr. Okafor has a known pacemaker but no pacing spikes are visible. He has a slow escape rhythm at 28 bpm. What pacemaker malfunction is present?',
+     opts:[
+       {id:'a',text:'Failure to Pace — pacemaker generates NO output (no spikes visible)'},
+       {id:'b',text:'Failure to Capture — spikes present but not followed by QRS'},
+       {id:'c',text:'Failure to Sense — competitive pacing present'},
+       {id:'d',text:'Normal pacemaker function — escape rhythm means pacemaker not needed'}
+     ],
+     correct:'a',
+     explain:'Failure to Pace (No Output): Pacemaker generates NO electrical output → no spikes on monitor → patient dependent on slow escape rhythm. Causes: battery end-of-life (ERI/EOL), complete lead fracture or disconnection, programming error (rate below escape rate), circuit failure, or magnet application held too long (some devices reset). Distinguished from failure to capture (spikes WITHOUT QRS) and failure to sense (spikes WITH inappropriate timing). Patient survival depends on escape rhythm — 28 bpm idioventricular = extremely unstable.'},
+    {qid:'W9Q1-R2',qtype:'mcq',exam:'CRAT',topic:'Battery-EOL-Late-Failure-Pace',
+     stem:'Mr. Okafor\'s pacemaker was implanted 11 years ago. What is the MOST likely cause of his failure to pace at this stage?',
+     opts:[
+       {id:'a',text:'Exit block from lead fibrosis'},
+       {id:'b',text:'Battery end-of-life (EOL) — lithium-iodide battery depleted after ~8-15 year lifespan'},
+       {id:'c',text:'Undersensing causing inappropriate inhibition'},
+       {id:'d',text:'Hyperkalemia elevating capture threshold above output'}
+     ],
+     correct:'b',
+     explain:'Battery end-of-life (EOL): Pacemaker batteries (lithium-iodide) last approximately 7-15 years depending on lead impedance, programmed output, and pacing percentage. At EOL, voltage drops below operating threshold → device ceases to function. Warning signs: Elective Replacement Indicator (ERI) — device switches to simpler mode (VVI) with rate decrease (magnetic rate). Complete EOL = no output. 11 years is well within EOL range. Lead fracture is also possible at this age. This patient needed annual device checks.'},
+    {qid:'W9Q1-R3',qtype:'mcq',exam:'BOTH',topic:'ERI-vs-EOL-Battery-Status',
+     stem:'What is the difference between the Elective Replacement Indicator (ERI) and End of Life (EOL) in pacemaker battery status?',
+     opts:[
+       {id:'a',text:'ERI = no pacing function; EOL = reduced pacing function'},
+       {id:'b',text:'ERI and EOL are synonymous terms used interchangeably'},
+       {id:'c',text:'ERI = warning indicator that replacement needed within weeks-months — device still functional; EOL = battery completely depleted, device may cease functioning'},
+       {id:'d',text:'ERI applies to ICDs only; EOL applies to pacemakers only'}
+     ],
+     correct:'c',
+     explain:'Battery status milestones: (1) Beginning of Life (BOL) — full voltage, optimal function. (2) Elective Replacement Indicator (ERI) = battery voltage declined to alert level → device mode simplifies (DDD → VVI, rate may change to 65 bpm) → replacement recommended within 1-3 months (device still functions safely). (3) End of Life (EOL) = critically low voltage → unpredictable function or no output → emergency replacement. Regular device checks (every 3-12 months) exist specifically to detect ERI before EOL. Missing checks = preventable crisis.'},
+    {qid:'W9Q1-R4',qtype:'mcq',exam:'CRAT',topic:'Magnet-Pacemaker-Asynchronous',
+     stem:'The clinical team applies an external magnet to Mr. Okafor\'s pacemaker. After several seconds, pacing spikes appear and begin capturing the ventricle. What effect has the magnet produced?',
+     opts:[
+       {id:'a',text:'The magnet increased battery voltage to restore normal function'},
+       {id:'b',text:'The magnet reset the sensing threshold to allow capture'},
+       {id:'c',text:'The magnet discharged the remaining battery charge in a single burst'},
+       {id:'d',text:'The magnet converted the device to asynchronous (VOO) pacing mode — bypassing sensing and firing at the magnetic rate'}
+     ],
+     correct:'d',
+     explain:'Magnet application: Most pacemakers respond to a magnet by switching to asynchronous mode (VOO/AOO/DOO) at the "magnetic rate" — typically 85-100 bpm for a full battery, decreasing at ERI (some devices: 65 bpm). Asynchronous mode fires at fixed rate regardless of native activity — useful to override oversensing-related inhibition OR to test battery status (rate indicates charge level). Does NOT repair battery, sensing, or lead problems. If magnet restores pacing → suggests the problem was oversensing (inhibiting). If magnet still produces no output → confirms ERI/EOL or complete circuit failure.'},
+    {qid:'W9Q1-R5',qtype:'mcq',exam:'BOTH',topic:'T-Wave-Alternans-VF-Risk',
+     stem:'Mr. Okafor\'s escape rhythm shows T-wave alternans — alternating T-wave amplitude beat-to-beat. This ECG finding is associated with which serious condition?',
+     opts:[
+       {id:'a',text:'Increased risk of ventricular fibrillation and sudden cardiac death — marker of myocardial instability'},
+       {id:'b',text:'Atrial fibrillation with variable conduction'},
+       {id:'c',text:'Pacemaker pseudofusion — partial capture causing T-wave variation'},
+       {id:'d',text:'Hyperkalemia causing T-wave changes'}
+     ],
+     correct:'a',
+     explain:'T-wave alternans (TWA): Alternating T-wave amplitude or polarity on a beat-to-beat basis. Electrical marker of myocardial heterogeneity and instability — particularly prominent in ischemic cardiomyopathy, electrolyte disturbances, bradycardia, and long QT. Associated with increased risk of spontaneous VF and sudden cardiac death. Mr. Okafor has EF 25% + bradycardia (28 bpm) + TWA = extremely high VF risk. This is an emergency requiring immediate intervention.'},
+    {qid:'W9Q1-R6',qtype:'mcq',exam:'CRAT',topic:'Emergency-Priority-Pacemaker-Failure',
+     stem:'As a cardiac monitor technician, you identify failure to pace in a pacemaker-dependent patient with hemodynamic compromise. Place the following actions in correct priority order: (1) Document rhythm strip, (2) Alert nurse/rapid response, (3) Apply transcutaneous pacing pads per protocol, (4) Continue monitoring',
+     opts:[
+       {id:'a',text:'1 → 2 → 3 → 4'},
+       {id:'b',text:'2 → 1 → 3 → 4'},
+       {id:'c',text:'3 → 2 → 1 → 4'},
+       {id:'d',text:'2 → 3 → 1 → 4'}
+     ],
+     correct:'b',
+     explain:'Correct priority in pacemaker emergency: (1) ALERT nurse/rapid response/physician FIRST — clinical team must be activated immediately in hemodynamic compromise. (2) Document rhythm — concurrent with or immediately after alerting (a 10-second strip is diagnostic gold). (3) Prepare transcutaneous pacing pads per protocol as directed. (4) Continue monitoring throughout. The alert comes FIRST because saving the patient depends on clinical intervention that only the clinical team can initiate — technician alerts and supports, never independently manages the emergency.'}
+  ]
+},
+{
+  id:'SSSSS-S2',name:'Pauline Vasser',age:'65F',
+  dx:'Pacemaker-Mediated Tachycardia (PMT)',stripType:'pmt',
+  color:'var(--green)',
+  vitals:{hr:'130 (paced)',bp:'102/68',spo2:'94%',rr:'19'},
+  hx:`<strong>HPI:</strong> 65-year-old female with DDD pacemaker for sick sinus syndrome. Sudden onset palpitations, lightheadedness, and mild dyspnea. HR 130 bpm on monitor. Prior to this event, patient had a PVC (premature ventricular contraction). Device: DDD, URL = 130, AV delay 160ms, PVARP 250ms.<br><br>
+<strong>PMH:</strong> Sick sinus syndrome, diastolic heart failure, paroxysmal AF.<br><br>
+<strong>Meds:</strong> Metoprolol, furosemide, apixaban, digoxin.<br><br>
+<strong>Monitor finding:</strong> Regular paced rhythm at EXACTLY 130 bpm (device's upper rate limit). Regular ventricular spikes visible. Subtle retrograde P wave visible in ST segment approximately 180ms after QRS. Rhythm is perfectly regular at exactly the programmed upper rate limit.`,
+  questions:[
+    {qid:'W9Q1-S1',qtype:'mcq',exam:'BOTH',topic:'PMT-Recognition',
+     stem:'Mrs. Vasser\'s rhythm is paced at exactly her programmed upper rate limit of 130 bpm. The rhythm started after a PVC. Retrograde P waves are visible after each paced QRS. What is the diagnosis?',
+     opts:[
+       {id:'a',text:'Atrial flutter being tracked by the pacemaker at 2:1 conduction'},
+       {id:'b',text:'Failure to sense — pacemaker not detecting sinus P waves'},
+       {id:'c',text:'Pacemaker-Mediated Tachycardia (PMT) — endless loop tachycardia from retrograde P wave tracking'},
+       {id:'d',text:'Appropriate sinus tachycardia tracked at upper rate limit'}
+     ],
+     correct:'c',
+     explain:'PMT (Pacemaker-Mediated Tachycardia / Endless Loop Tachycardia): (1) PVC → ventricular depolarization → retrograde VA conduction → retrograde P wave in atrium. (2) Retrograde P wave falls OUTSIDE PVARP → sensed by atrial channel → pacemaker interprets as native atrial activity → triggers ventricular output (AV delay) → paced QRS → another retrograde P wave → loop continues. Rate = programmed URL (130 bpm). Key clue: perfectly regular rate = EXACTLY the upper rate limit. Initiated by PVC or premature atrial beat with intact VA conduction.'},
+    {qid:'W9Q1-S2',qtype:'mcq',exam:'CCT',topic:'PMT-Termination-Magnet',
+     stem:'What is the IMMEDIATE non-invasive intervention to terminate PMT?',
+     opts:[
+       {id:'a',text:'Cardiovert with 50J synchronized shock'},
+       {id:'b',text:'Administer adenosine 6mg IV — terminates atrial pacing component'},
+       {id:'c',text:'Increase the AV delay to 300ms to prevent retrograde P-wave sensing'},
+       {id:'d',text:'Apply a magnet — converts to asynchronous mode, eliminates sensing, breaks the re-entrant loop'}
+     ],
+     correct:'d',
+     explain:'PMT termination: MAGNET application → converts DDD to DOO (asynchronous) → eliminates atrial sensing → retrograde P waves no longer detected → loop broken → PMT terminates. This is the bedside intervention. After magnet removal, device resumes DDD. Definitive solution: extend PVARP (so retrograde P falls within refractory period → not sensed → loop cannot initiate). Some devices have automatic PMT detection algorithms. Adenosine blocks AV node conduction but does NOT stop retrograde VA conduction via the paced circuit.'},
+    {qid:'W9Q1-S3',qtype:'mcq',exam:'CRAT',topic:'PVARP-Extension-PMT-Prevention',
+     stem:'Which pacemaker programming parameter, when EXTENDED, prevents PMT from initiating?',
+     opts:[
+       {id:'a',text:'PVARP (Post-Ventricular Atrial Refractory Period) — retrograde P falls within PVARP, not sensed, loop cannot start'},
+       {id:'b',text:'AV delay — shortening prevents retrograde P sensing'},
+       {id:'c',text:'Upper rate limit — increasing to 160 bpm prevents lock-in'},
+       {id:'d',text:'Lower rate limit — increasing to 80 bpm prevents PVC initiation'}
+     ],
+     correct:'a',
+     explain:'PVARP extension prevents PMT: If PVARP is extended (e.g., from 250ms to 350ms), retrograde P waves (which occur ~200-300ms after ventricular depolarization) will fall WITHIN the PVARP → atrial channel refractory → retrograde P not sensed → pacemaker not triggered → no endless loop possible. Trade-off: longer PVARP reduces maximum tracking rate. Automatic PVARP extension after PVC detection (device feature) — many modern devices do this automatically for one beat after each PVC.'},
+    {qid:'W9Q1-S4',qtype:'mcq',exam:'BOTH',topic:'PMT-Hemodynamic-Effects',
+     stem:'PMT is running at 130 bpm. Mrs. Vasser\'s BP is 102/68. What hemodynamic consequence does PMT produce at this rate?',
+     opts:[
+       {id:'a',text:'No hemodynamic effect — paced rhythm maintains normal cardiac output'},
+       {id:'b',text:'Hemodynamic compromise from: loss of AV synchrony, reduced diastolic filling time, increased myocardial oxygen demand at high rate'},
+       {id:'c',text:'Hypotension is exclusively from digoxin toxicity, not PMT itself'},
+       {id:'d',text:'PMT at 130 bpm improves cardiac output via Frank-Starling mechanism'}
+     ],
+     correct:'b',
+     explain:'PMT hemodynamics: (1) AV dyssynchrony — retrograde P waves during ventricular systole → atria contract against closed AV valves → cannon A waves, reduced CO. (2) Tachycardia at 130 bpm → reduced diastolic filling time → reduced stroke volume (critical in diastolic heart failure like Mrs. Vasser). (3) Increased myocardial O₂ demand. (4) If sustained: tachycardia-induced cardiomyopathy risk. BP 102/68 reflects hemodynamic compromise — not immediately life-threatening but requires prompt treatment.'},
+    {qid:'W9Q1-S5',qtype:'mcq',exam:'CRAT',topic:'PMT-vs-Sinus-Tachycardia-Tracking',
+     stem:'Which of the following rhythm characteristics DISTINGUISHES PMT from true sinus tachycardia being tracked by the pacemaker?',
+     opts:[
+       {id:'a',text:'PMT: irregular paced rate; sinus tachycardia: regular paced rate'},
+       {id:'b',text:'PMT: narrow QRS; sinus tachycardia: wide paced QRS'},
+       {id:'c',text:'PMT: perfectly regular paced rate = EXACTLY the programmed upper rate limit; sinus tachycardia tracking: rate varies with native P wave rate below URL'},
+       {id:'d',text:'PMT: visible P waves before each QRS; sinus tachycardia: retrograde P waves after QRS'}
+     ],
+     correct:'c',
+     explain:'Key distinction: (1) PMT locks at EXACTLY the upper rate limit — the device cannot track faster, so it runs at exactly its ceiling (130 bpm here). The rate is perfectly constant. (2) Appropriate sinus tachycardia tracking: Rate varies proportionally with native sinus rate — if sinus is at 100 bpm, paced rate = 100 bpm. Rate fluctuates with exercise/respiration/anxiety. (3) Retrograde P waves (PMT) fall AFTER QRS in ST segment; native P waves (sinus tracking) precede QRS. These two distinctions differentiate PMT from appropriate tracking.'},
+    {qid:'W9Q1-S6',qtype:'mcq',exam:'BOTH',topic:'Mode-Switch-Documentation',
+     stem:'Mrs. Vasser\'s paroxysmal AF begins during the monitoring shift. Her DDD pacemaker switches to VVI mode (mode switch). Now the monitor shows an irregular ventricular rhythm. How should this be documented?',
+     opts:[
+       {id:'a',text:'Document as pacemaker malfunction — DDD should not switch modes'},
+       {id:'b',text:'Document as new-onset AF with complete pacemaker failure'},
+       {id:'c',text:'No documentation needed — mode switch is an automatic process requiring no notation'},
+       {id:'d',text:'Document as normal mode switch response: "Irregular paced rhythm — DDD pacemaker in mode switch (VVI) due to atrial tachyarrhythmia (AF). Rate [X] bpm. Physician notified."'}
+     ],
+     correct:'d',
+     explain:'Mode switch documentation: Accurate, complete documentation is a core CRAT competency. Mode switch from DDD to VVI during AF is a NORMAL, EXPECTED device response — not a malfunction. Document: (1) Rhythm description (irregular paced rhythm), (2) Context (mode switch due to AF detection), (3) Clinical status of patient, (4) Notification of nursing/physician. When AF terminates → device resumes DDD → document that transition too. Documentation trail is critical for device troubleshooting and clinical decisions.'}
+  
+,
+  {qid:'W9Q1-HS1',qtype:'mcq',exam:'CCT',topic:'Holter-Indications',
+   stem:'Which CCT-level clinical decision BEST demonstrates advanced understanding of ambulatory monitoring?',
+   opts:[
+     {id:'a',text:'Ordering a Holter for every patient with hypertension — hypertension alone is not an indication for ambulatory cardiac monitoring; screening healthy hypertensives with Holter is not evidence-based'},
+     {id:'b',text:'Recommending ILR for a patient with LQTS and multiple unexplained syncope episodes despite beta-blocker therapy — in LQTS patients with recurrent syncope on appropriate therapy, ILR provides continuous QT monitoring and arrhythmia detection; this is an advanced indication that requires understanding of LQTS management and monitoring options'},
+     {id:'c',text:'Ordering a 24-hour Holter for palpitations occurring once monthly — monthly symptoms will not be captured by a 24-hour recording; a 30-day event monitor or ILR is appropriate; this represents poor monitoring selection, not advanced understanding'},
+     {id:'d',text:'Using patch monitor data to screen for valvular heart disease — ambulatory monitors assess rhythm; they cannot assess valvular morphology or hemodynamics; echocardiography is used for valvular assessment'}
+   ],
+   correct:'b',
+   explain:'CCT-level monitoring knowledge: LQTS management requires understanding that: (1) Beta-blockers reduce SCD risk but do not eliminate it; (2) Recurrent syncope on therapy indicates inadequate protection; (3) ILR in LQTS: continuously monitors QT intervals; Detects ventricular arrhythmias (TdP/VF); Guides next steps (ICD implantation, left cardiac sympathetic denervation). This represents integration of arrhythmia genetics, pharmacology, and monitoring technology — the CCT-level synthesis expected of advanced cardiac technicians. The CCT differentiates from CRAT by applying monitoring knowledge in complex clinical scenarios rather than routine applications.'},
+  {qid:'W9Q1-HS2',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'A patient with hypertrophic obstructive cardiomyopathy (HOCM) requires pharmacologic stress testing. Which pharmacologic stress agent poses the GREATEST risk of provoking catastrophic LVOT obstruction and is considered ABSOLUTELY contraindicated in HOCM?',
+   opts:[
+     {id:'a',text:'Adenosine — adenosine is relatively contraindicated in HOCM because vasodilation reduces afterload, potentially worsening dynamic LVOT obstruction'},
+     {id:'b',text:'Dobutamine — a positive inotrope and chronotrope; increased contractility worsens dynamic LVOT obstruction in HOCM, and the resulting hypotension can further worsen obstruction; can precipitate life-threatening outflow tract obstruction'},
+     {id:'c',text:'Regadenoson — regadenoson (selective A2A agonist) has similar concerns to adenosine in HOCM but is less commonly listed as the primary contraindicated agent; it is adenosine-based vasodilation that reduces afterload'},
+     {id:'d',text:'Dipyridamole — dipyridamole (adenosine-potentiating agent) shares the vasodilatory concerns; however, dobutamine\'s direct inotropic mechanism makes it the most dangerous agent in HOCM by directly augmenting the subaortic obstruction'}
+   ],
+   correct:'b',
+   explain:'HOCM and pharmacologic stress: HOCM physiology: Dynamic LVOT obstruction worsened by: Decreased preload (hypovolemia, Valsalva); Decreased afterload (vasodilators, amyl nitrite); Increased contractility (sympathetic activation, dobutamine); Tachycardia (dobutamine). Dobutamine in HOCM: Direct positive inotrope → ↑ contractility → ↑ SAM (systolic anterior motion of MV) → ↑ LVOT gradient → potentially catastrophic obstruction → hypotension → death. Contraindicated. Adenosine/regadenoson: Vasodilation → ↓ afterload → risk of ↑ obstruction → relatively contraindicated but less dangerous than dobutamine. Alternative: Carefully monitored exercise stress (with beta-blocker if needed) is often safer for assessment in HOCM.'},
+  {qid:'W9Q1-HS3',qtype:'mcq',exam:'CCT',topic:'Holter-Pacemaker-Advanced',
+   stem:'A patient with a CRT-D (cardiac resynchronization therapy defibrillator) undergoes Holter monitoring. The Holter shows periods of biventricular pacing alternating with periods of intrinsic conduction. What does loss of CRT (drop in BiV pacing percentage) indicate?',
+   opts:[
+     {id:'a',text:'Failure to capture — the pacemaker delivers a stimulus but fails to depolarize one or both ventricles; on Holter this appears as pacing spikes without a following paced QRS, reducing BiV pacing percentage; causes include elevated pacing threshold, lead dislodgement, or fibrosis at the lead tip'},
+     {id:'b',text:'Intrinsic conduction winning over the paced rhythm — when the patient\'s native AV conduction is faster than the programmed AV interval, intrinsic beats occur before the BiV stimulus is delivered; common causes include AV interval programmed too long, atrial fibrillation (atrial tracking fails, losing AV synchrony), and frequent PVCs (each PVC resets the pacing cycle and interrupts resynchronization); each intrinsic beat reduces BiV pacing percentage and resynchronization benefit'},
+     {id:'c',text:'Loss of CRT is never clinically significant — this is false; reduced CRT percentage (<98%) correlates with worse heart failure outcomes; guideline target is ≥98% BiV pacing; loss of CRT in a heart failure patient can cause clinical decompensation'},
+     {id:'d',text:'Pacemaker battery failure — battery failure produces loss of all pacing, not selective loss of BiV synchronization; loss of CRT with continued single-chamber pacing is a sensing/programming issue, not battery failure'}
+   ],
+   correct:'b',
+   explain:'CRT pacing percentage and resynchronization: Target: ≥98% biventricular pacing for maximum benefit. Loss of CRT causes: (1) Undersensing: intrinsic P waves not sensed → AV node conducts → intrinsic (dyssynchronous) QRS before BiV pace; AV interval is too long → intrinsic beat occurs before the programmed BiV pace. Solution: Shorten AV interval or improve atrial lead sensing. (2) PVCs: PVCs interrupt the pacing cycle; (3) Atrial tachyarrhythmia (AFib) → atrial tracking fails → loss of AV synchrony. Clinical impact: Drop in BiV % from 99% to 90% can cause acute HF decompensation in severe cardiomyopathy patients. Holter provides BiV pacing % data critical for CRT optimization.'},
+  {qid:'W9Q1-HS4',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Imaging',
+   stem:'Nuclear myocardial perfusion imaging (MPI) during stress testing shows a reversible perfusion defect in the anterior and septal walls. This pattern is MOST consistent with:',
+   opts:[
+     {id:'a',text:'Right coronary artery stenosis — RCA supplies the inferior wall (and right ventricle); anterior and septal perfusion defects are not in RCA territory'},
+     {id:'b',text:'Left anterior descending artery stenosis — the LAD supplies the anterior wall, septum (via septal perforators), and apex; a reversible perfusion defect in the anterior and septal walls (appearing during stress, resolving at rest) indicates stress-induced ischemia in the LAD territory'},
+     {id:'c',text:'Left circumflex artery stenosis — the circumflex supplies the lateral wall and (in left-dominant anatomy) the inferior wall; anterior and septal defects are not circumflex territory'},
+     {id:'d',text:'Pericarditis — pericarditis causes inflammation of the pericardial sac, not myocardial perfusion defects; it would not produce a reversible perfusion defect on nuclear MPI; it may produce diffuse ST elevation on ECG'}
+   ],
+   correct:'b',
+   explain:'Nuclear MPI perfusion territory localization: LAD (Left Anterior Descending): Anterior wall (V1–V5 lead region); Septum (via septal perforators); Apex (usually); Reversible defect = stress-induced ischemia in LAD territory → significant LAD stenosis. RCA (Right Coronary): Inferior wall; Inferior septum; RV (right ventricular marginal branches). Circumflex: Lateral wall; Posterior wall (left-dominant); Some inferior (left-dominant anatomy). Reversible vs. Fixed defects: Reversible = perfusion defect at stress, normal at rest = ischemia (viable myocardium, blood flow limited by stenosis). Fixed = defect at stress AND rest = prior MI (scar, non-viable). This patient: Reversible anterior/septal defect = LAD stenosis → ischemia → revascularization decision.'},
+  {qid:'W9Q1-HS5',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced-Interpretation',
+   stem:'A Holter recording in a patient with known SSS shows sinus pauses of up to 4.8 seconds during waking hours. The patient\'s diary shows no entries during pause episodes but earlier reported "lightheadedness." This represents:',
+   opts:[
+     {id:'a',text:'Asymptomatic SSS not requiring intervention — 4.8-second waking pauses in known SSS without symptoms at the exact moment of pause does not negate clinical significance; the lightheadedness entries earlier in the day, in context, represent a symptomatic SSS patient who may not have noticed shorter events'},
+     {id:'b',text:'Symptomatic SSS — 4.8-second waking pauses exceeding the ≥3-second threshold, in the context of a patient with known SSS and prior lightheadedness, represent clinically significant, symptomatic SSS meeting Class I criteria for pacemaker implantation; absence of a diary entry at the exact moment of pause does not negate the overall clinical picture'},
+     {id:'c',text:'Artifact — 4.8-second pauses with clearly identifiable rhythm before and after are real pauses; artifact pauses would show accompanying noise on all channels, not clean signal surrounding an isolated pause'},
+     {id:'d',text:'Normal for a patient with SSS — there is no "normal pause duration" for SSS; SSS is defined by abnormal sinus node function; waking pauses ≥3 seconds are abnormal regardless of the SSS diagnosis'}
+   ],
+   correct:'b',
+   explain:'SSS pacemaker criteria: Class I (pacemaker indicated): SSS with documented symptomatic bradycardia or pauses causing symptoms (syncope, near-syncope, lightheadedness). AHA/ACC guidelines: Symptomatic sinus bradycardia or pauses ≥3 seconds during wakefulness → Class I pacemaker indication. This case: 4.8-second waking pauses (exceeds ≥3s threshold) + prior lightheadedness (symptom correlation over the monitoring period, even if not at exact pause moments) = Class I indication. The technician documents: Pause duration, time, surrounding rhythm, diary correlation, and overall symptom history. The reporting physician synthesizes this into a Class I pacemaker recommendation.'},
+  {qid:'W9Q1-HS6',qtype:'mcq',exam:'CCT',topic:'Ambulatory-Advanced',
+   stem:'In a patient with known long QT syndrome (LQTS) on beta-blocker therapy, Holter monitoring shows QTc intervals consistently measuring 520ms. This QTc value and clinical context indicate:',
+   opts:[
+     {id:'a',text:'Adequate beta-blocker effect — QTc prolongation in LQTS is genetic and cannot be "corrected" by beta-blockers; beta-blockers reduce sympathetically triggered TdP events, not the QTc itself; a QTc of 520ms despite therapy indicates very high TdP risk'},
+     {id:'b',text:'Significantly prolonged QTc (normal <440ms males, <460ms females) indicating very high risk for TdP, requiring urgent physician evaluation for consideration of ICD or other advanced therapy — QTc 520ms is markedly prolonged; in LQTS, QTc >500ms is associated with dramatically increased TdP and SCD risk; this finding requires urgent physician notification and likely escalation of therapy (ICD, left cardiac sympathetic denervation)'},
+     {id:'c',text:'Artifact — QT measurement artifact produces noise or irregular baseline, not a consistent 520ms measurement across multiple beats; consistent QTc prolongation across the recording reflects the patient\'s true QT'},
+     {id:'d',text:'Normal for a patient with LQTS — there is no "normal" QTc prolongation threshold for LQTS patients; a QTc of 520ms is markedly abnormal and high-risk regardless of LQTS diagnosis'}
+   ],
+   correct:'b',
+   explain:'QTc in LQTS — risk thresholds: Normal QTc: <440ms (males), <460ms (females). LQTS high-risk QTc: >500ms → markedly elevated TdP risk. QTc 520ms significance: 80ms above upper LQTS high-risk threshold; In LQTS, QTc >500ms correlates with ~6% annual rate of cardiac events; This patient is at high risk despite beta-blocker therapy. Escalation options: ICD implantation (secondary/primary prevention in high-risk LQTS); Left cardiac sympathetic denervation (LCSD) — surgical interruption of left stellate ganglion; Mexiletine in LQT3; Genotype-specific therapy. Technician CCT role: Identify and accurately measure QTc; Notify physician of significant prolongation; Document lead and method used for QTc measurement.'},
+  {qid:'W9Q1-HS7',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In exercise stress testing, the VO₂ max (maximal oxygen uptake) is estimated from the Bruce protocol as approximately:',
+   opts:[
+     {id:'a',text:'Heart rate at peak exercise divided by resting heart rate — this ratio describes heart rate reserve utilization, not VO₂ max; VO₂ max is estimated from METs achieved'},
+     {id:'b',text:'MET level achieved multiplied by 3.5 mL O₂/kg/min (1 MET = 3.5 mL O₂/kg/min) — VO₂ max is estimated from peak MET level; since 1 MET = 3.5 mL O₂/kg/min (basal oxygen consumption), VO₂ max (mL/kg/min) = METs × 3.5; a patient completing Stage III Bruce (~10 METs) has an estimated VO₂ max of ~35 mL/kg/min'},
+     {id:'c',text:'Total test duration in seconds multiplied by 0.5 — this is not a validated formula for VO₂ estimation; VO₂ is derived from workload (METs) achieved, not raw test duration'},
+     {id:'d',text:'Peak heart rate divided by 220 — this calculates percent of predicted MPHR, not VO₂ max; they are different physiologic parameters, though both correlate with cardiovascular fitness'}
+   ],
+   correct:'b',
+   explain:'VO₂ max estimation from stress test: 1 MET = 3.5 mL O₂/kg/min (basal metabolic rate). VO₂ max (mL/kg/min) = Peak METs × 3.5. Bruce protocol MET equivalents: Stage I (3 min) ≈ 4.6 METs; Stage II (6 min) ≈ 7.0 METs; Stage III (9 min) ≈ 10.1 METs; Stage IV (12 min) ≈ 13.5 METs. VO₂ max prognostic categories (men): <17.5 (5 METs) = very poor; 17.5–24.5 = poor; 24.5–35 = fair; 35–42 = good; >42 = excellent. VO₂ < 14 mL/kg/min (4 METs) → high operative risk; often used as heart transplant listing criterion. METs achieved on stress testing is one of the strongest independent predictors of all-cause mortality.'},
+  {qid:'W9Q1-HS8',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A 48-hour Holter in a patient with Brugada syndrome shows a coved-type Brugada pattern (Type 1) that is intermittently present — appearing during the overnight hours and absent during daytime recordings. This pattern of spontaneous intermittent Type 1 Brugada pattern has which clinical significance?',
+   opts:[
+     {id:'a',text:'It is benign — only patients with permanent Type 1 pattern are at risk — the distinction between permanent and intermittent Type 1 Brugada is NOT prognostically important in terms of SCD risk; spontaneous (non-provoked) Type 1 pattern, even if intermittent, carries the same significant SCD risk as a permanent Type 1 pattern'},
+     {id:'b',text:'Spontaneous Type 1 Brugada pattern (even intermittent) carries significant SCD risk and is associated with a higher risk than fever-induced or drug-induced Type 1 — spontaneous (unprovoked) Type 1 Brugada pattern is the highest-risk form; nighttime predominance is classic (vagal tone increases Type 1 morphology); symptomatic patients (syncope, resuscitated VF) with spontaneous Type 1 pattern → Class I ICD indication'},
+     {id:'c',text:'Only the daytime pattern is clinically significant — the nighttime pattern represents a "sleep artifact" — nighttime Brugada pattern accentuation is a well-documented vagotonia-related phenomenon; it is clinically real, not artifact, and carries the same risk implications as daytime spontaneous Type 1'},
+     {id:'d',text:'Intermittent Type 1 means the sodium channel is functioning normally — Brugada syndrome results from SCN5A loss-of-function mutations (or other channelopathies); intermittent pattern reflects autonomic (vagal/adrenergic) modulation of a persistently abnormal channel, not normal channel function'}
+   ],
+   correct:'b',
+   explain:'Brugada syndrome — Holter interpretation: Type 1 (coved): Spontaneous or drug-induced ≥2mm ST elevation in V1–V2 with RBBB-like morphology + negative T wave; Diagnostic of Brugada syndrome. Spontaneous vs. drug-induced: Spontaneous Type 1 (even intermittent) → higher risk than drug-induced; Nighttime/vagal predominance of Type 1 is classic. Risk stratification: Symptomatic (syncope, VF) + spontaneous Type 1 → Class I ICD (AHA/HRS); Asymptomatic + spontaneous Type 1 → EP study for risk stratification (ICD if inducible VF); Asymptomatic + drug-induced Type 1 only → closer observation, EP study controversial. CCT skill: Recognize Brugada patterns on Holter; Understand their nocturnal variation; Notify physician urgently for symptomatic patients.'},
+  {qid:'W9Q1-HS9',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'A female patient\'s stress test shows 1.2mm horizontal ST depression in V4–V6 at peak exercise with no symptoms. She is 50 years old with no cardiac history. The ECG stress test positive predictive value (PPV) for CAD in this demographic is:',
+   opts:[
+     {id:'a',text:'~95% — the same as in middle-aged men — ST depression PPV for CAD in women is significantly lower than in men; this is a well-established sex difference in stress testing performance'},
+     {id:'b',text:'~50–70% — lower than in men due to higher false-positive rate in women — in young to middle-aged women with low pretest probability of CAD, the ECG exercise stress test has a higher false-positive rate; PPV for obstructive CAD is approximately 50–70% in women vs. >80–90% in men; this sex difference justifies consideration of imaging stress testing as a first-line test in women with intermediate pretest probability'},
+     {id:'c',text:'~0% — exercise stress testing is completely unreliable in women — while there is a higher false-positive rate, the exercise stress test does have diagnostic value in women, particularly at higher ST deviation magnitudes and in conjunction with functional capacity assessment; it is not completely unreliable'},
+     {id:'d',text:'~100% — ST depression in an asymptomatic woman is always due to severe CAD — 100% PPV is impossible in clinical medicine; asymptomatic ST depression in a woman with no cardiac history and low pretest probability may represent a false positive related to estrogen effects on repolarization'}
+   ],
+   correct:'b',
+   explain:'Sex differences in stress testing: False-positive rates: Women > Men. Causes: Estrogen effects on myocardial repolarization (ST depression artifact); Lower pretest probability of obstructive CAD in young women; Microvascular angina (preserved coronary arteries with impaired microvascular flow) → positive stress test without epicardial stenosis. PPV for CAD in women: ~50–70% with 1–1.5mm ST depression. PPV in men: ~80–90% for similar ST changes. Clinical implication: Some guidelines recommend imaging stress testing (nuclear or echo) as first-line for women with chest pain to avoid false-positive ECG changes. This demonstrates why understanding test characteristics (sensitivity, specificity, PPV, NPV) based on pretest probability and demographics is a CCT-level competency.'},
+  {qid:'W9Q1-HS10',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A patient\'s Holter shows QTc intervals ranging from 440ms to 580ms over the 24-hour period. The highest QTc values occur during bradycardic episodes. This QT/rate relationship is consistent with:',
+   opts:[
+     {id:'a',text:'Brugada syndrome — Brugada syndrome affects ST morphology in V1–V2, not primarily QTc prolongation that varies with heart rate; QTc variation with heart rate is a repolarization characteristic, not a Brugada feature'},
+     {id:'b',text:'Normal rate-dependent QT variation — normal QT prolongation during bradycardia is expected (slower rates allow more time for repolarization); QTc correction accounts for this; a QTc (corrected) ranging from 440ms to 580ms represents ABNORMAL prolongation that is not explained by rate correction'},
+     {id:'c',text:'Acquired long QT syndrome with bradycardia-dependent (pause-dependent) TdP risk — QTc prolongation that worsens at slower rates is classic for acquired LQTS (drug-induced, electrolyte-related, hypokalemia, hypomagnesemia); this bradycardia-dependent QT prolongation is associated with pause-dependent TdP initiation (long-short coupling interval), which is the classic initiating pattern for TdP in acquired LQTS'},
+     {id:'d',text:'Wolff-Parkinson-White syndrome — WPW produces delta waves and short PR intervals; it does not primarily cause QTc prolongation that varies with heart rate; WPW may shorten the apparent QT during pre-excitation'}
+   ],
+   correct:'c',
+   explain:'Acquired LQTS and pause-dependent TdP: QTc prolongation at slow rates: Bradycardia → longer ventricular repolarization → greater QTc even after correction; In acquired LQTS (drugs: quinidine, sotalol, dofetilide, haloperidol, chloroquine; electrolytes: hypoK, hypoMg), this is exaggerated. Pause-dependent TdP initiation: Classic "short-long-short" sequence: PVC → compensatory pause → next sinus beat has extremely prolonged QT → R-on-T → TdP. QTc 580ms during bradycardia → extreme prolongation → high TdP risk. Management: (1) Identify and remove causative drug/electrolyte; (2) Replete K+ (target >4.5 mEq/L) and Mg²⁺; (3) IV Mg²⁺ sulfate acutely; (4) Increase heart rate (pacing at 80–100 bpm shortens QT → prevents pause-dependent TdP).'},
+  {qid:'W9Q1-HS11',qtype:'mcq',exam:'CCT',topic:'Stress-Test-Advanced',
+   stem:'In a patient with multivessel CAD and globally reduced EF of 25%, exercise stress testing is performed for risk stratification. Early termination at Stage I (2.5 minutes) due to dyspnea, 2mm ST depression in multiple lead groupings (anterior AND inferior), and an SBP drop from 110 to 80 mmHg defines this as:',
+   opts:[
+     {id:'a',text:'Low risk — the patient completed Stage I without VT — completing any stage without VT does not define low risk; the other findings (severe ST depression in two territories, profound exertional hypotension at Stage I) represent extreme high risk'},
+     {id:'b',text:'Very high risk — equivalent to left main or severe proximal multivessel disease — ST depression in both anterior and inferior lead groups simultaneously suggests ischemia in multiple territories (often LAD + RCA/Circumflex); combined with profound exertional hypotension at very low workload and severe LV dysfunction (EF 25%) → this pattern is associated with left main or severe proximal multivessel CAD → urgent catheterization'},
+     {id:'c',text:'Moderate risk — requires repeat stress in 3 months — moderate risk (DTS −10 to +4) patients may have supervised management strategies; this case with multi-territory ischemia, hypotension, and severely reduced EF at Stage I is NOT moderate risk; it requires urgent intervention, not 3-month monitoring'},
+     {id:'d',text:'Indeterminate — requires nuclear imaging to characterize — nuclear imaging adds localization data, but the clinical risk category is determinable from the current findings; this presentation is an urgent high-risk result requiring physician notification and emergent cardiology referral regardless of imaging'}
+   ],
+   correct:'b',
+   explain:'Extreme high-risk stress test pattern: "Left main equivalent" features: ST depression in ≥2 lead groupings (anterior + inferior = at least LAD + RCA territories) → suggests multi-territory ischemia (often left main or proximal multivessel CAD); SBP drop at very low workload → global LV failure from diffuse ischemia or severe LV dysfunction; Very early termination (Stage I) → severely limited functional capacity; EF 25% → already severe baseline LV dysfunction. DTS: 2.5 min − (5×2) − (4×1 if angina) = very negative. Clinical action: This is effectively a cardiac emergency in an outpatient setting → physician at bedside → consideration of same-day hospitalization → urgent coronary angiography → revascularization planning (high-risk PCI or CABG).'},
+  {qid:'W9Q1-HS12',qtype:'mcq',exam:'CCT',topic:'Holter-Advanced',
+   stem:'A 24-hour Holter in a patient with hypertrophic cardiomyopathy (HCM) shows 4 episodes of NSVT, the longest being 10 beats at 190 bpm. This finding is clinically important because:',
+   opts:[
+     {id:'a',text:'NSVT in HCM patients is always benign — this is incorrect; in HCM, NSVT is one of the most important risk markers for SCD and is a primary criterion used in the HCM Risk-SCD calculator'},
+     {id:'b',text:'NSVT is a major risk factor for SCD in HCM and is incorporated into HCM-specific SCD risk calculators (e.g., HCM Risk-SCD model) used to guide ICD implantation decisions — in HCM, NSVT on Holter (repetitive, prolonged episodes) is a major risk marker; the HCM Risk-SCD 5-year risk model includes NSVT as a key variable; score ≥6% → ICD consideration (Class IIa); NSVT increases 5-year SCD risk estimate'},
+     {id:'c',text:'NSVT in HCM indicates the patient needs urgent ablation — ablation of NSVT in HCM is not standard; the management is ICD implantation based on overall risk stratification; ablation does not address the substrate risk (myocardial disarray)'},
+     {id:'d',text:'NSVT in HCM is only significant if the patient is symptomatic — HCM SCD often occurs without warning (SCD can be the first presentation of HCM); asymptotic NSVT in HCM is still incorporated into risk calculators; absence of symptoms does not negate its risk significance'}
+   ],
+   correct:'b',
+   explain:'HCM and NSVT: HCM SCD risk factors (HCM Risk-SCD model): NSVT on Holter; Unexplained syncope; Family history of SCD; Maximal LV wall thickness (mm); LA diameter; LV outflow obstruction (max gradient); Age. HCM Risk-SCD 5-year score ≥6% → ICD implantation (Class IIa recommendation). NSVT role: In HCM, the substrate (myocardial disarray, fibrosis) supports reentrant VT that can degenerate to VF; NSVT indicates this substrate is active. Holter technician CCT role: Accurately document NSVT (frequency, duration, rate); Notify physician urgently; Document for input into HCM risk calculator. This represents the CCT-level competency to understand why findings matter in complex cardiac substrates.'}
+]
+}
+];
+
+// ═══════════════════════════════════════
+// RUNTIME STATE
+// ═══════════════════════════════════════
+let PATIENTS=[];
+let shuffledQuestions={};
+let db=null;
+let currentPatient=0;
+let answers={};
+let submitted=false;
+
+function initShuffle(){
+  PATIENTS=shuffle(PATIENTS_RAW).map(pt=>{
+    const qs=shuffle(pt.questions).map(q=>{
+      const shOpts=shuffle(q.opts);
+      shuffledQuestions[q.qid]=shOpts;
+      return {...q,opts:shOpts,_ptDx:pt.dx};
+    });
+    return {...pt,questions:qs};
+  });
+}
+
+async function loadCarryForward(){
+  if(!db)return;
+  try{
+    const cfSnap=await db.collection('carry_forward').get().catch(()=>null);
+    if(cfSnap&&cfSnap.docs&&cfSnap.docs.length>0){
+      const topics=cfSnap.docs.map(d=>d.id);
+      const pool=shuffle(CARRY_POOL.filter(q=>topics.includes(q.topic)));
+      const cfQs=pool.slice(0,Math.min(2,pool.length)).map(q=>{
+        const shOpts=shuffle(q.opts);
+        shuffledQuestions[q.qid]=shOpts;
+        return {...q,opts:shOpts,_carry:true};
+      });
+      if(cfQs.length>0&&PATIENTS.length>0){
+        PATIENTS[0].questions=[...cfQs,...PATIENTS[0].questions];
+      }
+    }
+  }catch(e){}
+}
+
+async function initDB(){
+  try{const d=await claude.use('db');db=d;}catch(e){db=null;}
+  if(db){
+    try{
+      const doc=await db.collection('assessments').doc('w9q1_latest').get();
+      if(doc.exists){const data=doc.data();if(data&&data.answers)answers=data.answers;}
+    }catch(e){}
+    await loadCarryForward();
+  }
+  renderWard();showWard();
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').hidden=false;
+}
+
+async function saveDB(){
+  if(!db)return;
+  try{await db.collection('assessments').doc('w9q1_latest').set({answers,ts:Date.now()});}catch(e){}
+}
+
+function scaleScore(pct){return Math.round(100+(pct/100)*800);}
+
+// ═══════════════════════════════════════
+// WARD RENDER
+// ═══════════════════════════════════════
+function renderWard(){
+  const grid=document.getElementById('patientGrid');
+  grid.innerHTML='';
+  PATIENTS.forEach((pt,idx)=>{
+    const qs=pt.questions;
+    const answered=qs.filter(q=>answers[q.qid]!==undefined).length;
+    const done=answered===qs.length;
+    const inprog=answered>0&&!done;
+    const badgeCls=done?'badge-done':inprog?'badge-inprog':'badge-pending';
+    const badgeTxt=done?'✓ Complete':inprog?`${answered}/${qs.length} done`:'Pending';
+    const card=document.createElement('div');
+    card.className='pt-card'+(done?' complete':'');
+    card.innerHTML=`
+      <div class="pt-id">${pt.id}</div>
+      <div class="pt-name">${pt.name}</div>
+      <!-- dx hidden -->
+      <div>
+        <span class="pt-badge ${badgeCls}">${badgeTxt}</span>
+        <span style="font-size:0.68rem;color:var(--fg3);margin-left:8px">${pt.age}</span>
+      </div>`;
+    card.onclick=()=>{currentPatient=idx;renderExam();showExam();};
+    grid.appendChild(card);
+  });
+}
+
+function showWard(){
+  document.getElementById('wardGrid').style.display='block';
+  document.getElementById('examView').style.display='none';
+  document.getElementById('resultsView').style.display='none';
+  renderWard();updateProgress();
+}
+
+function startExam(){currentPatient=0;renderExam();showExam();}
+
+// ═══════════════════════════════════════
+// EXAM RENDER
+// ═══════════════════════════════════════
+function showExam(){
+  document.getElementById('wardGrid').style.display='none';
+  document.getElementById('examView').style.display='block';
+  document.getElementById('resultsView').style.display='none';
+  window.scrollTo(0,0);
+}
+
+function renderExam(){
+  const pt=PATIENTS[currentPatient];
+  // Header
+  document.getElementById('ptHeader').innerHTML=`
+    <div class="pt-header-top">
+      <div class="pt-header-info">
+        <div class="pt-header-id">${pt.id} · ${pt.age}</div>
+        <div class="pt-header-name">${pt.name}</div>
+        <!-- dx hidden during exam -->
+      </div>
+      <div>
+        <div class="rhythm-box" style="min-width:260px;max-width:340px">
+          <div class="rhythm-label">RHYTHM STRIP</div>
+          ${genStrip(pt.stripType)}
+        </div>
+      </div>
+    </div>
+    <div class="vitals-row">
+      <div class="vital"><div class="vital-val" style="color:${pt.color}">${pt.vitals.hr}</div><div class="vital-lbl">HR (bpm)</div></div>
+      <div class="vital"><div class="vital-val">${pt.vitals.bp}</div><div class="vital-lbl">BP (mmHg)</div></div>
+      <div class="vital"><div class="vital-val">${pt.vitals.spo2}</div><div class="vital-lbl">SpO₂</div></div>
+      <div class="vital"><div class="vital-val">${pt.vitals.rr}</div><div class="vital-lbl">RR (/min)</div></div>
+    </div>`;
+  document.getElementById('hxBlock').innerHTML=pt.hx;
+  // Questions
+  const qblock=document.getElementById('questionsBlock');
+  qblock.innerHTML='';
+  pt.questions.forEach((q,qi)=>{
+    const ans=answers[q.qid];
+    const isAnswered=ans!==undefined;
+    const div=document.createElement('div');
+    div.className='question-block'+(isAnswered?' answered':'');
+    div.id='qblock_'+q.qid;
+    const tagHtml=`<span class="tag tag-${q.exam.toLowerCase()}">${q.exam}</span>`+(q._carry?'<span class="carry-badge">↑ Carry-Forward</span>':'');
+    let optsHtml='';
+    q.opts.forEach(opt=>{
+      let cls='opt';
+      if(isAnswered&&submitted){
+        const correctText=q.opts.find(o=>o.id===q.correct)?.text;
+        const myText=q.opts.find(o=>o.id===ans)?.text;
+        if(opt.text===correctText)cls+=' correct';
+        else if(opt.text===myText)cls+=' wrong';
+      } else if(ans===opt.id){cls+=' selected';}
+      optsHtml+=`<div class="${cls}" onclick="selectOpt('${q.qid}','${opt.id}',this)">
+        <span class="opt-letter">${opt.id.toUpperCase()}.</span>
+        <span>${opt.text}</span>
+      </div>`;
+    });
+    const explainShow=(isAnswered&&submitted)?'show':'';
+    div.innerHTML=`
+      <div class="q-num">QUESTION ${qi+1} OF ${pt.questions.length}</div>
+      <div class="q-tags">${tagHtml}</div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explain-block ${explainShow}">${q.explain}</div>`;
+    qblock.appendChild(div);
+  });
+  // Nav
+  const isLast=currentPatient===PATIENTS.length-1;
+  document.getElementById('btnPrev').disabled=currentPatient===0;
+  document.getElementById('btnNext').style.display=isLast?'none':'inline-block';
+  document.getElementById('btnSubmit').style.display=isLast&&!submitted?'inline-block':'none';
+  document.getElementById('navCounter').textContent=`Patient ${currentPatient+1} of ${PATIENTS.length}`;
+  updateProgress();
+}
+
+function selectOpt(qid,optId,el){
+  if(submitted)return;
+  const pt=PATIENTS[currentPatient];
+  const q=pt.questions.find(q=>q.qid===qid);
+  if(!q)return;
+  answers[qid]=optId;
+  saveDB();
+  // Update visual
+  const qblock=document.getElementById('qblock_'+qid);
+  if(qblock){
+    qblock.classList.add('answered');
+    qblock.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  updateProgress();
+}
+
+function prevPatient(){if(currentPatient>0){currentPatient--;renderExam();showExam();window.scrollTo(0,0);}}
+function nextPatient(){if(currentPatient<PATIENTS.length-1){currentPatient++;renderExam();showExam();window.scrollTo(0,0);}}
+
+function updateProgress(){
+  const allQs=PATIENTS.flatMap(pt=>pt.questions);
+  const done=allQs.filter(q=>answers[q.qid]!==undefined).length;
+  document.getElementById('progressFill').style.width=(done/allQs.length*100)+'%';
+}
+
+// ═══════════════════════════════════════
+// SUBMIT
+// ═══════════════════════════════════════
+async function submitExam(){
+  submitted=true;
+  // Show all explanations on current patient
+  renderExam();
+  // Compute score
+  const allQs=PATIENTS.flatMap(pt=>pt.questions);
+  let correct=0,wrong=[];
+  allQs.forEach(q=>{
+    const myId=answers[q.qid];
+    if(myId===undefined){wrong.push(q);return;}
+    // Key-by-content grading
+    const shOpts=shuffledQuestions[q.qid]||q.opts;
+    const correctOpt=q.opts.find(o=>o.id===q.correct);
+    const myOpt=shOpts.find(o=>o.id===myId);
+    if(correctOpt&&myOpt&&correctOpt.text===myOpt.text)correct++;
+    else wrong.push(q);
+  });
+  const pct=Math.round(correct/allQs.length*100);
+  const scaled=scaleScore(pct);
+  const pass=scaled>=650;
+  // Save final score
+  if(db){
+    try{
+      await db.collection('assessments').doc('W9Q1_'+Date.now()).set({
+        score:scaled,pct,correct,total:allQs.length,pass,ts:Date.now()
+      });
+      // Update carry-forward for missed topics
+      const missedTopics=[...new Set(wrong.map(q=>q.topic))];
+      for(const topic of missedTopics){
+        await db.collection('carry_forward').doc(topic).set({
+          topic,source:'W9Q1',ts:Date.now()
+        }).catch(()=>{});
+      }
+    }catch(e){}
+  }
+  renderResults(correct,allQs.length,pct,scaled,pass,wrong);
+}
+
+function renderResults(correct,total,pct,scaled,pass,wrong){
+  document.getElementById('wardGrid').style.display='none';
+  document.getElementById('examView').style.display='none';
+  document.getElementById('resultsView').style.display='block';
+  window.scrollTo(0,0);
+  // Scores
+  document.getElementById('scoresGrid').innerHTML=`
+    <div class="score-card ${pass?'pass':'fail'}">
+      <div class="score-label">SCALED SCORE</div>
+      <div class="score-value ${pass?'pass':'fail'}">${scaled}</div>
+      <div class="score-sub">Pass: 650 | ${pass?'✓ PASS':'✗ FAIL'}</div>
+    </div>
+    <div class="score-card ${pass?'pass':'fail'}">
+      <div class="score-label">RAW SCORE</div>
+      <div class="score-value ${pass?'pass':'fail'}">${pct}%</div>
+      <div class="score-sub">${correct} / ${total} correct</div>
+    </div>`;
+  // CF banner
+  const hasCF=PATIENTS[0].questions.some(q=>q._carry);
+  document.getElementById('cfBanner').innerHTML=hasCF?`
+    <div class="cf-banner">
+      <strong>↑ Carry-Forward Active:</strong> This session included previously missed topics for targeted review.
+    </div>`:'';
+  // Review wrong
+  const revSection=document.getElementById('reviewSection');
+  if(wrong.length===0){
+    revSection.innerHTML=`<div class="review-title">📋 Review</div>
+      <div style="color:var(--green);text-align:center;padding:20px;font-weight:700">🏆 Perfect Score! All ${total} questions answered correctly.</div>`;
+    return;
+  }
+  let html=`<div class="review-title">📋 Incorrect Answers (${wrong.length})</div>`;
+  wrong.forEach(q=>{
+    const myId=answers[q.qid];
+    const shOpts=shuffledQuestions[q.qid]||q.opts;
+    const correctOpt=q.opts.find(o=>o.id===q.correct);
+    const myOpt=myId?shOpts.find(o=>o.id===myId):null;
+    html+=`<div class="review-item">
+      <div class="review-q"><strong>${q.qid}</strong> · ${q.topic}<br><span style="font-size:0.75rem;color:var(--teal);font-weight:600">${q._ptDx||''}</span><br>${q.stem}</div>
+      <div class="review-your">✗ Your answer: ${myOpt?myOpt.text:'(unanswered)'}</div>
+      <div class="review-correct">✓ Correct: ${correctOpt?correctOpt.text:q.correct}</div>
+      <div class="review-explain">${q.explain}</div>
+    </div>`;
+  });
+  revSection.innerHTML=html;
+}
+
+async function restartExam(){
+  submitted=false;answers={};
+  if(db)db.collection('assessments').doc('w9q1_latest').set({answers:{},ts:Date.now()}).catch(()=>{});
+  await saveDB();
+
+  initShuffle();
+  renderWard();showWard();
+}
+
+// ═══════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════
+(async()=>{
+  initShuffle();
+  await initDB();
+})();
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>

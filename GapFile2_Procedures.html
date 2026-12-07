@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardiac Procedures & Admin — Patient Ward</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #34c97a;
+    --warn: #f7a84f;
+    --danger: #f75f5f;
+    --purple: #9370db;
+    --text: #e8eaf0;
+    --text2: #9ba3c0;
+    --tag-bg: #1e2440;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+
+  .ward-header { background: linear-gradient(135deg, #1a1d27 0%, #0f1620 100%); border-bottom: 2px solid var(--border); padding: 24px 32px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .ward-icon { width: 52px; height: 52px; background: linear-gradient(135deg, #2d1f6e, #9370db); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .ward-title h1 { font-size: 1.4rem; font-weight: 700; }
+  .ward-title p { font-size: 0.85rem; color: var(--text2); margin-top: 2px; }
+  .exam-tags { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; }
+  .tag-crat { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.3); }
+  .tag-cct { background: rgba(52,201,122,0.15); color: var(--accent2); border: 1px solid rgba(52,201,122,0.3); }
+
+  .blueprint-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 32px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .bp-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .bp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .week-nav { background: var(--surface); padding: 12px 32px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); align-items: center; }
+  .week-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--tag-bg); color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; }
+  .week-btn:hover, .week-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .main { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 180px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+  .content { padding: 24px 32px; overflow-y: auto; }
+
+  .patient-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+  .patient-card:hover { border-color: var(--accent); }
+  .patient-card.active { border-color: var(--accent); background: rgba(79,142,247,0.08); }
+  .patient-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+  .patient-meta { font-size: 0.78rem; color: var(--text2); margin-bottom: 8px; }
+  .patient-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ptag { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .ptag-lead { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .ptag-prep { background: rgba(147,112,219,0.15); color: var(--purple); }
+  .ptag-doc { background: rgba(52,201,122,0.15); color: var(--accent2); }
+  .ptag-warn { background: rgba(247,168,79,0.15); color: var(--warn); }
+  .ptag-equip { background: rgba(247,95,95,0.15); color: var(--danger); }
+
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .section-title { font-size: 1.15rem; font-weight: 700; }
+  .section-week { font-size: 0.75rem; color: var(--text2); background: var(--tag-bg); padding: 3px 10px; border-radius: 10px; }
+
+  .step-list { margin-bottom: 20px; }
+  .step-item { display: flex; gap: 14px; margin-bottom: 10px; align-items: flex-start; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-num.warn { background: var(--warn); }
+  .step-num.purple { background: var(--purple); }
+  .step-num.green { background: var(--accent2); }
+  .step-body { font-size: 0.88rem; line-height: 1.6; }
+  .step-body strong { color: var(--accent); }
+  .step-body .warn-txt { color: var(--warn); font-weight: 600; }
+  .step-body .danger-txt { color: var(--danger); font-weight: 600; }
+
+  .info-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .info-box-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid rgba(46,51,80,0.5); font-size: 0.84rem; gap: 12px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text2); flex-shrink: 0; min-width: 160px; }
+  .info-val { color: var(--text); font-weight: 500; text-align: right; }
+  .info-val .highlight { color: var(--accent); font-weight: 700; }
+  .info-val .warn-hl { color: var(--warn); font-weight: 700; }
+
+  .lead-diagram { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .lead-diagram-title { font-weight: 700; font-size: 0.88rem; color: var(--warn); margin-bottom: 12px; }
+  .lead-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .lead-item { background: var(--tag-bg); border-radius: 6px; padding: 8px 12px; font-size: 0.82rem; }
+  .lead-name { font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+  .lead-loc { color: var(--text2); }
+
+  .checklist { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .checklist-title { font-weight: 700; font-size: 0.88rem; color: var(--accent2); margin-bottom: 10px; }
+  .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid rgba(46,51,80,0.4); font-size: 0.84rem; }
+  .check-item:last-child { border-bottom: none; }
+  .check-box { width: 16px; height: 16px; border: 2px solid var(--accent2); border-radius: 3px; flex-shrink: 0; margin-top: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .check-box.checked { background: var(--accent2); }
+  .check-box.checked::after { content: '✓'; color: #0f1117; font-size: 0.65rem; font-weight: 900; }
+
+  .narrative { background: var(--surface2); border-left: 3px solid var(--purple); border-radius: 0 8px 8px 0; padding: 14px 16px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.7; }
+  .narrative strong { color: var(--purple); }
+
+  .quiz-section { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .quiz-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .quiz-title { font-weight: 700; font-size: 0.95rem; }
+  .quiz-week-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; font-weight: 600; margin-left: auto; }
+  .quiz-week-tag.crat { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .quiz-week-tag.cct { background: rgba(52,201,122,0.15); color: var(--accent2); }
+  .quiz-week-tag.both { background: rgba(147,112,219,0.15); color: var(--purple); }
+
+  .question-block { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .question-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .q-week { font-size: 0.72rem; color: var(--text2); margin-bottom: 6px; }
+  .q-stem { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .option { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--tag-bg); cursor: pointer; font-size: 0.85rem; transition: all 0.2s; display: flex; gap: 10px; align-items: flex-start; }
+  .option:hover { border-color: var(--accent); }
+  .option.selected { border-color: var(--accent); background: rgba(79,142,247,0.1); }
+  .option.correct { border-color: var(--accent2); background: rgba(52,201,122,0.1); color: var(--accent2); }
+  .option.incorrect { border-color: var(--danger); background: rgba(247,95,95,0.08); color: var(--danger); }
+  .opt-letter { font-weight: 700; min-width: 18px; }
+  .explanation { background: rgba(52,201,122,0.08); border: 1px solid rgba(52,201,122,0.25); border-radius: 6px; padding: 10px 12px; font-size: 0.83rem; line-height: 1.6; display: none; margin-top: 4px; }
+  .explanation.show { display: block; }
+  .submit-btn { padding: 8px 20px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+  .submit-btn:hover { opacity: 0.85; }
+
+  .hidden { display: none; }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .lead-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ward-header">
+  <div class="ward-icon">📋</div>
+  <div class="ward-title">
+    <h1>Cardiac Procedures & Admin — Patient Ward</h1>
+    <p>Lead Placement · Patient Prep · Equipment · Documentation · Findings Transmission</p>
+  </div>
+  <div class="exam-tags">
+    <span class="tag tag-crat">CRAT 15%</span>
+    <span class="tag tag-cct">CCT Pre-Proc 10%</span>
+  </div>
+</div>
+
+<div class="blueprint-bar">
+  <div class="bp-item"><div class="bp-dot" style="background:#4f8ef7"></div><span style="color:var(--text2);font-size:0.8rem">CRAT Admin+Proc domains</span><span style="color:var(--text);font-weight:700;font-size:0.8rem;margin-left:4px">~15%</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#34c97a"></div><span style="color:var(--text2);font-size:0.8rem">CCT Pre-Procedural</span><span style="color:var(--text);font-weight:700;font-size:0.8rem;margin-left:4px">10%</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#9370db"></div><span style="color:var(--text2);font-size:0.8rem">Combined exam coverage</span><span style="color:var(--text);font-weight:700;font-size:0.8rem;margin-left:4px">~25%</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#f7a84f"></div><span style="color:var(--text2);font-size:0.8rem">Topics</span><span style="color:var(--text);font-weight:700;font-size:0.8rem;margin-left:4px">Lead placement · Prep · Equip · Docs · Findings</span></div>
+</div>
+
+<div class="week-nav">
+  <span style="font-size:0.78rem;color:var(--text2);margin-right:4px;">WEEK:</span>
+  <button class="week-btn active">All Content</button>
+  <button class="week-btn">W7 — Leads & Prep</button>
+  <button class="week-btn">W8 — Equipment</button>
+  <button class="week-btn">W9 — Documentation</button>
+  <button class="week-btn">W10 — Findings</button>
+  <button class="week-btn">W11 — Integration</button>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Patient Cases</div>
+
+    <div class="patient-card active" onclick="selectPatient('p1')">
+      <div class="patient-name">Mr. J. Watts, 61M</div>
+      <div class="patient-meta">Routine 12-lead ECG · Chest pain eval</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-lead">Lead Placement</span>
+        <span class="ptag ptag-prep">Skin Prep</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p2')">
+      <div class="patient-name">Mrs. F. Osei, 67F</div>
+      <div class="patient-meta">Holter monitor setup · 24-hour monitoring</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-lead">Electrode placement</span>
+        <span class="ptag ptag-doc">Patient diary</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p3')">
+      <div class="patient-name">Mr. D. Paulson, 55M</div>
+      <div class="patient-meta">ECG quality issues · Artifact troubleshooting</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-equip">Equipment calibration</span>
+        <span class="ptag ptag-warn">Artifact sources</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p4')">
+      <div class="patient-name">Ms. T. Moreau, 49F</div>
+      <div class="patient-meta">New patient registration · Pre-procedure screening</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-doc">Patient ID</span>
+        <span class="ptag ptag-doc">Contraindication screen</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p5')">
+      <div class="patient-name">Mr. A. Nguyen, 72M</div>
+      <div class="patient-meta">Critical rhythm — findings transmission</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-warn">Critical value</span>
+        <span class="ptag ptag-doc">Transmission protocol</span>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+      <div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Quick Reference</div>
+      <div style="font-size:0.8rem;color:var(--text2);line-height:1.9;">
+        <div>📍 V1 → 4th ICS, right sternal border</div>
+        <div>📍 V2 → 4th ICS, left sternal border</div>
+        <div>📍 V3 → between V2 and V4</div>
+        <div>📍 V4 → 5th ICS, midclavicular line</div>
+        <div>📍 V5 → anterior axillary line (V4 level)</div>
+        <div>📍 V6 → midaxillary line (V4 level)</div>
+        <div style="color:var(--warn);font-weight:600;margin-top:6px;">RA=white · LA=black · RL=green · LL=red</div>
+        <div style="color:var(--accent);font-size:0.75rem;margin-top:4px;">(AHA standard; some use AAMI colors)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PATIENT 1 -->
+    <div id="p1-content">
+      <div class="section-header">
+        <div class="section-title">Mr. J. Watts, 61M — 12-Lead Setup & Lead Placement</div>
+        <span class="section-week">W7–W8 Content</span>
+      </div>
+
+      <div class="narrative">
+        Mr. Watts presents to the cardiac monitoring unit for a <strong>routine 12-lead ECG</strong> ordered for exertional chest pressure. He is cooperative but obese and diaphoretic. The technician must perform proper skin prep, apply electrodes, verify placement, and acquire a diagnostic-quality tracing before the interpreting physician is paged.
+      </div>
+
+      <div class="lead-diagram">
+        <div class="lead-diagram-title">📍 Precordial Lead Placement (V1–V6)</div>
+        <div class="lead-grid">
+          <div class="lead-item"><div class="lead-name">V1</div><div class="lead-loc">4th intercostal space, RIGHT sternal border</div></div>
+          <div class="lead-item"><div class="lead-name">V2</div><div class="lead-loc">4th intercostal space, LEFT sternal border</div></div>
+          <div class="lead-item"><div class="lead-name">V3</div><div class="lead-loc">Directly between V2 and V4</div></div>
+          <div class="lead-item"><div class="lead-name">V4</div><div class="lead-loc">5th intercostal space, midclavicular line</div></div>
+          <div class="lead-item"><div class="lead-name">V5</div><div class="lead-loc">Anterior axillary line, same level as V4</div></div>
+          <div class="lead-item"><div class="lead-name">V6</div><div class="lead-loc">Midaxillary line, same level as V4</div></div>
+        </div>
+        <div style="margin-top:12px;font-size:0.82rem;color:var(--text2);">
+          <strong style="color:var(--warn);">Limb leads:</strong> RA (right arm), LA (left arm), RL (right leg — ground), LL (left leg). Placed on the distal extremities or shoulder/hip when needed. Never on the torso.
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">🧴 Skin Preparation Protocol</div>
+        <div class="info-row"><span class="info-label">Step 1 — Clip hair</span><span class="info-val">Use disposable razor/clipper at electrode sites if excessive hair interferes</span></div>
+        <div class="info-row"><span class="info-label">Step 2 — Degrease</span><span class="info-val">Wipe each site with alcohol prep pad; allow to <span class="highlight">fully dry</span> before applying electrode</span></div>
+        <div class="info-row"><span class="info-label">Step 3 — Abrade (if needed)</span><span class="info-val">Light abrasion with gauze or prep pad for high-impedance skin (elderly, diaphoretic)</span></div>
+        <div class="info-row"><span class="info-label">Step 4 — Apply electrodes</span><span class="info-val">Press firmly, ensuring full contact; avoid bony prominences</span></div>
+        <div class="info-row"><span class="info-label">Diaphoretic patient</span><span class="info-val"><span class="warn-hl">Dry thoroughly</span> — moisture under electrode = motion artifact and poor adhesion</span></div>
+        <div class="info-row"><span class="info-label">Obese patient</span><span class="info-val">Use pannus lift or lateral positioning; avoid placing electrodes under skin folds</span></div>
+      </div>
+
+      <div class="step-list">
+        <div style="font-weight:700;font-size:0.88rem;color:var(--accent2);margin-bottom:12px;">✅ Pre-Acquisition Verification Checklist</div>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body"><strong>Patient ID verified</strong> — two identifiers (name + DOB or MRN) confirmed verbally and against order</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body"><strong>Lead placement confirmed</strong> — all 10 electrodes in correct anatomical position; no reversal</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body"><strong>Patient supine and still</strong> — movement and muscle artifact are the most common causes of poor tracing quality</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body"><strong>Machine calibration</strong> — 1 mV calibration pulse = <span class="warn-txt">10 mm tall</span> at standard (25 mm/sec, 10 mm/mV)</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-body"><strong>Baseline verified</strong> — flat isoelectric line before acquisition; no AC interference (60-cycle baseline)</div>
+        </div>
+      </div>
+
+      <!-- W7 QUIZ -->
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span>📋</span>
+          <span class="quiz-title">W7 Quiz — Lead Placement & Prep</span>
+          <span class="quiz-week-tag both">CRAT + CCT</span>
+        </div>
+
+        <div class="question-block" id="q1">
+          <div class="q-week">Week 7 · Lead Placement</div>
+          <div class="q-stem">You are setting up a 12-lead ECG on Mr. Watts. Where is <strong>V1</strong> correctly placed?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q1','A')"><span class="opt-letter">A</span> 4th intercostal space, left sternal border</div>
+            <div class="option" onclick="selectOpt('q1','B')"><span class="opt-letter">B</span> 5th intercostal space, midclavicular line</div>
+            <div class="option" onclick="selectOpt('q1','C')"><span class="opt-letter">C</span> 4th intercostal space, right sternal border</div>
+            <div class="option" onclick="selectOpt('q1','D')"><span class="opt-letter">D</span> 3rd intercostal space, right sternal border</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q1','C')">Submit</button>
+          <div class="explanation" id="q1-exp">✅ <strong>V1 = 4th ICS, RIGHT sternal border.</strong> V2 mirrors it on the LEFT. This pairing (V1 right, V2 left, same intercostal space) is the most tested lead placement fact on both exams. A common error is placing V1 at the 3rd ICS or on the wrong side — both produce a non-diagnostic tracing and an invalid ECG.</div>
+        </div>
+
+        <div class="question-block" id="q2">
+          <div class="q-week">Week 7 · Skin Prep</div>
+          <div class="q-stem">Mr. Watts is diaphoretic. After cleaning the electrode sites with alcohol, the technician immediately applies the electrodes. The tracing shows significant motion artifact. What is the <strong>most likely cause</strong> and correction?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q2','A')"><span class="opt-letter">A</span> Electrode brand incompatibility — replace with a different brand</div>
+            <div class="option" onclick="selectOpt('q2','B')"><span class="opt-letter">B</span> Alcohol was not allowed to dry before electrode application — moisture prevents proper adhesion; re-prep and dry completely before reapplying</div>
+            <div class="option" onclick="selectOpt('q2','C')"><span class="opt-letter">C</span> Patient is not supine — reposition and retry</div>
+            <div class="option" onclick="selectOpt('q2','D')"><span class="opt-letter">D</span> ECG machine filter is set incorrectly — switch from diagnostic to monitor mode</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q2','B')">Submit</button>
+          <div class="explanation" id="q2-exp">✅ <strong>Wet skin under electrodes = poor adhesion and artifact.</strong> Alcohol must dry completely before electrode placement. With a diaphoretic patient, additional steps include: thoroughly drying the skin with gauze, light abrasion to remove surface moisture, and re-applying new electrodes. Never apply electrodes to wet skin. This is one of the most practical exam questions in the procedural domain.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 2 -->
+    <div id="p2-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mrs. F. Osei, 67F — Holter Monitor Setup</div>
+        <span class="section-week">W8–W9 Content</span>
+      </div>
+
+      <div class="narrative">
+        Mrs. Osei reports <strong>palpitations occurring 2–3 times per week</strong>, primarily during evening activities. 24-hour Holter monitoring is ordered. The technician must apply the monitor, verify lead signal quality, instruct the patient on activity documentation, and confirm she understands how to use the event button.
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">📟 Holter Monitor Setup Protocol</div>
+        <div class="info-row"><span class="info-label">Standard lead channels</span><span class="info-val"><span class="highlight">2–3 channels</span> (modified bipolar leads — CM5, CC5, CH — or equivalent)</span></div>
+        <div class="info-row"><span class="info-label">Electrode positions</span><span class="info-val">On thorax (not extremities) — leads go where they stay secure over 24–48 hrs of movement</span></div>
+        <div class="info-row"><span class="info-label">Signal verification</span><span class="info-val">View real-time tracing on recorder screen; each channel must show clear P, QRS, T without artifact</span></div>
+        <div class="info-row"><span class="info-label">Tape/secure leads</span><span class="info-val">Loop excess cable and tape to skin to prevent tension on electrodes</span></div>
+        <div class="info-row"><span class="info-label">Avoid during monitoring</span><span class="info-val"><span class="warn-hl">No MRI, no electric blankets, no shower</span> (sponge bath only unless waterproof unit)</span></div>
+        <div class="info-row"><span class="info-label">Event button</span><span class="info-val">Patient presses when symptomatic — creates a time-stamped marker in the recording</span></div>
+        <div class="info-row"><span class="info-label">Patient diary</span><span class="info-val">Required — document all activities, symptoms, medications, sleep times with clock time for correlation</span></div>
+      </div>
+
+      <div class="checklist">
+        <div class="checklist-title">📝 Patient Instruction Checklist — Holter</div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Explain purpose: correlate symptoms with rhythm changes</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Demonstrate event button — press during any symptom (palpitations, chest pain, dizziness)</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Provide diary — write time, activity, symptom, any medications taken</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Avoid magnets, strong electromagnetic sources, MRI</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>No showering unless waterproof unit confirmed</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Return date/time confirmed; recorder must be returned with diary</div></div>
+        <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div>Contact number given for questions or if device feels loose</div></div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span>📋</span>
+          <span class="quiz-title">W8 Quiz — Holter & Equipment</span>
+          <span class="quiz-week-tag both">CRAT + CCT</span>
+        </div>
+
+        <div class="question-block" id="q3">
+          <div class="q-week">Week 8 · Holter Setup</div>
+          <div class="q-stem">Mrs. Osei asks why she needs to keep a diary during her Holter monitoring. What is the <strong>primary clinical purpose</strong> of the patient activity diary?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q3','A')"><span class="opt-letter">A</span> It is required by insurance for reimbursement purposes</div>
+            <div class="option" onclick="selectOpt('q3','B')"><span class="opt-letter">B</span> To correlate documented symptoms and activities with the recorded rhythm at corresponding times — identifying rhythm changes that coincide with symptoms</div>
+            <div class="option" onclick="selectOpt('q3','C')"><span class="opt-letter">C</span> To track medication compliance during the monitoring period</div>
+            <div class="option" onclick="selectOpt('q3','D')"><span class="opt-letter">D</span> To document electrode integrity and any technical problems with the recorder</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q3','B')">Submit</button>
+          <div class="explanation" id="q3-exp">✅ The diary is the <strong>clinical correlation tool</strong> — it allows the interpreting physician to find the rhythm recording at the exact time the patient reported symptoms. A patient who had palpitations at 7:14 PM while climbing stairs and pressed the event button gives the cardiologist a time-stamped moment to analyze. Without the diary, abnormal rhythms detected at random times cannot be linked to patient-reported symptoms.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 3 -->
+    <div id="p3-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. D. Paulson, 55M — ECG Quality & Artifact Troubleshooting</div>
+        <span class="section-week">W8–W9 Content</span>
+      </div>
+
+      <div class="narrative">
+        Mr. Paulson's ECG shows <strong>irregular baseline wandering</strong> and intermittent high-frequency artifact on the limb leads. The tracing is non-diagnostic. The technician must identify the source and correct before reacquisition.
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">⚡ Artifact Types & Corrections</div>
+        <div class="info-row">
+          <span class="info-label">Baseline wander (low-freq)</span>
+          <span class="info-val">Cause: Respiration, poor electrode contact, loose lead wire<br>Fix: Re-prep skin, secure electrodes, ask patient to breathe shallowly</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">60-cycle (AC) interference</span>
+          <span class="info-val">Cause: Electrical equipment nearby, ungrounded patient<br>Fix: Check RL ground lead, move equipment, use line filter (diagnostic mode vs monitor)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Muscle tremor artifact</span>
+          <span class="info-val">Cause: Patient movement, shivering, Parkinson's, anxiety<br>Fix: Warm blanket, ask patient to relax arms, reacquire; cannot filter without distorting QRS</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Intermittent signal loss</span>
+          <span class="info-val">Cause: Broken lead wire, loose snap connector, dried-out electrode<br>Fix: Replace electrode/wire; check each snap connection</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Lead reversal (RA/LA)</span>
+          <span class="info-val">Cause: Swapped limb leads during application<br>Fix: Negative P in Lead I + inverted global complex = RA/LA swap; replace leads correctly</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">⚙️ Machine Calibration Standards</div>
+        <div class="info-row"><span class="info-label">Standard paper speed</span><span class="info-val"><span class="highlight">25 mm/sec</span></span></div>
+        <div class="info-row"><span class="info-label">Standard gain/sensitivity</span><span class="info-val"><span class="highlight">10 mm/mV</span> (1 mV = 10 mm tall box)</span></div>
+        <div class="info-row"><span class="info-label">Calibration pulse</span><span class="info-val">Square wave, 1 mV, must be exactly <span class="highlight">10 mm tall</span></span></div>
+        <div class="info-row"><span class="info-label">Half standard (5 mm/mV)</span><span class="info-val">Used when QRS too tall (LVH); must be noted on tracing</span></div>
+        <div class="info-row"><span class="info-label">Double standard (20 mm/mV)</span><span class="info-val">Used when QRS very small; must be noted</span></div>
+        <div class="info-row"><span class="info-label">Filter settings</span><span class="info-val">Diagnostic mode (0.05–150 Hz): <span class="highlight">for interpretation</span>. Monitor mode: filtered, for bedside only</span></div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span>📋</span>
+          <span class="quiz-title">W9 Quiz — Artifact & Calibration</span>
+          <span class="quiz-week-tag both">CRAT + CCT</span>
+        </div>
+
+        <div class="question-block" id="q4">
+          <div class="q-week">Week 9 · Artifact Identification</div>
+          <div class="q-stem">Mr. Paulson's ECG shows a <strong>regular sinusoidal baseline oscillation</strong> at approximately 0.5 Hz that shifts the isoelectric line up and down with each breath. The QRS complexes are identifiable but partially obscured. This is most consistent with:</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q4','A')"><span class="opt-letter">A</span> 60-cycle AC interference — from nearby electrical equipment</div>
+            <div class="option" onclick="selectOpt('q4','B')"><span class="opt-letter">B</span> Muscle tremor artifact — from patient movement</div>
+            <div class="option" onclick="selectOpt('q4','C')"><span class="opt-letter">C</span> Baseline wander — from respiratory movement or poor electrode contact</div>
+            <div class="option" onclick="selectOpt('q4','D')"><span class="opt-letter">D</span> Lead reversal — from RA/LA swap</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q4','C')">Submit</button>
+          <div class="explanation" id="q4-exp">✅ <strong>Baseline wander</strong> produces a slow, rhythmic undulation of the isoelectric line — typically 0.3–0.5 Hz, synchronized with the respiratory cycle. It is caused by electrode movement with breathing, poor skin-electrode contact, or loose lead wires. AC interference produces a fine, rapid (60 Hz) fuzz on the tracing. Muscle tremor produces irregular, high-frequency noise. The fix here: re-prep skin, secure electrodes, ask patient to breathe shallowly during acquisition.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 4 -->
+    <div id="p4-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Ms. T. Moreau, 49F — Patient Registration & Pre-Procedure Screening</div>
+        <span class="section-week">W9–W10 Content</span>
+      </div>
+
+      <div class="narrative">
+        Ms. Moreau is a new patient presenting for a <strong>pre-operative stress test</strong>. The technician must complete patient registration, verify the order, screen for contraindications, obtain consent acknowledgment, and document all pre-procedure data before proceeding.
+      </div>
+
+      <div class="step-list">
+        <div style="font-weight:700;font-size:0.88rem;color:var(--purple);margin-bottom:12px;">🆔 Patient Registration & Verification Protocol</div>
+        <div class="step-item">
+          <div class="step-num purple">1</div>
+          <div class="step-body"><strong>Two-identifier verification</strong> — name + date of birth (or MRN). Never rely on room number or verbal confirmation alone.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num purple">2</div>
+          <div class="step-body"><strong>Order verification</strong> — confirm procedure ordered matches the test being performed; note ordering physician and indication.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num purple">3</div>
+          <div class="step-body"><strong>Allergy/medication reconciliation</strong> — specifically note beta-blockers (affect HR response), theophylline (adenosine contraindication), and anticoagulants.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num purple">4</div>
+          <div class="step-body"><strong>Symptom history</strong> — recent chest pain, dyspnea, syncope, palpitations; document onset and character.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num purple">5</div>
+          <div class="step-body"><strong>Informed consent/acknowledgment</strong> — patient understands the procedure; document in chart. Technicians verify consent is signed — they do not obtain it independently.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num purple">6</div>
+          <div class="step-body"><strong>Pre-procedure vitals</strong> — HR, BP, SpO2, respiratory rate; documented as baseline before any intervention.</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">🚫 Absolute Contraindications — Stress Testing (Any Protocol)</div>
+        <div class="info-row"><span class="info-label">Acute MI (within 2 days)</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Unstable angina (not stabilized)</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Uncontrolled arrhythmias with hemodynamic compromise</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Severe symptomatic aortic stenosis</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Acute pulmonary embolism</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Acute myocarditis/pericarditis</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+        <div class="info-row"><span class="info-label">Uncontrolled heart failure</span><span class="info-val"><span class="danger-txt">Do not proceed</span></span></div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span>📋</span>
+          <span class="quiz-title">W10 Quiz — Registration & Screening</span>
+          <span class="quiz-week-tag crat">CRAT 5–9%</span>
+        </div>
+
+        <div class="question-block" id="q5">
+          <div class="q-week">Week 10 · Patient Registration</div>
+          <div class="q-stem">Before beginning a 12-lead ECG, the patient verbally states their name when you ask. What is the <strong>minimum acceptable patient identification standard</strong>?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q5','A')"><span class="opt-letter">A</span> Verbal name confirmation is sufficient — the patient knows who they are</div>
+            <div class="option" onclick="selectOpt('q5','B')"><span class="opt-letter">B</span> Two identifiers confirmed — name PLUS a second identifier (DOB, MRN, or address) verified against the order</div>
+            <div class="option" onclick="selectOpt('q5','C')"><span class="opt-letter">C</span> Room number and name — the hospital system ensures patients are in the correct room</div>
+            <div class="option" onclick="selectOpt('q5','D')"><span class="opt-letter">D</span> Name and physician name — confirm who ordered the test and that the patient knows their doctor</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q5','B')">Submit</button>
+          <div class="explanation" id="q5-exp">✅ <strong>Two-identifier verification is the Joint Commission standard.</strong> Name alone is insufficient — patients may respond to any name when ill, confused, or hard of hearing. The second identifier (DOB, MRN) must be compared against the written order or armband. Room number is never an acceptable identifier. This applies before every cardiac procedure including ECG acquisition, Holter application, and stress testing prep.</div>
+        </div>
+
+        <div class="question-block" id="q6">
+          <div class="q-week">Week 10 · Contraindication Screening</div>
+          <div class="q-stem">Ms. Moreau's pre-procedure vitals show BP of <strong>218/114 mmHg</strong>. She is asymptomatic. The stress test order is on the chart. What is the correct action?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q6','A')"><span class="opt-letter">A</span> Proceed — she is asymptomatic and the order is valid</div>
+            <div class="option" onclick="selectOpt('q6','B')"><span class="opt-letter">B</span> Recheck BP in 5 minutes and proceed if unchanged</div>
+            <div class="option" onclick="selectOpt('q6','C')"><span class="opt-letter">C</span> Notify the ordering physician before proceeding — uncontrolled hypertension (SBP >200 or DBP >110) is a relative contraindication to stress testing</div>
+            <div class="option" onclick="selectOpt('q6','D')"><span class="opt-letter">D</span> Cancel the test and reschedule — BP above 200 is an absolute contraindication</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q6','C')">Submit</button>
+          <div class="explanation" id="q6-exp">✅ <strong>Notify the physician.</strong> SBP >200 mmHg or DBP >110 mmHg at rest is a <strong>relative contraindication</strong> to stress testing — not absolute. The physician decides whether to proceed, modify, or defer. The technician's role is to identify the finding, document it, and communicate to the ordering provider before the test begins. Proceeding without notification is outside the technician's scope; canceling unilaterally without physician input is also incorrect.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 5 -->
+    <div id="p5-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. A. Nguyen, 72M — Critical Findings & Transmission Protocol</div>
+        <span class="section-week">W10–W11 Content</span>
+      </div>
+
+      <div class="narrative">
+        Mr. Nguyen is on telemetry monitoring post-cardiac catheterization. At 0314, the monitoring technician identifies a <strong>sustained run of ventricular tachycardia at 160 bpm lasting 32 seconds</strong> before converting spontaneously to sinus rhythm. The patient is currently sleeping. The technician must follow the critical findings protocol — document, notify, transmit, and log.
+      </div>
+
+      <div class="step-list">
+        <div style="font-weight:700;font-size:0.88rem;color:var(--warn);margin-bottom:12px;">⚠️ Critical Findings Notification Protocol</div>
+        <div class="step-item">
+          <div class="step-num warn">1</div>
+          <div class="step-body"><strong>Print/capture the rhythm strip</strong> immediately — document the event with time-stamp before the rhythm scrolls off the screen.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num warn">2</div>
+          <div class="step-body"><strong>Assess patient status</strong> — if the patient is unresponsive or hemodynamically unstable, initiate emergency response first (call code or RRT). Documentation follows.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num warn">3</div>
+          <div class="step-body"><strong>Notify bedside nurse / charge nurse</strong> — verbally, immediately, with patient name, MRN, rhythm identified, duration, and current patient status.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num warn">4</div>
+          <div class="step-body"><strong>Transmit strip to ordering physician / cardiologist</strong> — per facility protocol; may include fax, EMR messaging, or direct page with strip attached.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num warn">5</div>
+          <div class="step-body"><strong>Document the notification</strong> — time, name of person notified, what was communicated, and their response/instructions. This is a medicolegal requirement.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num warn">6</div>
+          <div class="step-body"><strong>Continued monitoring</strong> — keep the patient on continuous telemetry; note any recurrence and repeat notification protocol if the rhythm returns.</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">🔴 Common Critical Rhythm Notifications</div>
+        <div class="info-row"><span class="info-label">Ventricular fibrillation</span><span class="info-val"><span class="danger-txt">Code immediately</span> — notify simultaneously</span></div>
+        <div class="info-row"><span class="info-label">Sustained VT (&gt;30 sec or hemodynamically unstable)</span><span class="info-val"><span class="danger-txt">Immediate notification</span>; assess pulse</span></div>
+        <div class="info-row"><span class="info-label">Complete heart block (3rd degree AV block)</span><span class="info-val">Immediate physician notification; pacemaker may be needed</span></div>
+        <div class="info-row"><span class="info-label">Asystole</span><span class="info-val"><span class="danger-txt">Code immediately</span> — verify lead contact first</span></div>
+        <div class="info-row"><span class="info-label">HR &lt;30 or &gt;180 bpm sustained</span><span class="info-val">Immediate bedside nurse notification per facility protocol</span></div>
+        <div class="info-row"><span class="info-label">New ST elevation ≥1mm (non-Q leads)</span><span class="info-val">Immediate notification — possible STEMI</span></div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span>📋</span>
+          <span class="quiz-title">W11 Integration Quiz — Documentation & Findings</span>
+          <span class="quiz-week-tag crat">CRAT 5–9%</span>
+        </div>
+
+        <div class="question-block" id="q7">
+          <div class="q-week">Week 11 · Critical Findings Protocol</div>
+          <div class="q-stem">At 0314, you identify a 32-second run of VT on Mr. Nguyen's telemetry. He converts spontaneously and appears to be sleeping. What is the <strong>correct sequence of actions</strong>?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q7','A')"><span class="opt-letter">A</span> Wait until 0600 nursing shift change to report — the rhythm converted spontaneously and the patient is currently stable</div>
+            <div class="option" onclick="selectOpt('q7','B')"><span class="opt-letter">B</span> Print the strip, assess patient, notify bedside nurse immediately, document the notification with time and person notified</div>
+            <div class="option" onclick="selectOpt('q7','C')"><span class="opt-letter">C</span> Notify the physician directly by phone — bypass the nurse since this is a physician-level decision</div>
+            <div class="option" onclick="selectOpt('q7','D')"><span class="opt-letter">D</span> Document the finding in the chart and flag for the morning cardiologist review</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q7','B')">Submit</button>
+          <div class="explanation" id="q7-exp">✅ <strong>Immediate bedside nurse notification is the correct first clinical step</strong> (after securing the strip and doing a rapid patient status check). The bedside nurse is the immediate patient safety responder. The monitoring tech's role is to: capture the event, assess the patient's current state, escalate immediately, and document everything. Never defer a critical rhythm event — spontaneous conversion does not eliminate the risk of recurrence or hemodynamic instability.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<script>
+  function selectPatient(id) {
+    document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('[id$="-content"]').forEach(c => c.classList.add('hidden'));
+    event.currentTarget.classList.add('active');
+    const el = document.getElementById(id + '-content');
+    if (el) el.classList.remove('hidden');
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  const answers = {};
+  function selectOpt(qid, opt) {
+    if (answers[qid]?.submitted) return;
+    document.querySelectorAll(`#${qid} .option`).forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll(`#${qid} .option`).forEach(o => {
+      if (o.textContent.trim()[0] === opt) o.classList.add('selected');
+    });
+    answers[qid] = { selected: opt, submitted: false };
+  }
+  function submitQ(qid, correct) {
+    if (!answers[qid]?.selected || answers[qid].submitted) return;
+    answers[qid].submitted = true;
+    const selected = answers[qid].selected;
+    document.querySelectorAll(`#${qid} .option`).forEach(o => {
+      const letter = o.textContent.trim()[0];
+      if (letter === correct) o.classList.add('correct');
+      else if (letter === selected && selected !== correct) o.classList.add('incorrect');
+    });
+    document.getElementById(`${qid}-exp`).classList.add('show');
+  }
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>

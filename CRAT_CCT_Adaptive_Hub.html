@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CRAT/CCT Adaptive Learning Hub</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --card: #1e2d45;
+    --border: #2a3f5e;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --accent3: #93c5fd;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f1f5f9;
+      --bg2: #ffffff;
+      --bg3: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent2: #3b82f6;
+      --accent3: #60a5fa;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f1f5f9; --bg2: #ffffff; --bg3: #f8fafc; --card: #ffffff;
+    --border: #e2e8f0; --accent: #2563eb; --accent2: #3b82f6; --accent3: #60a5fa;
+    --text: #0f172a; --text2: #475569; --text3: #94a3b8; color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .header .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3);
+    color: var(--accent2); padding: 4px 12px; border-radius: 999px;
+    font-size: .75rem; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: 2rem; font-weight: 800; color: var(--text);
+    text-wrap: balance; line-height: 1.2;
+  }
+  .header h1 span { color: var(--accent2); }
+  .header p { color: var(--text2); margin-top: 8px; font-size: .95rem; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 1.75rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-card .lbl { font-size: .75rem; color: var(--text3); margin-top: 2px; font-weight: 500; }
+
+  /* ── SECTION HEADERS ── */
+  .section-title {
+    font-size: 1.1rem; font-weight: 700; color: var(--text);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  }
+
+  /* ── WEEK GRID ── */
+  .weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color .2s, transform .15s;
+  }
+  .week-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .week-header {
+    background: linear-gradient(135deg, rgba(59,130,246,.12), rgba(139,92,246,.08));
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .week-header h3 { font-size: .9rem; font-weight: 700; color: var(--text); }
+  .week-badge {
+    font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .badge-quiz { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .badge-test { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+  .badge-mock { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); }
+  .badge-gap { background: rgba(139,92,246,.15); color: var(--purple); border: 1px solid rgba(139,92,246,.3); }
+  .week-files { padding: 12px 16px; }
+  .week-file-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: color .15s;
+  }
+  .week-file-row:last-child { border-bottom: none; }
+  .week-file-row:hover .file-name { color: var(--accent2); }
+  .file-name { font-size: .85rem; color: var(--text); font-weight: 500; }
+  .file-meta { display: flex; align-items: center; gap: 8px; }
+  .file-score {
+    font-size: .75rem; padding: 2px 8px; border-radius: 999px;
+    font-weight: 600;
+  }
+  .score-high { background: rgba(16,185,129,.15); color: var(--green); }
+  .score-mid  { background: rgba(245,158,11,.15);  color: var(--yellow); }
+  .score-low  { background: rgba(239,68,68,.15);   color: var(--red); }
+  .score-new  { background: rgba(100,116,139,.15); color: var(--text3); }
+  .launch-btn {
+    background: var(--accent);
+    color: white;
+    border: none; cursor: pointer;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: .75rem; font-weight: 600;
+    transition: background .15s;
+  }
+  .launch-btn:hover { background: var(--accent2); }
+
+  /* ── REMEDIATION PANEL ── */
+  .remediation-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .rem-header {
+    background: linear-gradient(135deg, rgba(239,68,68,.12), rgba(245,158,11,.08));
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .rem-header h2 { font-size: 1rem; font-weight: 700; }
+  .rem-header .count-badge {
+    background: rgba(239,68,68,.15); color: var(--red);
+    border: 1px solid rgba(239,68,68,.3);
+    padding: 3px 10px; border-radius: 999px;
+    font-size: .75rem; font-weight: 700;
+  }
+  .rem-body { padding: 16px 20px; }
+  .rem-topic-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .rem-topic-row:last-child { border-bottom: none; }
+  .topic-info .topic-name { font-size: .875rem; font-weight: 600; }
+  .topic-info .topic-src  { font-size: .75rem; color: var(--text3); margin-top: 2px; }
+  .miss-bar {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .75rem; color: var(--red); font-weight: 700;
+  }
+  .miss-pips { display: flex; gap: 3px; }
+  .pip {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .pip-fill { background: var(--red); }
+  .pip-empty { background: var(--border); }
+
+  /* ── ADAPTIVE QUIZ LAUNCH ── */
+  .launch-panel {
+    background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(139,92,246,.06));
+    border: 1px solid rgba(59,130,246,.25);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  .launch-panel h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
+  .launch-panel p { color: var(--text2); font-size: .9rem; margin-bottom: 20px; }
+  .launch-controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; }
+  .control-group label { font-size: .8rem; color: var(--text2); font-weight: 600; }
+  .control-group select, .control-group input[type=range] {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 6px 10px;
+    font-size: .85rem; outline: none;
+  }
+  .control-group select:focus { border-color: var(--accent); }
+  .launch-big-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: white; border: none; cursor: pointer;
+    padding: 14px 32px; border-radius: 12px;
+    font-size: 1rem; font-weight: 700;
+    transition: opacity .2s, transform .15s;
+    box-shadow: 0 4px 20px rgba(59,130,246,.3);
+  }
+  .launch-big-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .launch-big-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .quiz-mix-info {
+    display: flex; justify-content: center; gap: 20px;
+    font-size: .8rem; color: var(--text2); flex-wrap: wrap;
+  }
+  .mix-item { display: flex; align-items: center; gap: 5px; }
+  .mix-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── QUIZ MODAL ── */
+  #quiz-modal {
+    display: none;
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,.85);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  }
+  #quiz-modal.active { display: flex; align-items: flex-start; justify-content: center; }
+  .quiz-container {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%; max-width: 680px;
+    padding: 32px;
+    margin: auto;
+  }
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .quiz-top h2 { font-size: 1.1rem; font-weight: 800; }
+  .close-quiz {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer;
+    width: 32px; height: 32px; border-radius: 8px;
+    font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+    transition: color .15s;
+  }
+  .close-quiz:hover { color: var(--red); border-color: var(--red); }
+  .progress-bar-wrap {
+    background: var(--border); border-radius: 999px;
+    height: 6px; margin-bottom: 28px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    border-radius: 999px;
+    transition: width .3s ease;
+  }
+  .q-counter {
+    font-size: .8rem; color: var(--text3); text-align: right;
+    margin-top: 6px; margin-bottom: 20px;
+  }
+  .q-topic-tag {
+    display: inline-block;
+    background: rgba(59,130,246,.12); color: var(--accent2);
+    border: 1px solid rgba(59,130,246,.2);
+    padding: 3px 10px; border-radius: 999px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .q-stem {
+    font-size: 1rem; font-weight: 600; line-height: 1.6;
+    margin-bottom: 20px; color: var(--text);
+  }
+  .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .option-btn {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    cursor: pointer; text-align: left;
+    transition: border-color .15s, background .15s;
+    color: var(--text); font-size: .9rem; line-height: 1.5;
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(59,130,246,.06); }
+  .option-btn.selected { border-color: var(--accent); background: rgba(59,130,246,.1); }
+  .option-btn:disabled { cursor: not-allowed; }
+  .option-btn.correct  { border-color: var(--green) !important; background: rgba(16,185,129,.1) !important; }
+  .option-btn.wrong    { border-color: var(--red)   !important; background: rgba(239,68,68,.08) !important; }
+  .opt-letter {
+    min-width: 26px; height: 26px;
+    background: var(--border); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 800; color: var(--text2);
+    flex-shrink: 0;
+  }
+  .option-btn.selected .opt-letter { background: var(--accent); color: white; }
+  .option-btn.correct  .opt-letter { background: var(--green); color: white; }
+  .option-btn.wrong    .opt-letter { background: var(--red);   color: white; }
+  .next-btn {
+    background: var(--accent); color: white; border: none; cursor: pointer;
+    padding: 12px 28px; border-radius: 10px; font-size: .95rem; font-weight: 700;
+    width: 100%; transition: background .15s;
+  }
+  .next-btn:hover { background: var(--accent2); }
+  .next-btn:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; }
+  .rem-tag {
+    display: inline-block;
+    background: rgba(239,68,68,.12); color: var(--red);
+    border: 1px solid rgba(239,68,68,.2);
+    padding: 3px 10px; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; margin-left: 8px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+
+  /* ── DEBRIEF ── */
+  #debrief-modal {
+    display: none; position: fixed; inset: 0; z-index: 1001;
+    background: rgba(0,0,0,.9); backdrop-filter: blur(4px);
+    overflow-y: auto;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  }
+  #debrief-modal.active { display: flex; align-items: flex-start; justify-content: center; }
+  .debrief-container {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+    width: 100%; max-width: 720px; padding: 32px; margin: auto;
+  }
+  .debrief-score-hero {
+    text-align: center;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+  }
+  .score-circle {
+    width: 100px; height: 100px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 2rem; font-weight: 900;
+    border: 4px solid;
+  }
+  .score-high-bg  { background: rgba(16,185,129,.12); border-color: var(--green); color: var(--green); }
+  .score-mid-bg   { background: rgba(245,158,11,.12);  border-color: var(--yellow); color: var(--yellow); }
+  .score-low-bg   { background: rgba(239,68,68,.12);   border-color: var(--red);   color: var(--red); }
+  .debrief-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+  .debrief-sub   { font-size: .9rem; color: var(--text2); }
+  .q-review-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 28px; }
+  .q-review-card {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .qr-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+  }
+  .qr-status {
+    font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .qr-correct  { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .qr-wrong    { background: rgba(239,68,68,.15);   color: var(--red);   border: 1px solid rgba(239,68,68,.3); }
+  .qr-stem { font-size: .875rem; font-weight: 600; color: var(--text); flex: 1; }
+  .qr-body { padding: 0 16px 16px; }
+  .qr-answer-row {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: .825rem; margin-top: 10px; line-height: 1.5;
+  }
+  .qr-label { font-weight: 700; min-width: 90px; flex-shrink: 0; }
+  .qr-label.correct { color: var(--green); }
+  .qr-label.wrong   { color: var(--red); }
+  .qr-label.why     { color: var(--yellow); }
+  .qr-label.expl    { color: var(--accent2); }
+  .wrong-reason-box {
+    margin-top: 10px;
+    background: rgba(239,68,68,.06);
+    border: 1px solid rgba(239,68,68,.2);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: .825rem; line-height: 1.6; color: var(--text2);
+  }
+  .wrong-reason-box strong { color: var(--red); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  .expl-box {
+    margin-top: 10px;
+    background: rgba(59,130,246,.06);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: .825rem; line-height: 1.6; color: var(--text2);
+  }
+  .expl-box strong { color: var(--accent2); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  .remediation-queued {
+    margin-top: 10px;
+    background: rgba(239,68,68,.06);
+    border: 1px solid rgba(239,68,68,.2);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: .78rem; color: var(--red); font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .debrief-actions {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .debrief-actions button {
+    flex: 1; min-width: 140px;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: .9rem; font-weight: 700; cursor: pointer; border: none;
+    transition: opacity .15s;
+  }
+  .debrief-actions button:hover { opacity: .85; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border) !important; }
+
+  /* ── EMPTY STATES ── */
+  .empty-rem {
+    text-align: center; padding: 32px;
+    color: var(--text3); font-size: .9rem;
+  }
+  .empty-rem .icon { font-size: 2.5rem; margin-bottom: 8px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--green); color: white;
+    padding: 10px 18px; border-radius: 10px;
+    font-size: .875rem; font-weight: 600;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s; pointer-events: none;
+    max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.5rem; }
+    .quiz-container, .debrief-container { padding: 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="badge">🫀 CRAT / CCT Exam Prep</div>
+  <h1>Adaptive Learning <span>Hub</span></h1>
+  <p>20 files · Week 7 through Mocks · Cross-file remediation engine</p>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-row" id="stats-row">
+  <div class="stat-card"><div class="num" id="stat-total">0</div><div class="lbl">Questions Attempted</div></div>
+  <div class="stat-card"><div class="num" id="stat-accuracy">—</div><div class="lbl">Overall Accuracy</div></div>
+  <div class="stat-card"><div class="num" id="stat-missed">0</div><div class="lbl">Topics in Remediation</div></div>
+  <div class="stat-card"><div class="num" id="stat-files">0</div><div class="lbl">Files Touched</div></div>
+</div>
+
+<!-- LAUNCH PANEL -->
+<div class="launch-panel">
+  <h2>🎲 Launch Adaptive Quiz</h2>
+  <p>Pulls standard questions + randomized remediation from your miss bank across all files.</p>
+  <div class="launch-controls">
+    <div class="control-group">
+      <label>Standard Qs</label>
+      <select id="std-count">
+        <option value="5">5</option>
+        <option value="7" selected>7</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Remediation Qs</label>
+      <select id="rem-count">
+        <option value="0">0 (Standard only)</option>
+        <option value="random" selected>Random (1–5)</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Topic Filter</label>
+      <select id="topic-filter">
+        <option value="all" selected>All Topics</option>
+        <option value="rhythms">Rhythms</option>
+        <option value="12lead">12-Lead ECG</option>
+        <option value="blocks">Blocks & Conduction</option>
+        <option value="stress">Stress Testing</option>
+        <option value="ambulatory">Ambulatory Monitoring</option>
+        <option value="procedures">Procedures & Admin</option>
+      </select>
+    </div>
+  </div>
+  <button class="launch-big-btn" id="launch-adaptive-btn" onclick="launchAdaptiveQuiz()">
+    ⚡ Start Adaptive Quiz
+  </button>
+  <div class="quiz-mix-info" id="mix-info" style="margin-top:14px;">
+    <div class="mix-item"><div class="mix-dot" style="background:var(--accent)"></div> Standard bank</div>
+    <div class="mix-item"><div class="mix-dot" style="background:var(--red)"></div> Missed-topic remediation</div>
+    <div class="mix-item"><div class="mix-dot" style="background:var(--purple)"></div> AI-generated variants</div>
+  </div>
+</div>
+
+<!-- WEEKS GRID -->
+<div class="section-title"><div class="dot"></div> All Study Files</div>
+<div class="weeks-grid" id="weeks-grid"></div>
+
+<!-- REMEDIATION PANEL -->
+<div class="remediation-panel">
+  <div class="rem-header">
+    <h2>🔁 Remediation Bank</h2>
+    <span class="count-badge" id="rem-badge">0 topics</span>
+  </div>
+  <div class="rem-body" id="rem-body">
+    <div class="empty-rem">
+      <div class="icon">✅</div>
+      <div>No missed topics yet — start a quiz to begin tracking performance.</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div id="quiz-modal">
+  <div class="quiz-container">
+    <div class="quiz-top">
+      <h2 id="quiz-title">Quiz</h2>
+      <button class="close-quiz" onclick="closeQuiz()">✕</button>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="q-progress" style="width:0%"></div>
+    </div>
+    <div class="q-counter" id="q-counter"></div>
+    <div id="q-topic-tag" class="q-topic-tag"></div>
+    <div id="q-stem" class="q-stem"></div>
+    <div class="options-list" id="options-list"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>
+      Next Question →
+    </button>
+  </div>
+</div>
+
+<!-- DEBRIEF MODAL -->
+<div id="debrief-modal">
+  <div class="debrief-container">
+    <div class="debrief-score-hero" id="debrief-hero"></div>
+    <div class="section-title" style="margin-bottom:16px;"><div class="dot" style="background:var(--text2)"></div> Full Question Review</div>
+    <div class="q-review-list" id="q-review-list"></div>
+    <div class="debrief-actions">
+      <button class="btn-secondary" onclick="closeDebrief()">← Back to Hub</button>
+      <button class="btn-primary" onclick="closeDebrief(); launchAdaptiveQuiz()">🔁 New Adaptive Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  MASTER QUESTION BANK — All 20 files, Week 7+
+// ═══════════════════════════════════════════════
+const QUESTION_BANK = [
+  // ── WEEK 7 ──────────────────────────────────
+  // W7Q1: Sinus Rhythm Ward
+  { id:'w7q1_1', qid:'w7q1_1', file:'W7Q1', week:7, type:'quiz', topic:'sinus-rhythms', topicLabel:'Sinus Rhythms',
+    domain:'rhythms',
+    stem:'A patient\'s ECG shows regular P waves before every QRS at a rate of 85 bpm with a PR interval of 0.16s. What is the rhythm?',
+    options:[{id:'a',text:'A) Sinus tachycardia'},{id:'b',text:'B) Normal sinus rhythm'},{id:'c',text:'C) Sinus bradycardia'},{id:'d',text:'D) Junctional rhythm'}],
+    correct:'B',
+    explanation:'Normal sinus rhythm: rate 60–100 bpm, regular P waves before each QRS, PR interval 0.12–0.20s.',
+    wrongReasons:{ A:'Sinus tachycardia requires rate >100 bpm; this patient is at 85 bpm.', C:'Sinus bradycardia requires rate <60 bpm.', D:'Junctional rhythms have absent, inverted, or retrograde P waves — not upright P waves before each QRS.' }
+  },
+  { id:'w7q1_2', qid:'w7q1_2', file:'W7Q1', week:7, type:'quiz', topic:'sinus-rhythms', topicLabel:'Sinus Rhythms',
+    domain:'rhythms',
+    stem:'Sinus arrhythmia is characterized by:',
+    options:[{id:'a',text:'A) Irregular rhythm related to respiration'},{id:'b',text:'B) Dropped QRS complexes'},{id:'c',text:'C) Absent P waves'},{id:'d',text:'D) Delta waves'}],
+    correct:'A',
+    explanation:'Sinus arrhythmia: phasic variation in rate with respiration — accelerates on inspiration, slows on expiration. Normal variant.',
+    wrongReasons:{ B:'Dropped QRS complexes characterize AV blocks (Mobitz II, complete block).', C:'Absent P waves suggest atrial fibrillation or junctional/ventricular rhythms.', D:'Delta waves are the hallmark of Wolff-Parkinson-White pre-excitation syndrome.' }
+  },
+  { id:'w7q1_3', qid:'w7q1_3', file:'W7Q1', week:7, type:'quiz', topic:'sinus-bradycardia', topicLabel:'Sinus Bradycardia',
+    domain:'rhythms',
+    stem:'A trained athlete\'s resting ECG shows a rate of 48 bpm with normal P-QRS morphology. The most appropriate clinical response is:',
+    options:[{id:'a',text:'A) Immediate atropine administration'},{id:'b',text:'B) Transcutaneous pacing standby'},{id:'c',text:'C) Document as benign bradycardia in a conditioned athlete'},{id:'d',text:'D) Refer for permanent pacemaker'}],
+    correct:'C',
+    explanation:'Sinus bradycardia in athletes results from vagal tone — physiologically normal, requires no intervention if asymptomatic.',
+    wrongReasons:{ A:'Atropine is for symptomatic bradycardia (hypotension, syncope, AMS) — not asymptomatic physiologic bradycardia.', B:'Pacing standby is reserved for symptomatic or hemodynamically significant bradycardia.', D:'Pacemaker is indicated for symptomatic sinus node dysfunction, not asymptomatic athletic bradycardia.' }
+  },
+  // W7T1: Ventricular Ectopy Ward
+  { id:'w7t1_1', qid:'w7t1_1', file:'W7T1', week:7, type:'test', topic:'ventricular-ectopy', topicLabel:'Ventricular Ectopy',
+    domain:'rhythms',
+    stem:'PVCs are defined as:',
+    options:[{id:'a',text:'A) Narrow QRS <0.10s, preceded by P wave'},{id:'b',text:'B) Wide QRS >0.12s, not preceded by a P wave, with a compensatory pause'},{id:'c',text:'C) Wide QRS preceded by delta wave'},{id:'d',text:'D) Narrow QRS with retrograde P waves'}],
+    correct:'B',
+    explanation:'PVC characteristics: wide QRS >0.12s, no preceding P wave, bizarre morphology, compensatory pause (the SA node fires on schedule but the ventricle is refractory).',
+    wrongReasons:{ A:'Narrow QRS with P wave describes a normal sinus beat or PAC — not a PVC.', C:'Wide QRS with a delta wave describes a WPW-conducted beat (antidromic), not a PVC.', D:'Narrow QRS with retrograde P waves describes a junctional beat or AVNRT.' }
+  },
+  { id:'w7t1_2', qid:'w7t1_2', file:'W7T1', week:7, type:'test', topic:'ventricular-ectopy', topicLabel:'Ventricular Ectopy',
+    domain:'rhythms',
+    stem:'Bigeminy is defined as:',
+    options:[{id:'a',text:'A) Every other beat is a PVC'},{id:'b',text:'B) Every third beat is a PVC'},{id:'c',text:'C) Two PVCs in a row'},{id:'d',text:'D) Three or more consecutive PVCs'}],
+    correct:'A',
+    explanation:'Bigeminy = alternating normal beat and PVC (1:1 ratio). Trigeminy = every third beat is a PVC. Couplet = two consecutive PVCs. Run ≥3 PVCs = VT.',
+    wrongReasons:{ B:'Every third beat is a PVC describes trigeminy.', C:'Two consecutive PVCs are called a couplet (or pair).', D:'Three or more consecutive PVCs meets the definition of ventricular tachycardia.' }
+  },
+  { id:'w7t1_3', qid:'w7t1_3', file:'W7T1', week:7, type:'test', topic:'vfib', topicLabel:'Ventricular Fibrillation',
+    domain:'rhythms',
+    stem:'Ventricular fibrillation on ECG appears as:',
+    options:[{id:'a',text:'A) Rapid regular wide-complex rhythm at 300 bpm'},{id:'b',text:'B) Chaotic irregular undulations with no identifiable QRS complexes'},{id:'c',text:'C) Sawtooth flutter waves at 300 bpm'},{id:'d',text:'D) Wide QRS tachycardia with AV dissociation'}],
+    correct:'B',
+    explanation:'VFib: completely chaotic, no organized electrical activity, no identifiable P waves, QRS, or T waves. Coarse VFib has larger amplitude, fine VFib smaller.',
+    wrongReasons:{ A:'Rapid regular wide-complex tachycardia at ~300 bpm describes ventricular flutter.', C:'Sawtooth waves at ~300 bpm characterize atrial flutter with 1:1 conduction or ventricular flutter.', D:'Wide QRS tachycardia with AV dissociation describes ventricular tachycardia.' }
+  },
+
+  // ── WEEK 8 ──────────────────────────────────
+  // W8Q1: AV Blocks Ward
+  { id:'w8q1_1', qid:'w8q1_1', file:'W8Q1', week:8, type:'quiz', topic:'av-blocks', topicLabel:'AV Blocks',
+    domain:'blocks',
+    stem:'In Mobitz Type I (Wenckebach) AV block:',
+    options:[{id:'a',text:'A) The PR interval is fixed and QRS complexes are randomly dropped'},{id:'b',text:'B) The PR interval progressively lengthens until a QRS is dropped, then resets'},{id:'c',text:'C) No P waves conduct to the ventricles'},{id:'d',text:'D) The PR interval is constant with 2:1 P:QRS ratio'}],
+    correct:'B',
+    explanation:'Wenckebach (Mobitz I): classic progressive PR prolongation → non-conducted P wave → PR resets. Usually in AV node; often benign.',
+    wrongReasons:{ A:'Fixed PR with randomly dropped QRS describes Mobitz Type II — a more serious block at the bundle of His.', C:'No P waves conducting describes third-degree (complete) AV block.', D:'Fixed PR with 2:1 ratio can occur in Mobitz II or as a fixed 2:1 block — not Wenckebach.' }
+  },
+  { id:'w8q1_2', qid:'w8q1_2', file:'W8Q1', week:8, type:'quiz', topic:'av-blocks', topicLabel:'AV Blocks',
+    domain:'blocks',
+    stem:'Third-degree AV block is confirmed when:',
+    options:[{id:'a',text:'A) PR interval exceeds 0.20 seconds'},{id:'b',text:'B) P waves and QRS complexes are present but have no relationship to each other'},{id:'c',text:'C) The QRS is narrow and rate is 60 bpm'},{id:'d',text:'D) Every other P wave is blocked'}],
+    correct:'B',
+    explanation:'Complete (3rd degree) AV block: AV dissociation — atria and ventricles beat independently. P-P intervals are regular, R-R intervals are regular, but PR is constantly varying.',
+    wrongReasons:{ A:'PR >0.20s is first-degree AV block — conduction is delayed but every impulse conducts.', C:'Narrow QRS at 60 bpm could be normal sinus rhythm or a junctional escape.', D:'Every other P wave blocked is 2:1 AV block (could be Mobitz I or II pattern).' }
+  },
+  { id:'w8q1_3', qid:'w8q1_3', file:'W8Q1', week:8, type:'quiz', topic:'av-blocks', topicLabel:'First-Degree AV Block',
+    domain:'blocks',
+    stem:'First-degree AV block is defined as:',
+    options:[{id:'a',text:'A) PR interval >0.20s with every P wave conducting'},{id:'b',text:'B) Intermittent dropped QRS complexes'},{id:'c',text:'C) PR interval <0.12s'},{id:'d',text:'D) Complete AV dissociation'}],
+    correct:'A',
+    explanation:'First-degree AV block: PR interval consistently >0.20s (200 ms), but every P wave conducts to produce a QRS. No beats are dropped.',
+    wrongReasons:{ B:'Intermittent dropped QRS complexes indicate second-degree AV block (Mobitz I or II).', C:'PR <0.12s (120 ms) suggests accelerated AV conduction or pre-excitation (WPW).', D:'Complete AV dissociation is third-degree (complete) AV block.' }
+  },
+  // W8Q2: 12-Lead ECG Ward
+  { id:'w8q2_1', qid:'w8q2_1', file:'W8Q2', week:8, type:'quiz', topic:'12lead-basics', topicLabel:'12-Lead ECG Basics',
+    domain:'12lead',
+    stem:'Lead II views the heart from:',
+    options:[{id:'a',text:'A) Right arm to left arm (horizontal)'},{id:'b',text:'B) Right arm to left leg (inferior-lateral)'},{id:'c',text:'C) Left arm to left leg'},{id:'d',text:'D) Anterior chest V3-V4 septal view'}],
+    correct:'B',
+    explanation:'Lead II: RA(-) to LL(+). Roughly parallel to the heart\'s electrical axis (~60°). Best lead for P-wave morphology and rhythm strips. Part of the inferior leads (II, III, aVF).',
+    wrongReasons:{ A:'Right arm to left arm describes Lead I, which views the lateral wall.', C:'Left arm to left leg describes Lead III, one of the inferior leads.', D:'V3-V4 are precordial leads viewing the anterior/septal wall — unrelated to limb lead geometry.' }
+  },
+  { id:'w8q2_2', qid:'w8q2_2', file:'W8Q2', week:8, type:'quiz', topic:'electrode-placement', topicLabel:'Electrode Placement',
+    domain:'12lead',
+    stem:'The correct placement for V4 is:',
+    options:[{id:'a',text:'A) 4th intercostal space, right sternal border'},{id:'b',text:'B) 5th intercostal space, left midclavicular line'},{id:'c',text:'C) Left anterior axillary line, same level as V4'},{id:'d',text:'D) 4th intercostal space, left sternal border'}],
+    correct:'B',
+    explanation:'V4: 5th intercostal space, midclavicular line. This is the apex lead and anchor for V4-V6 placement.',
+    wrongReasons:{ A:'4th ICS right sternal border is V1 placement.', C:'Left anterior axillary line at V4 level is V5, not V4.', D:'4th ICS left sternal border is V2 placement.' }
+  },
+  // W8T1: SVT Ward
+  { id:'w8t1_1', qid:'w8t1_1', file:'W8T1', week:8, type:'test', topic:'svt', topicLabel:'Supraventricular Tachycardia',
+    domain:'rhythms',
+    stem:'AVNRT is best characterized by:',
+    options:[{id:'a',text:'A) Long RP tachycardia with P waves visible before each QRS'},{id:'b',text:'B) Short RP tachycardia with P waves buried in or just after QRS'},{id:'c',text:'C) P waves absent, irregularly irregular rhythm'},{id:'d',text:'D) Wide QRS tachycardia with rate 180 bpm'}],
+    correct:'B',
+    explanation:'AVNRT: re-entry within the AV node. Atria and ventricles activate near-simultaneously → P waves buried in QRS (typical) or just after. Short RP interval (<70 ms).',
+    wrongReasons:{ A:'Long RP tachycardia (RP>PR) suggests atypical AVNRT, AVRT with slow accessory pathway, or atrial tachycardia.', C:'No P waves with irregularly irregular rhythm describes atrial fibrillation.', D:'Wide QRS tachycardia at 180 bpm suggests ventricular tachycardia or SVT with aberrancy.' }
+  },
+  { id:'w8t1_2', qid:'w8t1_2', file:'W8T1', week:8, type:'test', topic:'atrial-flutter', topicLabel:'Atrial Flutter',
+    domain:'rhythms',
+    stem:'Classic atrial flutter has an atrial rate of:',
+    options:[{id:'a',text:'A) 100–150 bpm'},{id:'b',text:'B) 250–350 bpm (typically ~300 bpm)'},{id:'c',text:'C) 350–600 bpm'},{id:'d',text:'D) 60–100 bpm'}],
+    correct:'B',
+    explanation:'Typical atrial flutter: atrial rate ~300 bpm (250–350), producing sawtooth flutter waves in inferior leads (II, III, aVF). AV node usually conducts 2:1, giving a ventricular rate of ~150 bpm.',
+    wrongReasons:{ A:'100–150 bpm is the typical ventricular response in 2:1 flutter or SVT range — not the atrial rate.', C:'350–600 bpm is the atrial rate in atrial fibrillation, not flutter.', D:'60–100 bpm is the normal sinus rate range.' }
+  },
+  { id:'w8t1_3', qid:'w8t1_3', file:'W8T1', week:8, type:'test', topic:'afib', topicLabel:'Atrial Fibrillation',
+    domain:'rhythms',
+    stem:'The key ECG feature distinguishing atrial fibrillation from other rhythms is:',
+    options:[{id:'a',text:'A) Regular rhythm with P waves'},{id:'b',text:'B) Irregularly irregular rhythm with absent distinct P waves and fibrillatory baseline'},{id:'c',text:'C) Regular rhythm with sawtooth waves'},{id:'d',text:'D) Wide QRS >0.12s'}],
+    correct:'B',
+    explanation:'AFib hallmarks: (1) irregularly irregular R-R intervals, (2) absent distinct P waves replaced by fibrillatory (f) waves at 350–600 bpm, (3) narrow QRS (unless aberrancy or accessory pathway).',
+    wrongReasons:{ A:'Regular rhythm with P waves before each QRS is normal sinus rhythm or sinus tachycardia.', C:'Regular rhythm with sawtooth waves is atrial flutter.', D:'Wide QRS >0.12s alone suggests BBB, aberrant conduction, or ventricular origin — not specific to AFib.' }
+  },
+
+  // ── WEEK 9 ──────────────────────────────────
+  // W9Q1: Pacemaker Rhythms Ward
+  { id:'w9q1_1', qid:'w9q1_1', file:'W9Q1', week:9, type:'quiz', topic:'pacemaker-basics', topicLabel:'Pacemaker Rhythms',
+    domain:'rhythms',
+    stem:'A pacemaker spike followed by a wide QRS complex indicates:',
+    options:[{id:'a',text:'A) Atrial pacing'},{id:'b',text:'B) Ventricular pacing'},{id:'c',text:'C) Pacemaker malfunction'},{id:'d',text:'D) Normal sinus capture'}],
+    correct:'B',
+    explanation:'Ventricular pacing: spike → wide QRS (LBBB-pattern if RV paced) because ventricular depolarization spreads cell-to-cell, not via His-Purkinje system.',
+    wrongReasons:{ A:'Atrial pacing produces a spike → narrow P wave → native QRS (if AV conduction intact).', C:'Pacemaker malfunction (failure to capture) shows a spike without a following QRS, not a spike WITH a wide QRS.', D:'Normal sinus capture shows no pacer spike — it reflects intrinsic conduction.' }
+  },
+  { id:'w9q1_2', qid:'w9q1_2', file:'W9Q1', week:9, type:'quiz', topic:'pacemaker-basics', topicLabel:'Pacemaker Failure',
+    domain:'rhythms',
+    stem:'Failure to capture on a pacemaker strip is identified by:',
+    options:[{id:'a',text:'A) Pacemaker spikes with no following cardiac complex'},{id:'b',text:'B) Pacemaker spikes at an irregular rate'},{id:'c',text:'C) P waves occurring without QRS complexes'},{id:'d',text:'D) Wide QRS complexes without pacer spikes'}],
+    correct:'A',
+    explanation:'Failure to capture: pacer fires (spike present) but fails to depolarize cardiac tissue → spike not followed by P wave or QRS. Causes include lead displacement, increased threshold, battery depletion.',
+    wrongReasons:{ B:'Irregular spike rate suggests failure to sense (asynchronous firing) or rate modulation issues, not failure to capture.', C:'P waves without QRS complexes describe AV block — unrelated to pacemaker capture failure.', D:'Wide QRS without spikes indicates ventricular escape or intrinsic aberrant conduction, not pacemaker malfunction.' }
+  },
+  // W9Q2: Bundle Branch Blocks Ward
+  { id:'w9q2_1', qid:'w9q2_1', file:'W9Q2', week:9, type:'quiz', topic:'bbb', topicLabel:'Bundle Branch Blocks',
+    domain:'blocks',
+    stem:'LBBB (Left Bundle Branch Block) is identified by:',
+    options:[{id:'a',text:'A) RSR\' pattern in V1, wide S in V5-V6'},{id:'b',text:'B) Broad notched R wave in I and aVL, broad monophasic QS or rS in V1'},{id:'c',text:'C) PR >0.20s with normal QRS width'},{id:'d',text:'D) Delta wave at onset of QRS in lateral leads'}],
+    correct:'B',
+    explanation:'LBBB criteria: QRS ≥120 ms, broad notched (M-shaped) R in I, aVL, V5-V6; broad QS or rS in V1; absence of septal Q waves in I, V5-V6.',
+    wrongReasons:{ A:'RSR\' in V1 with wide S in V5-V6 is RBBB (right bundle branch block) — the classic "rabbit ears" in V1.', C:'PR >0.20s with normal QRS is first-degree AV block, not a bundle branch block.', D:'Delta wave indicates pre-excitation (WPW syndrome), not a bundle branch block.' }
+  },
+  { id:'w9q2_2', qid:'w9q2_2', file:'W9Q2', week:9, type:'quiz', topic:'bbb', topicLabel:'Bundle Branch Blocks',
+    domain:'blocks',
+    stem:'RBBB (Right Bundle Branch Block) produces which pattern in V1?',
+    options:[{id:'a',text:'A) Broad monophasic R wave'},{id:'b',text:'B) QS pattern'},{id:'c',text:"C) RSR' (or rSR') with terminal R' — 'rabbit ears'"},{id:'d',text:'D) Tall R wave with ST depression'}],
+    correct:'C',
+    explanation:'RBBB: QRS ≥120ms, RSR\' in V1/V2 (terminal R\'), wide slurred S in I, V5, V6. Activation: septum → LV → late RV through myocardium (slow cell-to-cell) = terminal delay in right leads.',
+    wrongReasons:{ A:'A broad monophasic R wave in V1 suggests RV hypertrophy, posterior MI, or LBBB pattern in V1.', B:'QS pattern in V1 suggests old anterior MI or LBBB.', D:'Tall R with ST depression in V1 suggests RVH or reciprocal change, not the specific BBB pattern.' }
+  },
+  // W9T1: Advanced Conduction Test
+  { id:'w9t1_1', qid:'w9t1_1', file:'W9T1', week:9, type:'test', topic:'wpw', topicLabel:'WPW / Pre-excitation',
+    domain:'blocks',
+    stem:'The delta wave in WPW syndrome results from:',
+    options:[{id:'a',text:'A) Delayed AV nodal conduction'},{id:'b',text:'B) Early ventricular activation via an accessory pathway bypassing the AV node'},{id:'c',text:'C) Pacemaker firing in the right ventricle'},{id:'d',text:'D) Left bundle branch block with slow conduction'}],
+    correct:'B',
+    explanation:'WPW: Kent bundle (accessory pathway) pre-excites the ventricle before AV nodal conduction arrives → initial slurred upstroke (delta wave), short PR (<0.12s), wide QRS.',
+    wrongReasons:{ A:'Delayed AV nodal conduction causes first-degree block (long PR) — the opposite of WPW\'s short PR.', C:'RV pacing produces a wide QRS/LBBB pattern — no delta wave, and PR would not be short.', D:'LBBB produces wide QRS but no delta wave; PR is not shortened in LBBB.' }
+  },
+  { id:'w9t1_2', qid:'w9t1_2', file:'W9T1', week:9, type:'test', topic:'av-blocks', topicLabel:'Advanced AV Block',
+    domain:'blocks',
+    stem:'Mobitz Type II AV block is more clinically dangerous than Mobitz Type I because:',
+    options:[{id:'a',text:'A) It has longer PR intervals'},{id:'b',text:'B) It is located in the AV node and responds to atropine'},{id:'c',text:'C) The block is in the His-Purkinje system and can progress to complete heart block without warning'},{id:'d',text:'D) It causes faster ventricular rates'}],
+    correct:'C',
+    explanation:'Mobitz II block is infranodal (bundle of His or bundle branches). Drops beats without PR prolongation. High risk of sudden complete heart block → syncope, cardiac arrest. Pacemaker usually indicated.',
+    wrongReasons:{ A:'Mobitz II does NOT have progressively longer PR intervals — that is Wenckebach (Mobitz I).', B:'Mobitz II is infranodal and does NOT reliably respond to atropine (atropine works on AV node, not His-Purkinje).', D:'Mobitz II may actually cause slower ventricular rates due to dropped beats.' }
+  },
+
+  // ── WEEK 10 ──────────────────────────────────
+  // W10Q1: ST/T Wave & Ischemia Quiz
+  { id:'w10q1_1', qid:'w10q1_1', file:'W10Q1', week:10, type:'quiz', topic:'ischemia-infarct', topicLabel:'ST/T Wave Changes',
+    domain:'12lead',
+    stem:'ST elevation in leads II, III, and aVF with reciprocal ST depression in I and aVL indicates:',
+    options:[{id:'a',text:'A) Anterior STEMI'},{id:'b',text:'B) Inferior STEMI'},{id:'c',text:'C) Lateral STEMI'},{id:'d',text:'D) Posterior STEMI'}],
+    correct:'B',
+    explanation:'Inferior STEMI: ST elevation in II, III, aVF (inferior leads, supplied by RCA). Reciprocal changes (ST depression) appear in the opposite leads (I, aVL = lateral).',
+    wrongReasons:{ A:'Anterior STEMI: ST elevation in V1–V4 (anterior leads, supplied by LAD). No inferior lead involvement.', C:'Lateral STEMI: ST elevation in I, aVL, V5–V6 (lateral wall, supplied by LCx or diagonal).', D:'Posterior STEMI: ST depression and tall R in V1–V2 (reciprocal); confirmed with posterior leads V7–V9.' }
+  },
+  { id:'w10q1_2', qid:'w10q1_2', file:'W10Q1', week:10, type:'quiz', topic:'ischemia-infarct', topicLabel:'ST/T Wave Changes',
+    domain:'12lead',
+    stem:'T-wave inversions in a patient with chest pain most likely indicate:',
+    options:[{id:'a',text:'A) Normal variant with no clinical significance'},{id:'b',text:'B) Myocardial ischemia or NSTEMI in the territory of T-wave inversion'},{id:'c',text:'C) Right bundle branch block'},{id:'d',text:'D) Pericarditis'}],
+    correct:'B',
+    explanation:'New T-wave inversions in the clinical context of chest pain indicate myocardial ischemia or NSTEMI. The territory of inversion corresponds to the affected coronary artery territory.',
+    wrongReasons:{ A:'T-wave inversions in V1-V3 or aVR can be normal variants, but symmetrical T-wave inversions in context of chest pain are not normal.', C:'RBBB produces T-wave inversions in V1-V2 (discordant T waves) — a secondary repolarization change, not ischemia.', D:'Pericarditis produces diffuse saddle-shaped ST elevation (not focal T-wave inversions) ± PR depression.' }
+  },
+  // W10Q2: Axis & 12-Lead Quiz
+  { id:'w10q2_1', qid:'w10q2_1', file:'W10Q2', week:10, type:'quiz', topic:'axis', topicLabel:'Electrical Axis',
+    domain:'12lead',
+    stem:'Left axis deviation (LAD) is defined as a frontal plane axis of:',
+    options:[{id:'a',text:'A) 0° to -30°'},{id:'b',text:'B) -30° to -90°'},{id:'c',text:'C) +90° to +180°'},{id:'d',text:'D) 0° to +90°'}],
+    correct:'B',
+    explanation:'Normal axis: 0° to +90°. Left axis deviation: -30° to -90°. Right axis deviation: +90° to +180°. Extreme RAD (Northwest axis): -90° to ±180°.',
+    wrongReasons:{ A:'0° to -30° is borderline/indeterminate — not traditionally classified as LAD.', C:'+90° to +180° is right axis deviation (RAD).', D:'0° to +90° is the normal frontal axis range.' }
+  },
+  { id:'w10q2_2', qid:'w10q2_2', file:'W10Q2', week:10, type:'quiz', topic:'lvh', topicLabel:'LVH / RVH',
+    domain:'12lead',
+    stem:'The Sokolow-Lyon voltage criterion for LVH is:',
+    options:[{id:'a',text:'A) S in V1 + R in V5 or V6 ≥ 35 mm'},{id:'b',text:'B) R in aVL ≥ 11 mm alone'},{id:'c',text:'C) R in V5 + S in V1 ≥ 20 mm'},{id:'d',text:'D) Total QRS voltage in all leads ≥ 200 mm'}],
+    correct:'A',
+    explanation:'Sokolow-Lyon: SV1 + RV5 (or RV6) ≥ 35 mm indicates LVH. Sensitivity ~50%, specificity ~85%. Additional criteria include Cornell voltage and Lewis index.',
+    wrongReasons:{ B:'R in aVL ≥ 11 mm is the Cornell voltage criterion — a different (not Sokolow-Lyon) criterion for LVH.', C:'The formula is correct direction but reversed leads — it should be S in V1 + R in V5/V6 (SV1+RV5), not the reverse.', D:'Total QRS voltage summed across all leads is not a standard LVH criterion.' }
+  },
+  // W10T1: Advanced 12-Lead & Axis Test
+  { id:'w10t1_1', qid:'w10t1_1', file:'W10T1', week:10, type:'test', topic:'anterior-mi', topicLabel:'Anterior MI Patterns',
+    domain:'12lead',
+    stem:'In an anterior STEMI, which coronary artery is most commonly occluded?',
+    options:[{id:'a',text:'A) Right coronary artery (RCA)'},{id:'b',text:'B) Left circumflex artery (LCx)'},{id:'c',text:'C) Left anterior descending artery (LAD)'},{id:'d',text:'D) Left main coronary artery (LMCA) in all cases'}],
+    correct:'C',
+    explanation:'Anterior STEMI: LAD occlusion → ST elevation V1–V4. LAD supplies anterior wall of LV and anterior 2/3 of interventricular septum.',
+    wrongReasons:{ A:'RCA occlusion causes inferior STEMI (ST elevation II, III, aVF) ± right ventricular MI.', B:'LCx occlusion causes lateral or posterolateral STEMI (ST elevation I, aVL, V5-V6).', D:'LMCA occlusion causes massive anterior + lateral MI, but isolated anterior STEMI is LAD, not necessarily LMCA.' }
+  },
+  { id:'w10t1_2', qid:'w10t1_2', file:'W10T1', week:10, type:'test', topic:'posterior-mi', topicLabel:'Posterior MI',
+    domain:'12lead',
+    stem:'Posterior MI is suspected when V1-V2 show:',
+    options:[{id:'a',text:'A) Pathologic Q waves and ST elevation'},{id:'b',text:'B) Tall R wave, ST depression, and upright T waves (mirror image of posterior STEMI)'},{id:'c',text:'C) RSR\' pattern'},{id:'d',text:'D) Low voltage QRS complexes'}],
+    correct:'B',
+    explanation:'Posterior MI (reciprocal changes): tall R (= Q mirror), ST depression (= ST elevation mirror), upright T (= T inversion mirror) in V1-V2. Confirm with posterior leads V7-V9 showing true ST elevation.',
+    wrongReasons:{ A:'Pathologic Q waves and ST elevation in V1-V2 suggest anterior MI (STEMI), not posterior.', C:'RSR\' in V1-V2 is RBBB, not posterior MI.', D:'Low voltage in V1-V2 is nonspecific (pericardial effusion, obesity, COPD) — not posterior MI.' }
+  },
+
+  // ── WEEK 11 ──────────────────────────────────
+  // W11Q1: AV Blocks & Junctional Quiz
+  { id:'w11q1_1', qid:'w11q1_1', file:'W11Q1', week:11, type:'quiz', topic:'junctional', topicLabel:'Junctional Rhythms',
+    domain:'rhythms',
+    stem:'An accelerated junctional rhythm has a rate of:',
+    options:[{id:'a',text:'A) <40 bpm'},{id:'b',text:'B) 40–60 bpm'},{id:'c',text:'C) 60–100 bpm'},{id:'d',text:'D) >100 bpm'}],
+    correct:'C',
+    explanation:'Accelerated junctional rhythm: AV junctional rate that exceeds its intrinsic escape rate (40-60 bpm) but stays below 100 bpm. Rate 60-100 bpm. P waves absent, inverted, or retrograde.',
+    wrongReasons:{ A:'<40 bpm is below the normal junctional escape rate — this would be a critically slow junctional escape or complete block escape.', B:'40–60 bpm is the junctional escape rhythm rate (normal AV node intrinsic rate).', D:'>100 bpm meets the definition of junctional tachycardia, not accelerated junctional rhythm.' }
+  },
+  { id:'w11q1_2', qid:'w11q1_2', file:'W11Q1', week:11, type:'quiz', topic:'av-blocks', topicLabel:'High-Degree AV Block',
+    domain:'blocks',
+    stem:'In complete (third-degree) AV block with a wide QRS escape, the escape pacemaker is located:',
+    options:[{id:'a',text:'A) SA node'},{id:'b',text:'B) AV node'},{id:'c',text:'C) Bundle of His'},{id:'d',text:'D) Ventricular myocardium (below bifurcation of the bundle of His)'}],
+    correct:'D',
+    explanation:'Wide QRS escape in complete heart block = ventricular (idioventricular) escape pacemaker below the bundle of His bifurcation. Rate 20-40 bpm. Narrow QRS escape = junctional/His escape (more stable).',
+    wrongReasons:{ A:'SA node is the primary pacemaker for atria, not the escape pacemaker in complete AV block.', B:'AV nodal escape produces narrow QRS at 40-60 bpm (His bundle still conducts normally).', C:'Bundle of His escape produces narrow or slightly wide QRS at 40-60 bpm — not the typical wide-complex escape.' }
+  },
+  // W11T1: Advanced 12-Lead Test
+  { id:'w11t1_1', qid:'w11t1_1', file:'W11T1', week:11, type:'test', topic:'bifascicular-block', topicLabel:'Bifascicular Block',
+    domain:'blocks',
+    stem:'RBBB + LAFB (left anterior fascicular block) constitutes:',
+    options:[{id:'a',text:'A) Complete AV block'},{id:'b',text:'B) Bifascicular block'},{id:'c',text:'C) Trifascicular block'},{id:'d',text:'D) LBBB pattern'}],
+    correct:'B',
+    explanation:'Bifascicular block: 2 of 3 fascicles blocked. RBBB blocks the right bundle; LAFB blocks the anterior fascicle of the left bundle. Remaining conduction via posterior fascicle only. Associated with PR prolongation suggests trifascicular disease.',
+    wrongReasons:{ A:'Complete AV block is AV dissociation — both atrial and ventricular activity are present but independent. RBBB+LAFB does not equal complete block.', C:'Trifascicular block involves RBBB + LAFB + prolonged PR (or complete block of all 3 fascicles).', D:'LBBB requires block of the entire left bundle — RBBB+LAFB is not equivalent to LBBB.' }
+  },
+  // W11M1: Full Gap Integration Mock
+  { id:'w11m1_1', qid:'w11m1_1', file:'W11M1', week:11, type:'mock', topic:'mixed-review', topicLabel:'Mixed Review',
+    domain:'rhythms',
+    stem:'A patient in the ICU has: rate 150 bpm, narrow QRS, no visible P waves, regular rhythm. Best diagnosis:',
+    options:[{id:'a',text:'A) Sinus tachycardia'},{id:'b',text:'B) SVT (AVNRT most likely)'},{id:'c',text:'C) Atrial flutter with 2:1 block'},{id:'d',text:'D) Ventricular tachycardia'}],
+    correct:'C',
+    explanation:'Rate 150 bpm + no visible P waves + regular + narrow QRS: flutter waves may be hidden. Classic atrial flutter: atrial rate ~300, 2:1 block → ventricular rate ~150. Look for subtle sawtooth in II, III, aVF. Vagal maneuver or adenosine slows AV conduction, unmasking flutter waves.',
+    wrongReasons:{ A:'Sinus tachycardia should have visible upright P waves before each QRS, usually identifiable in lead II.', B:'AVNRT is also possible at 150 bpm, but atrial flutter with 2:1 is a critical diagnosis to exclude; both present similarly.', D:'VT is wide-complex tachycardia; this patient has narrow QRS excluding a ventricular origin (unless aberrancy).' }
+  },
+
+  // ── GAP FILES ──────────────────────────────────
+  // Cardiac Stress Testing Ward
+  { id:'gap1_1', qid:'gap1_1', file:'GapFile1', week:11, type:'quiz', topic:'stress-testing', topicLabel:'Stress Testing Protocol',
+    domain:'stress',
+    stem:'The standard Bruce protocol treadmill stress test increases workload every:',
+    options:[{id:'a',text:'A) 2 minutes'},{id:'b',text:'B) 3 minutes'},{id:'c',text:'C) 5 minutes'},{id:'d',text:'D) 1 minute'}],
+    correct:'B',
+    explanation:'Bruce protocol: stages of 3 minutes each, increasing speed and grade. Stage 1: 1.7 mph/10% grade (1.7 METs); each stage adds ~3 METs. Most widely used clinical stress test.',
+    wrongReasons:{ A:'2-minute stages describe the modified Naughton or some custom protocols, not the standard Bruce.', C:'5-minute stages would be too slow for a standard clinical stress test; no standard protocol uses 5-minute stages.', D:'1-minute stages describe the Ramp protocol or the modified Balke, not the Bruce.' }
+  },
+  { id:'gap1_2', qid:'gap1_2', file:'GapFile1', week:11, type:'quiz', topic:'stress-test-indications', topicLabel:'Stress Test Indications',
+    domain:'stress',
+    stem:'Which ST change during stress testing is considered a POSITIVE (abnormal) finding?',
+    options:[{id:'a',text:'A) J-point ST elevation ≥1 mm in leads without prior Q waves'},{id:'b',text:'B) Upsloping ST depression <0.5 mm'},{id:'c',text:'C) T-wave normalization in a resting inverted T'},{id:'d',text:'D) Junctional (J-point) depression with rapid upslope'}],
+    correct:'A',
+    explanation:'Positive stress test: ≥1mm horizontal or downsloping ST depression ≥60-80ms after J-point, OR new ST elevation ≥1mm in leads without prior Q waves (indicates active ischemia/spasm). ST elevation in leads WITH Q waves may indicate dyskinesis, not new ischemia.',
+    wrongReasons:{ B:'Upsloping ST depression <0.5 mm is a normal or equivocal finding — not diagnostic of ischemia.', C:'T-wave normalization during exercise (pseudonormalization) can be a sign of ischemia but is not the primary positive criterion.', D:'Junctional depression with rapid upslope (upsloping ≥1 mm/s) is considered normal and not a positive finding.' }
+  },
+  { id:'gap1_3', qid:'gap1_3', file:'GapFile1', week:11, type:'quiz', topic:'stress-test-termination', topicLabel:'Stress Test Termination',
+    domain:'stress',
+    stem:'Which finding is an ABSOLUTE indication to terminate a stress test?',
+    options:[{id:'a',text:'A) Heart rate reaching 85% of maximum predicted'},{id:'b',text:'B) Sustained ventricular tachycardia'},{id:'c',text:'C) New ST depression of 1 mm in multiple leads — a relative criterion suggesting ischemia but not mandating immediate termination'},{id:'d',text:'D) ST depression of 2 mm at peak exercise'}],
+    correct:'B',
+    explanation:'Absolute termination criteria (AHA/ACSM): ST elevation ≥1mm in leads without diagnostic Q waves, sustained VT, drop in systolic BP >10 mmHg from baseline despite workload increase with other evidence of ischemia, signs of poor perfusion (pallor, cyanosis, confusion), moderate-severe angina (3+ on angina scale), technical difficulties monitoring the ECG or BP, subject\'s request to stop.',
+    wrongReasons:{ A:'Reaching 85% max HR is the target endpoint for submaximal testing (pharmacologic stress pre-imaging), not an indication to stop — the test is designed to reach this.', C:'1mm ST depression is a relative criterion (meaningful diagnostic finding) but not an absolute stop criterion; the test may continue with physician guidance.', D:'2mm ST depression at peak exercise is a relative criterion suggesting significant ischemia; it may prompt termination with physician discretion but is not on the absolute list.' }
+  },
+
+  // Cardiac Procedures & Admin Ward
+  { id:'gap2_1', qid:'gap2_1', file:'GapFile2', week:11, type:'quiz', topic:'informed-consent', topicLabel:'Patient Consent & Admin',
+    domain:'procedures',
+    stem:'Before performing a Holter monitor application, the technician must:',
+    options:[{id:'a',text:'A) Obtain written consent only if the patient is under 18'},{id:'b',text:'B) Verify the physician order, explain the procedure, and obtain the patient\'s verbal or written consent'},{id:'c',text:'C) Proceed immediately as it is a non-invasive procedure requiring no consent'},{id:'d',text:'D) Have the patient sign the same consent as a cardiac catheterization'}],
+    correct:'B',
+    explanation:'For any cardiac procedure: verify physician order, perform patient identification, explain the procedure in understandable terms, obtain appropriate consent, and document. Even non-invasive procedures require patient education and consent.',
+    wrongReasons:{ A:'Consent applies to all patients, not only minors. Adults with capacity must consent for all procedures.', C:'Non-invasive does not mean consent-free. All procedures require explanation and consent (may be implied/verbal for routine monitoring, but must still occur).', D:'Holter monitoring requires standard monitoring consent — not the same level as an invasive cardiac catheterization consent form.' }
+  },
+  { id:'gap2_2', qid:'gap2_2', file:'GapFile2', week:11, type:'quiz', topic:'patient-prep', topicLabel:'Patient Preparation',
+    domain:'procedures',
+    stem:'Proper skin preparation before electrode application includes:',
+    options:[{id:'a',text:'A) Applying lotion to increase conductivity'},{id:'b',text:'B) Clipping excessive hair, abrading skin gently with gauze, and wiping with alcohol'},{id:'c',text:'C) Applying electrodes directly over clothing for comfort'},{id:'d',text:'D) Wetting the skin with water only'}],
+    correct:'B',
+    explanation:'Proper skin prep: clip hair if needed, clean with alcohol pad, gently abrade with dry gauze to remove dead skin cells/oil, allow to dry. This reduces impedance and prevents artifact.',
+    wrongReasons:{ A:'Lotion INCREASES impedance (the opposite of what is needed) — never apply lotion before electrodes.', C:'Applying over clothing severely degrades signal quality and is never acceptable for diagnostic ECG.', D:'Water alone does not remove oil/dead skin cells effectively and increases risk of electrode detachment.' }
+  },
+  { id:'gap2_3', qid:'gap2_3', file:'GapFile2', week:11, type:'quiz', topic:'artifact', topicLabel:'ECG Artifact Recognition',
+    domain:'procedures',
+    stem:'Somatic tremor artifact on a 12-lead ECG is best reduced by:',
+    options:[{id:'a',text:'A) Increasing paper speed to 50 mm/s'},{id:'b',text:'B) Having the patient relax, lie still, place arms at sides with elbows slightly bent'},{id:'c',text:'C) Repositioning limb leads to the torso (Mason-Likar modification)'},{id:'d',text:'D) Applying more electrode gel'}],
+    correct:'B',
+    explanation:'Somatic tremor: muscle activity creates high-frequency irregular baseline noise. Reduction: patient relaxation, comfortable supine position, arms by sides with slight elbow bend (reduces muscle tension), warm room, quiet environment.',
+    wrongReasons:{ A:'Increasing paper speed helps analyze high-rate rhythms but does not eliminate somatic tremor.', C:'Mason-Likar modification reduces motion artifact during stress testing but doesn\'t address resting tremor.', D:'More electrode gel may help with electrical contact but won\'t stop involuntary muscle movement causing the artifact.' }
+  },
+
+  // Ambulatory Monitoring Ward (uses correct architecture from v2)
+  { id:'gap3_1', qid:'gap3_1', file:'GapFile3', week:11, type:'quiz', topic:'holter-leads', topicLabel:'Holter Lead Placement',
+    domain:'ambulatory',
+    stem:'In a standard 2-channel Holter monitor, electrode placement is designed to:',
+    options:[{id:'a',text:'A) Maximize patient comfort regardless of signal quality'},{id:'b',text:'B) Simulate leads II and V5 for optimal P-wave and ischemia monitoring'},{id:'c',text:'C) Match the exact 12-lead electrode positions'},{id:'d',text:'D) Prioritize anterior chest wall placement to detect only ventricular ectopy'}],
+    correct:'B',
+    explanation:'Standard Holter placement simulates Lead II (inferior P-wave axis — best P-wave visibility) and V5 (lateral, sensitive for ST ischemia changes). This combination gives comprehensive arrhythmia AND ischemia detection.',
+    wrongReasons:{ A:'Patient comfort is secondary to diagnostic signal quality in Holter placement.', C:'Holter uses modified lead positions (chest electrodes only) — exact 12-lead positions are not feasible with ambulatory monitoring.', D:'Anterior-only placement would miss inferior wall ischemia and produce poor P-wave axis for arrhythmia analysis.' }
+  },
+  { id:'gap3_2', qid:'gap3_2', file:'GapFile3', week:11, type:'quiz', topic:'monitor-selection', topicLabel:'Monitor Selection',
+    domain:'ambulatory',
+    stem:'A patient with daily palpitations that last 30 seconds and self-terminate would BEST be evaluated with:',
+    options:[{id:'a',text:'A) Standard 12-lead ECG in the office'},{id:'b',text:'B) 24-hour Holter monitor'},{id:'c',text:'C) Mobile Cardiac Telemetry (MCT)'},{id:'d',text:'D) Implantable loop recorder (ILR)'}],
+    correct:'B',
+    explanation:'Daily symptoms lasting seconds to minutes → 24-48 hour Holter is appropriate. High symptom frequency means the event will likely be captured within the monitoring period.',
+    wrongReasons:{ A:'Office ECG only captures rhythm at that moment — daily palpitations unlikely to occur during the brief visit.', C:'MCT is best for infrequent symptoms (weekly or monthly) requiring longer monitoring with real-time analysis.', D:'ILR is for very infrequent, unexplained syncope or rare events occurring over months to years.' }
+  },
+  { id:'gap3_3', qid:'gap3_3', file:'GapFile3', week:11, type:'quiz', topic:'mct-vs-event', topicLabel:'MCT vs Event Monitor',
+    domain:'ambulatory',
+    stem:'Mobile Cardiac Telemetry (MCT) differs from a traditional event monitor because:',
+    options:[{id:'a',text:'A) MCT requires the patient to press a button to record events'},{id:'b',text:'B) MCT continuously transmits ECG data to a monitoring center for real-time analysis'},{id:'c',text:'C) MCT is only used in-hospital'},{id:'d',text:'D) MCT cannot detect asymptomatic arrhythmias'}],
+    correct:'B',
+    explanation:'MCT hallmark: continuous ECG transmission to a monitoring center with auto-detection algorithms AND human review. Can detect asymptomatic events the patient would never self-report. Superior to event monitors for high-risk patients.',
+    wrongReasons:{ A:'Patient-activated recording describes an event monitor (loop recorder), not MCT. MCT is auto-triggered.', C:'MCT is specifically designed for ambulatory (out-of-hospital) monitoring, not in-hospital.', D:'MCT EXCELS at detecting asymptomatic arrhythmias via auto-detection — this is a key advantage over patient-activated event monitors.' }
+  },
+
+  // Jan 1 Mock & Jan 8 Go/No-Go
+  { id:'mock1_1', qid:'mock1_1', file:'Mock_Jan1', week:12, type:'mock', topic:'mixed-review', topicLabel:'Full Mock',
+    domain:'rhythms',
+    stem:'On a rhythm strip, R-R intervals measure: 20, 20, 20, 20, 20 small boxes (5 mm each). What is the heart rate?',
+    options:[{id:'a',text:'A) 50 bpm'},{id:'b',text:'B) 75 bpm'},{id:'c',text:'C) 100 bpm'},{id:'d',text:'D) 150 bpm'}],
+    correct:'B',
+    explanation:'Method: Rate = 1500 ÷ (R-R in small boxes) = 1500 ÷ 20 = 75 bpm. Alternatively: each small box = 0.04s, so R-R = 20 × 0.04 = 0.8s, Rate = 60 ÷ 0.8 = 75 bpm.',
+    wrongReasons:{ A:'50 bpm would require R-R = 1500 ÷ 50 = 30 small boxes, not 20.', C:'100 bpm would require R-R = 1500 ÷ 100 = 15 small boxes, not 20.', D:'150 bpm would require R-R = 1500 ÷ 150 = 10 small boxes, not 20.' }
+  },
+  { id:'mock2_1', qid:'mock2_1', file:'Mock_Jan8', week:12, type:'mock', topic:'crat-blueprint', topicLabel:'CRAT Exam Blueprint',
+    domain:'rhythms',
+    stem:'According to the CRAT exam blueprint, the category with the HIGHEST percentage of questions is:',
+    options:[{id:'a',text:'A) Normal Rhythms (16%)'},{id:'b',text:'B) Abnormal Rhythm Recognition (60-68%)'},{id:'c',text:'C) Administering Tests (9-10%)'},{id:'d',text:'D) Patient & Administrative Data (5-9%)'}],
+    correct:'B',
+    explanation:'CRAT Blueprint: Abnormal Rhythm Recognition 60-68% (largest category), Normal Rhythms 16%, Administering Tests 9-10%, Patient/Admin Data 5-9%, Processing Findings 5-6%. Focus your most time on abnormal rhythm recognition.',
+    wrongReasons:{ A:'Normal Rhythms is 16% — second largest category but significantly smaller than Abnormal Rhythm at 60-68%.', C:'Administering Tests (9-10%) covers procedural knowledge — important but a smaller exam section.', D:'Patient & Administrative Data (5-9%) is the smallest category.' }
+  }
+];
+
+// File metadata for display
+const FILE_META = {
+  'W7Q1':     { label:'W7Q1 — Sinus Rhythm Ward',          week:7,  type:'quiz', domain:'rhythms' },
+  'W7T1':     { label:'W7T1 — Ventricular Ectopy Ward',     week:7,  type:'test', domain:'rhythms' },
+  'W8Q1':     { label:'W8Q1 — AV Blocks Ward',              week:8,  type:'quiz', domain:'blocks' },
+  'W8Q2':     { label:'W8Q2 — 12-Lead ECG Ward',            week:8,  type:'quiz', domain:'12lead' },
+  'W8T1':     { label:'W8T1 — SVT Ward',                    week:8,  type:'test', domain:'rhythms' },
+  'W9Q1':     { label:'W9Q1 — Pacemaker Rhythms Ward',      week:9,  type:'quiz', domain:'rhythms' },
+  'W9Q2':     { label:'W9Q2 — Bundle Branch Blocks Ward',   week:9,  type:'quiz', domain:'blocks' },
+  'W9T1':     { label:'W9T1 — Advanced Conduction Test',    week:9,  type:'test', domain:'blocks' },
+  'W10Q1':    { label:'W10Q1 — ST/T Wave & Ischemia Quiz',  week:10, type:'quiz', domain:'12lead' },
+  'W10Q2':    { label:'W10Q2 — Axis & 12-Lead Quiz',        week:10, type:'quiz', domain:'12lead' },
+  'W10T1':    { label:'W10T1 — Advanced 12-Lead & Axis Test',week:10,type:'test', domain:'12lead' },
+  'W11Q1':    { label:'W11Q1 — AV Blocks & Junctional Quiz',week:11, type:'quiz', domain:'blocks' },
+  'W11T1':    { label:'W11T1 — Advanced 12-Lead & Critical',week:11, type:'test', domain:'12lead' },
+  'W11M1':    { label:'W11M1 — Full Gap Integration Mock',  week:11, type:'mock', domain:'mixed' },
+  'GapFile1': { label:'Stress Testing Ward (Gap 1)',         week:11, type:'quiz', domain:'stress' },
+  'GapFile2': { label:'Procedures & Admin Ward (Gap 2)',     week:11, type:'quiz', domain:'procedures' },
+  'GapFile3': { label:'Ambulatory Monitoring Ward (Gap 3)',  week:11, type:'quiz', domain:'ambulatory' },
+  'Mock_Jan1':{ label:'Jan 1 Mock — Full CRAT/CCT Mock',    week:12, type:'mock', domain:'mixed' },
+  'Mock_Jan8':{ label:'Jan 8 Go/No-Go Final Assessment',    week:12, type:'mock', domain:'mixed' }
+};
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let dbRef = null, userId = 'local', dbReady = false, sampleRef = null;
+// performance: { [topicKey]: { attempts, misses, lastMissed, label, file, week } }
+let performance = {};
+// quiz state
+let currentQuiz = [];
+let currentQIndex = 0;
+let selectedAnswer = null;
+let quizAnswers = []; // array of {q, selected, correct, missed}
+
+// ═══════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════
+(async () => {
+  try {
+    const [userCap, dbCap, sampleCap] = await Promise.all([
+      claude.use('user').catch(() => null),
+      claude.use('db').catch(() => null),
+      claude.use('sample').catch(() => null)
+    ]);
+    if (userCap) { try { userId = await userCap.id(); } catch(e){} }
+    if (dbCap) { dbRef = dbCap; dbReady = true; await loadPerformance(); }
+    if (sampleCap) sampleRef = sampleCap;
+  } catch(e) {}
+  renderAll();
+})();
+
+// ═══════════════════════════════════════════════
+//  PERSISTENCE
+// ═══════════════════════════════════════════════
+async function loadPerformance() {
+  if (!dbReady) return;
+  try {
+    const col = dbRef.collection('data/users/' + userId + '/adaptive-perf');
+    const snap = await col.get();
+    snap.forEach(doc => { performance[doc.id] = doc.data(); });
+  } catch(e) {}
+}
+
+async function savePerf(topicKey, data) {
+  if (!dbReady) return;
+  try {
+    await dbRef.collection('data/users/' + userId + '/adaptive-perf').doc(topicKey).set(data);
+  } catch(e) {}
+  // also persist to localStorage
+  try { localStorage.setItem('crat_perf', JSON.stringify(performance)); } catch(e) {}
+}
+
+function loadLocalPerf() {
+  try {
+    const s = localStorage.getItem('crat_perf');
+    if (s) performance = JSON.parse(s);
+  } catch(e) {}
+}
+
+// Try localStorage as fallback
+if (!dbReady) {
+  try { loadLocalPerf(); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════
+function renderAll() {
+  renderStats();
+  renderWeeksGrid();
+  renderRemediationBank();
+}
+
+function renderStats() {
+  const topicKeys = Object.keys(performance);
+  let totalAttempts = 0, totalMisses = 0;
+  const filesTouched = new Set();
+  topicKeys.forEach(k => {
+    const p = performance[k];
+    totalAttempts += (p.attempts || 0);
+    totalMisses   += (p.misses || 0);
+    if (p.file) filesTouched.add(p.file);
+  });
+  const accuracy = totalAttempts > 0
+    ? Math.round(((totalAttempts - totalMisses) / totalAttempts) * 100) + '%'
+    : '—';
+  const missedTopics = topicKeys.filter(k => (performance[k].misses || 0) > 0).length;
+  document.getElementById('stat-total').textContent    = totalAttempts;
+  document.getElementById('stat-accuracy').textContent = accuracy;
+  document.getElementById('stat-missed').textContent   = missedTopics;
+  document.getElementById('stat-files').textContent    = filesTouched.size;
+}
+
+function renderWeeksGrid() {
+  const grid = document.getElementById('weeks-grid');
+  // Group by week
+  const weeks = {};
+  Object.entries(FILE_META).forEach(([fileId, meta]) => {
+    if (!weeks[meta.week]) weeks[meta.week] = [];
+    weeks[meta.week].push({ fileId, ...meta });
+  });
+
+  // Also group "Gap Files" and "Mocks" separately
+  let html = '';
+  [7,8,9,10,11,12].forEach(w => {
+    if (!weeks[w]) return;
+    // Split by type for display
+    const quizzes = weeks[w].filter(f => f.type === 'quiz');
+    const tests    = weeks[w].filter(f => f.type === 'test');
+    const mocks    = weeks[w].filter(f => f.type === 'mock');
+
+    // Render each file group
+    const all = [...quizzes, ...tests, ...mocks];
+    if (!all.length) return;
+
+    const weekLabel = w <= 11 ? `Week ${w}` : 'Final Mocks';
+    html += `<div class="week-card">
+      <div class="week-header">
+        <h3>${weekLabel}</h3>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">`;
+    if (quizzes.length) html += `<span class="week-badge badge-quiz">${quizzes.length} Quiz</span>`;
+    if (tests.length)   html += `<span class="week-badge badge-test">${tests.length} Test</span>`;
+    if (mocks.length)   html += `<span class="week-badge badge-mock">${mocks.length} Mock</span>`;
+    html += `</div></div><div class="week-files">`;
+    all.forEach(f => {
+      const topicData = getFileTopicStats(f.fileId);
+      const scoreClass = topicData.scoreClass;
+      const scoreLabel = topicData.scoreLabel;
+      html += `<div class="week-file-row" title="Click to quiz this file" onclick="launchFileQuiz('${f.fileId}')">
+        <span class="file-name">${f.label}</span>
+        <div class="file-meta">
+          <span class="file-score ${scoreClass}">${scoreLabel}</span>
+          <button class="launch-btn">Quiz →</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function getFileTopicStats(fileId) {
+  const fileQs = QUESTION_BANK.filter(q => q.file === fileId);
+  if (!fileQs.length) return { scoreClass:'score-new', scoreLabel:'New' };
+  let attempts = 0, misses = 0;
+  fileQs.forEach(q => {
+    const p = performance[q.id];
+    if (p) { attempts += p.attempts||0; misses += p.misses||0; }
+  });
+  if (!attempts) return { scoreClass:'score-new', scoreLabel:'New' };
+  const pct = Math.round(((attempts - misses) / attempts) * 100);
+  if (pct >= 80) return { scoreClass:'score-high', scoreLabel: pct + '%' };
+  if (pct >= 60) return { scoreClass:'score-mid',  scoreLabel: pct + '%' };
+  return { scoreClass:'score-low', scoreLabel: pct + '%' };
+}
+
+function renderRemediationBank() {
+  const missedTopics = [];
+  QUESTION_BANK.forEach(q => {
+    const p = performance[q.id];
+    if (p && p.misses > 0) {
+      // Check if already added
+      if (!missedTopics.find(t => t.id === q.id)) {
+        missedTopics.push({
+          id: q.id, topic: q.topicLabel, file: FILE_META[q.file]?.label || q.file,
+          misses: p.misses, attempts: p.attempts, week: q.week, q
+        });
+      }
+    }
+  });
+
+  document.getElementById('rem-badge').textContent = missedTopics.length + ' topic' + (missedTopics.length !== 1 ? 's' : '');
+
+  if (!missedTopics.length) {
+    document.getElementById('rem-body').innerHTML = `
+      <div class="empty-rem">
+        <div class="icon">✅</div>
+        <div>No missed topics yet — start a quiz to begin tracking performance.</div>
+      </div>`;
+    return;
+  }
+
+  // Sort by most missed
+  missedTopics.sort((a,b) => b.misses - a.misses);
+
+  let html = '';
+  missedTopics.slice(0, 20).forEach(t => {
+    const pips = Array.from({length: Math.min(t.misses, 5)}, (_, i) =>
+      `<div class="pip pip-fill"></div>`).join('') +
+      Array.from({length: Math.max(0, 5 - t.misses)}, () =>
+      `<div class="pip pip-empty"></div>`).join('');
+    html += `<div class="rem-topic-row">
+      <div class="topic-info">
+        <div class="topic-name">${t.topic}</div>
+        <div class="topic-src">${t.file}</div>
+      </div>
+      <div class="miss-bar">
+        <div class="miss-pips">${pips}</div>
+        ${t.misses} miss${t.misses !== 1 ? 'es' : ''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('rem-body').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ LAUNCH
+// ═══════════════════════════════════════════════
+function launchFileQuiz(fileId) {
+  const fileQs = QUESTION_BANK.filter(q => q.file === fileId);
+  if (!fileQs.length) { showToast('No questions for this file yet.'); return; }
+  const shuffled = shuffle([...fileQs]).slice(0, Math.min(7, fileQs.length));
+  startQuiz(shuffled, FILE_META[fileId]?.label || fileId);
+}
+
+function launchAdaptiveQuiz() {
+  const stdCount = parseInt(document.getElementById('std-count').value) || 7;
+  const remVal   = document.getElementById('rem-count').value;
+  const domainFilter = document.getElementById('topic-filter').value;
+
+  let remCount = 0;
+  if (remVal === 'random') remCount = Math.floor(Math.random() * 5) + 1;
+  else remCount = parseInt(remVal) || 0;
+
+  // Build standard pool
+  let stdPool = [...QUESTION_BANK];
+  if (domainFilter !== 'all') stdPool = stdPool.filter(q => q.domain === domainFilter);
+  stdPool = shuffle(stdPool).slice(0, stdCount);
+
+  // Build remediation pool from missed questions
+  let remPool = [];
+  if (remCount > 0) {
+    const missedQs = QUESTION_BANK.filter(q => {
+      const p = performance[q.id];
+      return p && p.misses > 0;
+    });
+    if (missedQs.length) {
+      // Weight by number of misses
+      let weighted = [];
+      missedQs.forEach(q => {
+        const misses = performance[q.id].misses || 1;
+        for (let i = 0; i < misses; i++) weighted.push(q);
+      });
+      weighted = shuffle(weighted);
+      // Pick unique
+      const seen = new Set(stdPool.map(q => q.id));
+      weighted.forEach(q => {
+        if (!seen.has(q.id) && remPool.length < remCount) {
+          remPool.push(q);
+          seen.add(q.id);
+        }
+      });
+    }
+  }
+
+  // Mark remediation questions
+  remPool.forEach(q => q._isRem = true);
+  stdPool.forEach(q => q._isRem = false);
+
+  const finalQuiz = shuffle([...stdPool, ...remPool]);
+  if (!finalQuiz.length) { showToast('No questions match the selected filters.'); return; }
+
+  const title = `Adaptive Quiz · ${finalQuiz.length}Q` +
+    (remPool.length ? ` (${remPool.length} remediation)` : '');
+  startQuiz(finalQuiz, title);
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ ENGINE — SILENT MODE (no feedback during)
+// ═══════════════════════════════════════════════
+function startQuiz(questions, title) {
+  currentQuiz = questions;
+  currentQIndex = 0;
+  selectedAnswer = null;
+  quizAnswers = [];
+  document.getElementById('quiz-title').textContent = title;
+  document.getElementById('quiz-modal').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuiz[currentQIndex];
+  const total = currentQuiz.length;
+  const pct = ((currentQIndex) / total) * 100;
+
+  document.getElementById('q-progress').style.width = pct + '%';
+  document.getElementById('q-counter').textContent =
+    `Question ${currentQIndex + 1} of ${total}`;
+  document.getElementById('q-topic-tag').textContent = q.topicLabel +
+    (q._isRem ? ' ★ Remediation' : '');
+  document.getElementById('q-stem').textContent = q.stem;
+
+  const optList = document.getElementById('options-list');
+  optList.innerHTML = '';
+  q.options.forEach((opt) => {
+    const letter = opt.id.toUpperCase();
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt.text.replace(/^[A-D]\) /,'')}</span>`;
+    btn.onclick = () => selectOption(letter, btn);
+    optList.appendChild(btn);
+  });
+
+  selectedAnswer = null;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = currentQIndex === currentQuiz.length - 1
+    ? 'Submit Quiz →' : 'Next Question →';
+}
+
+function selectOption(letter, btn) {
+  // Deselect all
+  document.querySelectorAll('#options-list .option-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.querySelector('.opt-letter').style.background = '';
+  });
+  btn.classList.add('selected');
+  btn.querySelector('.opt-letter').style.background = 'var(--accent)';
+  btn.querySelector('.opt-letter').style.color = 'white';
+  selectedAnswer = letter;
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  if (selectedAnswer === null) return;
+  const q = currentQuiz[currentQIndex];
+  const missed = selectedAnswer !== q.correct;
+  quizAnswers.push({ q, selected: selectedAnswer, correct: q.correct, missed });
+
+  // Record to performance (accumulate, don't show feedback yet)
+  updatePerformance(q.id, q.topic, q.topicLabel, q.file, q.week, missed);
+
+  if (currentQIndex < currentQuiz.length - 1) {
+    currentQIndex++;
+    renderQuestion();
+  } else {
+    // All questions answered — show debrief
+    closeQuiz();
+    showDebrief();
+  }
+}
+
+function updatePerformance(qId, topic, topicLabel, file, week, missed) {
+  if (!performance[qId]) {
+    performance[qId] = { attempts: 0, misses: 0, label: topicLabel, file, week };
+  }
+  performance[qId].attempts++;
+  if (missed) {
+    performance[qId].misses++;
+    performance[qId].lastMissed = Date.now();
+  }
+  savePerf(qId, performance[qId]);
+  // Also fallback to localStorage
+  try { localStorage.setItem('crat_perf', JSON.stringify(performance)); } catch(e) {}
+}
+
+function closeQuiz() {
+  document.getElementById('quiz-modal').classList.remove('active');
+  currentQuiz.forEach(q => delete q._isRem);
+}
+
+// ═══════════════════════════════════════════════
+//  DEBRIEF — full review after all questions
+// ═══════════════════════════════════════════════
+function showDebrief() {
+  const total = quizAnswers.length;
+  const correct = quizAnswers.filter(a => !a.missed).length;
+  const pct = Math.round((correct / total) * 100);
+
+  // Score hero
+  const scoreClass = pct >= 80 ? 'score-high-bg' : pct >= 60 ? 'score-mid-bg' : 'score-low-bg';
+  const grade = pct >= 80 ? 'Strong Performance' : pct >= 60 ? 'Keep Reviewing' : 'Needs Work';
+  const missedCount = total - correct;
+  document.getElementById('debrief-hero').innerHTML = `
+    <div class="score-circle ${scoreClass}">${pct}%</div>
+    <div class="debrief-title">${grade}</div>
+    <div class="debrief-sub">${correct} of ${total} correct · ${missedCount} missed question${missedCount !== 1 ? 's' : ''} queued for remediation</div>
+  `;
+
+  // Question review list
+  let reviewHtml = '';
+  quizAnswers.forEach((a, i) => {
+    const q = a.q;
+    const statusClass = a.missed ? 'qr-wrong' : 'qr-correct';
+    const statusLabel = a.missed ? '✗ Incorrect' : '✓ Correct';
+
+    reviewHtml += `<div class="q-review-card">
+      <div class="qr-header">
+        <span class="qr-status ${statusClass}">${statusLabel}</span>
+        <span class="qr-stem">${q.stem.length > 80 ? q.stem.slice(0,80) + '…' : q.stem}</span>
+      </div>
+      <div class="qr-body">
+        <div class="qr-answer-row">
+          <span class="qr-label ${a.missed ? 'wrong' : 'correct'}">Your answer:</span>
+          <span>${a.selected}) ${getOptionText(q, a.selected)}</span>
+        </div>`;
+
+    if (a.missed) {
+      reviewHtml += `
+        <div class="qr-answer-row">
+          <span class="qr-label correct">Correct:</span>
+          <span>${a.correct}) ${getOptionText(q, a.correct)}</span>
+        </div>
+        <div class="wrong-reason-box">
+          <strong>Why ${a.selected} is wrong</strong>
+          ${q.wrongReasons[a.selected] || 'Review the rationale in the source material for this topic.'}
+        </div>
+        <div class="expl-box">
+          <strong>Explanation</strong>
+          ${q.explanation}
+        </div>
+        <div class="remediation-queued">
+          🔁 Topic "${q.topicLabel}" queued in remediation bank for future quizzes
+        </div>`;
+    } else {
+      reviewHtml += `
+        <div class="expl-box">
+          <strong>Explanation</strong>
+          ${q.explanation}
+        </div>`;
+    }
+    reviewHtml += `</div></div>`;
+  });
+  document.getElementById('q-review-list').innerHTML = reviewHtml;
+  document.getElementById('debrief-modal').classList.add('active');
+
+  // Refresh hub stats
+  renderAll();
+}
+
+function getOptionText(q, letter) {
+  const opt = q.options.find(o => o.id === letter.toLowerCase());
+  return opt ? opt.text.replace(/^[A-D]\) /, '') : letter;
+}
+
+function closeDebrief() {
+  document.getElementById('debrief-modal').classList.remove('active');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'error' ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+
+  function getQuizName(){
+    var t = document.querySelector('title');
+    return t ? t.textContent.trim() : document.title || 'CRAT Quiz';
+  }
+
+  function sendQuizReport(score, total, missed){
+    if(window._emailjsReportSent) return;
+    window._emailjsReportSent = true;
+    var missedTopics = missed.length > 0 ? missed.join(', ') : 'None — Perfect Score!';
+    var details = missed.length > 0
+      ? missed.map(function(m,i){ return (i+1)+'. '+m; }).join('\n')
+      : 'All questions answered correctly.';
+
+    emailjs.send(
+      "service_9lx4v36",
+      "template_1lxkzb8",
+      {
+        quiz_name: getQuizName(),
+        date: new Date().toLocaleString('en-US', {timeZone:'America/New_York'}),
+        score: score + ' / ' + total + ' (' + Math.round(score/total*100) + '%)',
+        missed_topics: missedTopics,
+        details: details
+      }
+    ).then(function(){ console.log('Quiz report sent.'); },
+           function(err){ console.warn('EmailJS error:', err); });
+  }
+
+  function extractMissed(){
+    var missed = [];
+    document.querySelectorAll('.question-item, .q-item, [class*="question"]').forEach(function(q){
+      if(q.classList.contains('incorrect') || q.classList.contains('wrong') || q.querySelector('.incorrect,.wrong')){
+        var topicEl = q.querySelector('[data-topic], .topic, .q-topic, .question-topic');
+        var topic = topicEl
+          ? (topicEl.getAttribute('data-topic') || topicEl.textContent.trim())
+          : (q.querySelector('.question-text, .q-text, p') ? q.querySelector('.question-text, .q-text, p').textContent.trim().substring(0,80) : 'Unknown Topic');
+        missed.push(topic);
+      }
+    });
+    // Also check data-correct="false"
+    document.querySelectorAll('[data-correct="false"], .incorrect, .wrong').forEach(function(q){
+      var txt = q.querySelector('.question-text, .q-text, p, h3, h4');
+      if(txt && missed.indexOf(txt.textContent.trim().substring(0,80)) === -1)
+        missed.push(txt.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+
+  function tryReport(){
+    var scoreEl = document.querySelector('.score-value, .final-score, .result-score, #scoreDisplay, #finalScore, [class*="score-display"], [id*="score"]');
+    if(scoreEl){
+      var txt = scoreEl.textContent || '';
+      var nums = txt.match(/\d+/g) || [];
+      var score = parseInt(nums[0]||0);
+      var total = parseInt(nums[1]||nums[0]||10);
+      sendQuizReport(score, total, extractMissed());
+    }
+  }
+
+  // Universal observer: fires when a score/results element appears
+  var observer = new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType !== 1) return;
+        var cls = typeof node.className === 'string' ? node.className : '';
+        if(cls.match(/results|complete|finish|summary|score/i) || (node.id && node.id.match(/results|complete|finish|summary|score/i))){
+          setTimeout(tryReport, 500);
+        }
+        if(node.querySelector){
+          var inner = node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');
+          if(inner) setTimeout(tryReport, 500);
+        }
+      });
+    });
+  });
+  observer.observe(document.body || document.documentElement, {childList:true, subtree:true});
+
+  // Hook finish/submit buttons
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('button, [role="button"], .btn, input[type="submit"]');
+    if(btn && btn.textContent && btn.textContent.match(/finish|submit|complete|done|see results|check/i)){
+      setTimeout(tryReport, 2000);
+    }
+  });
+})();
+</script>
+</body>
+</html>

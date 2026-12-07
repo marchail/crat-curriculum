@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardiac Stress Testing — Patient Ward</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #34c97a;
+    --warn: #f7a84f;
+    --danger: #f75f5f;
+    --text: #e8eaf0;
+    --text2: #9ba3c0;
+    --crat: #4f8ef7;
+    --cct: #34c97a;
+    --tag-bg: #1e2440;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+
+  /* HEADER */
+  .ward-header { background: linear-gradient(135deg, #1a1d27 0%, #0f1620 100%); border-bottom: 2px solid var(--border); padding: 24px 32px; display: flex; align-items: center; gap: 20px; }
+  .ward-icon { width: 52px; height: 52px; background: linear-gradient(135deg, #1e3a6e, #4f8ef7); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .ward-title h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .ward-title p { font-size: 0.85rem; color: var(--text2); margin-top: 2px; }
+  .exam-tags { margin-left: auto; display: flex; gap: 8px; }
+  .tag { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; }
+  .tag-crat { background: rgba(79,142,247,0.15); color: var(--crat); border: 1px solid rgba(79,142,247,0.3); }
+  .tag-cct { background: rgba(52,201,122,0.15); color: var(--cct); border: 1px solid rgba(52,201,122,0.3); }
+
+  /* BLUEPRINT BAR */
+  .blueprint-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 32px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .bp-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .bp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .bp-label { color: var(--text2); }
+  .bp-pct { color: var(--text); font-weight: 700; }
+
+  /* WEEK NAVIGATION */
+  .week-nav { background: var(--surface); padding: 12px 32px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .week-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--tag-bg); color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; }
+  .week-btn:hover { border-color: var(--accent); color: var(--text); }
+  .week-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .week-btn.has-content { border-color: rgba(79,142,247,0.4); }
+
+  /* MAIN LAYOUT */
+  .main { display: grid; grid-template-columns: 320px 1fr; gap: 0; min-height: calc(100vh - 180px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+  .content { padding: 24px 32px; overflow-y: auto; }
+
+  /* PATIENT CARDS */
+  .patient-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; }
+  .patient-card:hover { border-color: var(--accent); }
+  .patient-card.active { border-color: var(--accent); background: rgba(79,142,247,0.08); }
+  .patient-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .patient-meta { font-size: 0.78rem; color: var(--text2); margin-bottom: 8px; }
+  .patient-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ptag { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .ptag-protocol { background: rgba(79,142,247,0.15); color: var(--crat); }
+  .ptag-pharm { background: rgba(247,168,79,0.15); color: var(--warn); }
+  .ptag-stop { background: rgba(247,95,95,0.15); color: var(--danger); }
+  .ptag-normal { background: rgba(52,201,122,0.15); color: var(--cct); }
+
+  /* CONTENT SECTIONS */
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .section-title { font-size: 1.2rem; font-weight: 700; }
+  .section-week { font-size: 0.75rem; color: var(--text2); background: var(--tag-bg); padding: 3px 10px; border-radius: 10px; }
+
+  /* VITALS TABLE */
+  .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .vital-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+  .vital-label { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .vital-val { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .vital-val.warn { color: var(--warn); }
+  .vital-val.danger { color: var(--danger); }
+
+  /* CLINICAL NARRATIVE */
+  .narrative { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 14px 16px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.7; }
+  .narrative strong { color: var(--accent); }
+
+  /* PROTOCOL BOX */
+  .protocol-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .protocol-title { font-weight: 700; font-size: 0.9rem; color: var(--warn); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .protocol-stage { margin-bottom: 10px; padding: 8px 12px; background: var(--tag-bg); border-radius: 6px; }
+  .stage-label { font-size: 0.75rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .stage-detail { font-size: 0.85rem; color: var(--text); }
+  .stage-detail span { color: var(--accent); font-weight: 600; }
+
+  /* STOP CRITERIA */
+  .stop-box { background: rgba(247,95,95,0.07); border: 1px solid rgba(247,95,95,0.3); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .stop-title { font-weight: 700; color: var(--danger); margin-bottom: 10px; font-size: 0.9rem; }
+  .stop-item { display: flex; gap: 8px; margin-bottom: 6px; font-size: 0.85rem; align-items: flex-start; }
+  .stop-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); margin-top: 7px; flex-shrink: 0; }
+
+  /* PHARMACOLOGY */
+  .pharm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .pharm-card { background: var(--surface2); border: 1px solid rgba(247,168,79,0.2); border-radius: 8px; padding: 12px; }
+  .pharm-name { font-weight: 700; color: var(--warn); font-size: 0.9rem; margin-bottom: 4px; }
+  .pharm-class { font-size: 0.75rem; color: var(--text2); margin-bottom: 6px; }
+  .pharm-detail { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+
+  /* QUIZ */
+  .quiz-section { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .quiz-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .quiz-icon { font-size: 1.1rem; }
+  .quiz-title { font-weight: 700; font-size: 0.95rem; }
+  .quiz-week-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; font-weight: 600; }
+  .quiz-week-tag.crat { background: rgba(79,142,247,0.15); color: var(--crat); }
+  .quiz-week-tag.cct { background: rgba(52,201,122,0.15); color: var(--cct); }
+  .quiz-week-tag.both { background: rgba(147,112,219,0.15); color: #9370db; }
+
+  .question-block { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .question-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .q-stem { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+  .q-week { font-size: 0.72rem; color: var(--text2); margin-bottom: 8px; }
+  .options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .option { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--tag-bg); cursor: pointer; font-size: 0.85rem; transition: all 0.2s; display: flex; gap: 10px; align-items: flex-start; }
+  .option:hover { border-color: var(--accent); }
+  .option.selected { border-color: var(--accent); background: rgba(79,142,247,0.1); }
+  .option.correct { border-color: var(--accent2); background: rgba(52,201,122,0.1); color: var(--accent2); }
+  .option.incorrect { border-color: var(--danger); background: rgba(247,95,95,0.08); color: var(--danger); }
+  .opt-letter { font-weight: 700; min-width: 18px; }
+  .explanation { background: rgba(52,201,122,0.08); border: 1px solid rgba(52,201,122,0.25); border-radius: 6px; padding: 10px 12px; font-size: 0.83rem; line-height: 1.6; display: none; margin-top: 4px; }
+  .explanation.show { display: block; }
+  .submit-btn { padding: 8px 20px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+  .submit-btn:hover { opacity: 0.85; }
+
+  /* SCORE BADGE */
+  .score-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-left: auto; }
+  .score-badge.pass { background: rgba(52,201,122,0.15); color: var(--accent2); }
+  .score-badge.fail { background: rgba(247,95,95,0.15); color: var(--danger); }
+
+  /* REFERENCE TABLE */
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 16px; }
+  .ref-table th { background: var(--surface2); padding: 8px 12px; text-align: left; color: var(--text2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+  .ref-table td { padding: 8px 12px; border-bottom: 1px solid rgba(46,51,80,0.5); vertical-align: top; }
+  .ref-table tr:hover td { background: rgba(79,142,247,0.04); }
+
+  /* INFO BADGE */
+  .info-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+  .badge-crat { background: rgba(79,142,247,0.15); color: var(--crat); }
+  .badge-cct { background: rgba(52,201,122,0.15); color: var(--cct); }
+
+  .hidden { display: none; }
+  .week-section { display: none; }
+  .week-section.active { display: block; }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .vitals-grid { grid-template-columns: repeat(2,1fr); }
+    .pharm-grid { grid-template-columns: 1fr; }
+    .ward-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ward-header">
+  <div class="ward-icon">🫀</div>
+  <div class="ward-title">
+    <h1>Cardiac Stress Testing — Patient Ward</h1>
+    <p>Bruce · Modified Bruce · Naughton · Pharmacological Stress · Stopping Criteria</p>
+  </div>
+  <div class="exam-tags">
+    <span class="tag tag-cct">CCT 10%</span>
+    <span class="tag tag-crat">CRAT ref</span>
+  </div>
+</div>
+
+<div class="blueprint-bar">
+  <div class="bp-item"><div class="bp-dot" style="background:#34c97a"></div><span class="bp-label">CCT Stress Testing</span><span class="bp-pct">10%</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#f7a84f"></div><span class="bp-label">Protocols covered</span><span class="bp-pct">4 of 4</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#f75f5f"></div><span class="bp-label">Stopping criteria</span><span class="bp-pct">Absolute + Relative</span></div>
+  <div class="bp-item"><div class="bp-dot" style="background:#9370db"></div><span class="bp-label">Pharm agents</span><span class="bp-pct">4 agents</span></div>
+</div>
+
+<div class="week-nav">
+  <span style="font-size:0.78rem;color:var(--text2);align-self:center;margin-right:4px;">WEEK:</span>
+  <button class="week-btn has-content active" onclick="showWeek('all')">All Content</button>
+  <button class="week-btn has-content" onclick="showWeek('w7')">W7 — Intro</button>
+  <button class="week-btn has-content" onclick="showWeek('w8')">W8 — Protocols</button>
+  <button class="week-btn has-content" onclick="showWeek('w9')">W9 — Pharm Stress</button>
+  <button class="week-btn has-content" onclick="showWeek('w10')">W10 — Stopping Criteria</button>
+  <button class="week-btn has-content" onclick="showWeek('w11')">W11 — Integration</button>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Patient Cases</div>
+
+    <div class="patient-card active" onclick="selectPatient('p1')">
+      <div class="patient-name">Mr. R. Callahan, 58M</div>
+      <div class="patient-meta">Exertional chest pain · Rule out CAD</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-protocol">Bruce Protocol</span>
+        <span class="ptag ptag-normal">Normal completion</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p2')">
+      <div class="patient-name">Mrs. D. Ashworth, 72F</div>
+      <div class="patient-meta">Recent NSTEMI · Cardiac rehab eval</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-protocol">Modified Bruce</span>
+        <span class="ptag ptag-stop">Early stop — ST changes</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p3')">
+      <div class="patient-name">Mr. T. Okonkwo, 65M</div>
+      <div class="patient-meta">Severe arthritis · Cannot ambulate treadmill</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-pharm">Adenosine</span>
+        <span class="ptag ptag-pharm">Nuclear stress</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p4')">
+      <div class="patient-name">Ms. P. Hernandez, 61F</div>
+      <div class="patient-meta">Heart failure eval · Low functional capacity</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-protocol">Naughton Protocol</span>
+        <span class="ptag ptag-stop">Hypotensive response</span>
+      </div>
+    </div>
+
+    <div class="patient-card" onclick="selectPatient('p5')">
+      <div class="patient-name">Mr. K. Brennan, 54M</div>
+      <div class="patient-meta">Pre-op eval · LBBB on baseline ECG</div>
+      <div class="patient-tags">
+        <span class="ptag ptag-pharm">Dobutamine</span>
+        <span class="ptag ptag-pharm">Echo stress</span>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+      <div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Quick Reference</div>
+      <div style="font-size:0.8rem;color:var(--text2);line-height:1.8;">
+        <div>🏃 Bruce → 3-min stages, 10% grade</div>
+        <div>🚶 Mod. Bruce → starts level/slow</div>
+        <div>🐢 Naughton → 2-min stages, low MET</div>
+        <div>💊 Pharm → adenosine/dobutamine</div>
+        <div>🛑 HR target → 85% age-predicted max</div>
+        <div style="color:var(--accent);font-weight:600;margin-top:4px;">Max HR = 220 − age</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="patient-content">
+    <!-- PATIENT 1 — Default -->
+    <div id="p1-content">
+      <div class="section-header">
+        <div class="section-title">Mr. R. Callahan, 58M — Standard Bruce Protocol</div>
+        <span class="section-week">W7–W8 Content</span>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-box"><div class="vital-label">HR at Rest</div><div class="vital-val">74 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">BP at Rest</div><div class="vital-val">138/86</div></div>
+        <div class="vital-box"><div class="vital-label">Target HR</div><div class="vital-val warn">138 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">Peak HR</div><div class="vital-val accent2" style="color:var(--accent2)">141 bpm ✓</div></div>
+      </div>
+
+      <div class="narrative">
+        Mr. Callahan presents with <strong>3 months of exertional chest pressure</strong> that resolves with rest. No prior cardiac history. Resting ECG shows normal sinus rhythm, no ST changes. Cardiologist orders a <strong>standard Bruce Protocol treadmill stress test</strong>. He completes all 7 stages over 21 minutes, achieving 141 bpm (102% of MPHR). No chest pain, no ST changes, no arrhythmias during exercise. BP rises appropriately from 138/86 to 182/88 at peak. Gradual cool-down. Test interpreted as <strong>negative for ischemia</strong>.
+      </div>
+
+      <div class="protocol-box">
+        <div class="protocol-title">🏃 Bruce Protocol — Stage Reference</div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 1 (Min 0–3)</div>
+          <div class="stage-detail">Speed: <span>1.7 mph</span> · Grade: <span>10%</span> · METs: ~4–5</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 2 (Min 3–6)</div>
+          <div class="stage-detail">Speed: <span>2.5 mph</span> · Grade: <span>12%</span> · METs: ~7</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 3 (Min 6–9)</div>
+          <div class="stage-detail">Speed: <span>3.4 mph</span> · Grade: <span>14%</span> · METs: ~10</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 4 (Min 9–12)</div>
+          <div class="stage-detail">Speed: <span>4.2 mph</span> · Grade: <span>16%</span> · METs: ~13</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 5 (Min 12–15)</div>
+          <div class="stage-detail">Speed: <span>5.0 mph</span> · Grade: <span>18%</span> · METs: ~16</div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-top:8px;">Stages 6–7 continue at increasing speed/grade. Each stage = 3 minutes. Target = <strong style="color:var(--warn)">85% of MPHR (220 − age)</strong>.</div>
+      </div>
+
+      <!-- W7 QUIZ -->
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span class="quiz-icon">📋</span>
+          <span class="quiz-title">W7 Quiz — Stress Testing Introduction</span>
+          <span class="quiz-week-tag cct" style="margin-left:auto;">CCT 10%</span>
+        </div>
+
+        <div class="question-block" id="q1">
+          <div class="q-week">Week 7 · Stress Testing Basics</div>
+          <div class="q-stem">Mr. Callahan is 58 years old. What is his <strong>age-predicted maximum heart rate (MPHR)</strong> and what HR must he reach to satisfy the standard stress test endpoint?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q1','A')"><span class="opt-letter">A</span> MPHR = 162 bpm; target = 138 bpm (85%)</div>
+            <div class="option" onclick="selectOpt('q1','B')"><span class="opt-letter">B</span> MPHR = 158 bpm; target = 134 bpm (85%)</div>
+            <div class="option" onclick="selectOpt('q1','C')"><span class="opt-letter">C</span> MPHR = 162 bpm; target = 145 bpm (90%)</div>
+            <div class="option" onclick="selectOpt('q1','D')"><span class="opt-letter">D</span> MPHR = 170 bpm; target = 144 bpm (85%)</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q1','A')">Submit</button>
+          <div class="explanation" id="q1-exp">✅ MPHR = 220 − 58 = <strong>162 bpm</strong>. The standard endpoint is <strong>85% of MPHR</strong> = 162 × 0.85 = <strong>137.7 → 138 bpm</strong>. Mr. Callahan reached 141 bpm (102%), confirming an adequate maximal effort. This formula applies to all treadmill protocols — Bruce, Modified Bruce, and Naughton.</div>
+        </div>
+
+        <div class="question-block" id="q2">
+          <div class="q-week">Week 7 · Protocol Selection</div>
+          <div class="q-stem">Which feature <strong>most distinguishes</strong> the Bruce Protocol from the Modified Bruce Protocol?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q2','A')"><span class="opt-letter">A</span> Bruce uses pharmacological agents; Modified Bruce uses treadmill exercise</div>
+            <div class="option" onclick="selectOpt('q2','B')"><span class="opt-letter">B</span> Bruce begins at a higher workload (1.7 mph/10% grade); Modified Bruce adds two initial low-intensity warm-up stages</div>
+            <div class="option" onclick="selectOpt('q2','C')"><span class="opt-letter">C</span> Bruce has 2-minute stages; Modified Bruce has 3-minute stages</div>
+            <div class="option" onclick="selectOpt('q2','D')"><span class="opt-letter">D</span> Bruce targets 85% MPHR; Modified Bruce targets 100% MPHR</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q2','B')">Submit</button>
+          <div class="explanation" id="q2-exp">✅ The <strong>Modified Bruce Protocol</strong> adds two initial stages (1.7 mph at 0% grade and 1.7 mph at 5% grade) before entering the standard Bruce sequence. This makes it more appropriate for <strong>deconditioned patients, post-MI patients, or the elderly</strong> who cannot tolerate the initial workload of standard Bruce. Stage timing (3 minutes) and HR targets are identical.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 2 -->
+    <div id="p2-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mrs. D. Ashworth, 72F — Modified Bruce + Early Stop</div>
+        <span class="section-week">W8 Content</span>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-box"><div class="vital-label">HR at Rest</div><div class="vital-val">68 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">BP at Rest</div><div class="vital-val">142/90</div></div>
+        <div class="vital-box"><div class="vital-label">Target HR</div><div class="vital-val warn">126 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">Stop HR</div><div class="vital-val danger">104 bpm ⚠</div></div>
+      </div>
+
+      <div class="narrative">
+        Mrs. Ashworth is 6 weeks post-NSTEMI, referred for <strong>pre-discharge functional assessment</strong>. Modified Bruce is selected given her age and recent MI. She begins at 1.7 mph / 0% grade. At <strong>minute 8 (Modified Bruce Stage 3)</strong>, she develops <strong>2mm horizontal ST depression in leads V4–V6</strong> and reports 4/10 chest pressure. HR at stop: 104 bpm (69% MPHR). BP drops from a peak of 158/92 to 144/90. Test is <strong>terminated — absolute indication</strong>. Cardiologist notified immediately.
+      </div>
+
+      <div class="protocol-box">
+        <div class="protocol-title">🚶 Modified Bruce — Initial Stages</div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 1 (Min 0–3) — ADDED</div>
+          <div class="stage-detail">Speed: <span>1.7 mph</span> · Grade: <span>0%</span> · METs: ~2</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 2 (Min 3–6) — ADDED</div>
+          <div class="stage-detail">Speed: <span>1.7 mph</span> · Grade: <span>5%</span> · METs: ~3</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 3 (Min 6–9) — = Bruce Stage 1</div>
+          <div class="stage-detail">Speed: <span>1.7 mph</span> · Grade: <span>10%</span> · METs: ~4–5</div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--warn);margin-top:8px;">⚠ ST depression ≥2mm is an ABSOLUTE stopping criterion — test must be stopped immediately.</div>
+      </div>
+
+      <div class="stop-box">
+        <div class="stop-title">🛑 Absolute Stopping Criteria (Test MUST stop)</div>
+        <div class="stop-item"><div class="stop-dot"></div>ST elevation ≥1mm in non-Q leads</div>
+        <div class="stop-item"><div class="stop-dot"></div>Sustained VT or other serious arrhythmias</div>
+        <div class="stop-item"><div class="stop-dot"></div>Drop in systolic BP >10 mmHg from baseline despite workload increase</div>
+        <div class="stop-item"><div class="stop-dot"></div>Signs of poor perfusion: pallor, cyanosis, cold/clammy skin</div>
+        <div class="stop-item"><div class="stop-dot"></div>CNS symptoms: ataxia, dizziness, near-syncope</div>
+        <div class="stop-item"><div class="stop-dot"></div>Technical failure: loss of ECG signal, BP monitoring failure</div>
+        <div class="stop-item"><div class="stop-dot"></div>Patient requests to stop</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(247,95,95,0.2);">
+          <div class="stop-title" style="margin-bottom:8px;">⚠ Relative Stopping Criteria (Physician discretion)</div>
+          <div class="stop-item"><div class="stop-dot" style="background:var(--warn)"></div>ST depression ≥2mm horizontal or downsloping</div>
+          <div class="stop-item"><div class="stop-dot" style="background:var(--warn)"></div>Increasing chest pain</div>
+          <div class="stop-item"><div class="stop-dot" style="background:var(--warn)"></div>Fatigue, shortness of breath, wheezing</div>
+          <div class="stop-item"><div class="stop-dot" style="background:var(--warn)"></div>Hypertensive response: SBP >250 mmHg / DBP >115 mmHg</div>
+          <div class="stop-item"><div class="stop-dot" style="background:var(--warn)"></div>New LBBB or sustained SVT</div>
+        </div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span class="quiz-icon">📋</span>
+          <span class="quiz-title">W8 Quiz — Stopping Criteria</span>
+          <span class="quiz-week-tag cct" style="margin-left:auto;">CCT 10%</span>
+        </div>
+
+        <div class="question-block" id="q3">
+          <div class="q-week">Week 8 · Stopping Criteria</div>
+          <div class="q-stem">During Mrs. Ashworth's stress test, she develops <strong>2mm horizontal ST depression</strong> in V4–V6 at minute 8. The supervising physician is momentarily stepped away. As the technician, what is the <strong>correct immediate action</strong>?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q3','A')"><span class="opt-letter">A</span> Continue the test and notify the physician when they return — ST depression alone is not an absolute criterion</div>
+            <div class="option" onclick="selectOpt('q3','B')"><span class="opt-letter">B</span> Reduce treadmill speed but maintain current grade and continue monitoring</div>
+            <div class="option" onclick="selectOpt('q3','C')"><span class="opt-letter">C</span> Stop the test, assist the patient to a supine position, continue ECG monitoring, and notify the physician immediately</div>
+            <div class="option" onclick="selectOpt('q3','D')"><span class="opt-letter">D</span> Stop the test only if the patient also reports symptoms — ST changes alone require physician decision</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q3','C')">Submit</button>
+          <div class="explanation" id="q3-exp">✅ <strong>Stop immediately</strong> — ≥2mm horizontal or downsloping ST depression is a relative criterion but, combined with this patient's post-MI status and symptom report, warrants termination regardless of physician presence. Technicians have the authority and responsibility to stop a test when safety is in question. Continue ECG monitoring during recovery — ST changes may worsen. The physician must be notified at once.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 3 -->
+    <div id="p3-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. T. Okonkwo, 65M — Adenosine Nuclear Stress</div>
+        <span class="section-week">W9 Content</span>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-box"><div class="vital-label">Contraindication</div><div class="vital-val danger">Cannot walk</div></div>
+        <div class="vital-box"><div class="vital-label">Agent</div><div class="vital-val warn">Adenosine</div></div>
+        <div class="vital-box"><div class="vital-label">Infusion Time</div><div class="vital-val">6 min</div></div>
+        <div class="vital-box"><div class="vital-label">Imaging</div><div class="vital-val">Nuclear</div></div>
+      </div>
+
+      <div class="narrative">
+        Mr. Okonkwo has <strong>severe bilateral knee osteoarthritis</strong> and cannot perform treadmill exercise. He is referred for <strong>pharmacological stress testing with adenosine</strong> combined with nuclear myocardial perfusion imaging (MPI). Adenosine infused at 140 mcg/kg/min over 6 minutes. Thallium-201 injected at peak vasodilation (minute 3). He develops <strong>transient flushing, dyspnea, and mild chest tightness</strong> — expected adenosine side effects. No significant ST changes. Nuclear imaging shows a small area of <strong>fixed inferior wall defect</strong> consistent with prior infarct. No reversible ischemia.
+      </div>
+
+      <div class="pharm-grid">
+        <div class="pharm-card">
+          <div class="pharm-name">Adenosine</div>
+          <div class="pharm-class">Vasodilator · A2A receptor agonist</div>
+          <div class="pharm-detail">Dose: 140 mcg/kg/min × 6 min IV<br>Mechanism: Coronary vasodilation → flow differential unmasks ischemia<br><strong>SE:</strong> Flushing, dyspnea, chest tightness, AV block<br><strong>Contraindications:</strong> 2nd/3rd degree AV block, active bronchospasm, theophylline use, caffeine within 12–24hr<br>Reversal: Aminophylline or caffeine (antidote)</div>
+        </div>
+        <div class="pharm-card">
+          <div class="pharm-name">Regadenoson (Lexiscan)</div>
+          <div class="pharm-class">Selective A2A agonist · Single bolus</div>
+          <div class="pharm-detail">Dose: 0.4 mg IV bolus (single)<br>Advantage: Single injection, no weight-based dosing<br><strong>SE:</strong> Similar to adenosine but shorter duration<br><strong>Contraindications:</strong> Same as adenosine class<br>Preferred in many centers for ease of administration</div>
+        </div>
+        <div class="pharm-card">
+          <div class="pharm-name">Dobutamine</div>
+          <div class="pharm-class">Beta-1 agonist · Inotrope/chronotrope</div>
+          <div class="pharm-detail">Dose: 10–40 mcg/kg/min IV titrated<br>Mechanism: Increases HR and contractility → mimics exercise<br><strong>SE:</strong> Tachycardia, hypertension, arrhythmias, chest pain<br><strong>Use when:</strong> Adenosine contraindicated (bronchospasm, AV block)<br><strong>Reversal:</strong> Beta-blocker (metoprolol IV)</div>
+        </div>
+        <div class="pharm-card">
+          <div class="pharm-name">Dipyridamole</div>
+          <div class="pharm-class">Vasodilator · PDE inhibitor</div>
+          <div class="pharm-detail">Dose: 0.56 mg/kg over 4 min IV<br>Mechanism: Indirect vasodilation via adenosine potentiation<br><strong>SE:</strong> Similar to adenosine; slower onset<br><strong>Contraindications:</strong> Same as adenosine; also ASA interactions<br>Less commonly used than adenosine/regadenoson today</div>
+        </div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span class="quiz-icon">📋</span>
+          <span class="quiz-title">W9 Quiz — Pharmacological Stress</span>
+          <span class="quiz-week-tag cct" style="margin-left:auto;">CCT 10%</span>
+        </div>
+
+        <div class="question-block" id="q4">
+          <div class="q-week">Week 9 · Pharmacological Agents</div>
+          <div class="q-stem">A patient is scheduled for adenosine stress testing. During pre-test screening, you discover the patient takes <strong>theophylline</strong> for COPD and drank <strong>coffee 2 hours ago</strong>. What is the correct course of action?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q4','A')"><span class="opt-letter">A</span> Proceed — theophylline is not a contraindication for adenosine</div>
+            <div class="option" onclick="selectOpt('q4','B')"><span class="opt-letter">B</span> Notify the physician — both theophylline use and recent caffeine intake are contraindications to adenosine stress testing</div>
+            <div class="option" onclick="selectOpt('q4','C')"><span class="opt-letter">C</span> Proceed but reduce the adenosine dose by half to account for drug interactions</div>
+            <div class="option" onclick="selectOpt('q4','D')"><span class="opt-letter">D</span> Wait 2 more hours for caffeine to clear, then proceed normally</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q4','B')">Submit</button>
+          <div class="explanation" id="q4-exp">✅ <strong>Both are contraindications.</strong> Theophylline is an adenosine receptor antagonist — it directly blocks the mechanism of action of adenosine, rendering the test ineffective. Caffeine has the same antagonist effect and should be held for 12–24 hours before testing. The test must be postponed and the physician notified. Dobutamine would be the alternative agent in a patient who cannot hold theophylline.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 4 -->
+    <div id="p4-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Ms. P. Hernandez, 61F — Naughton Protocol + Hypotension</div>
+        <span class="section-week">W10 Content</span>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-box"><div class="vital-label">HR at Rest</div><div class="vital-val">82 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">BP at Rest</div><div class="vital-val">118/74</div></div>
+        <div class="vital-box"><div class="vital-label">Peak BP</div><div class="vital-val warn">122/70</div></div>
+        <div class="vital-box"><div class="vital-label">Post-exercise BP</div><div class="vital-val danger">104/68 ↓</div></div>
+      </div>
+
+      <div class="narrative">
+        Ms. Hernandez has <strong>NYHA Class II heart failure</strong> and is referred for functional capacity assessment. Naughton Protocol selected for its very low initial workload and gradual 2-MET increments per stage. She completes 4 stages (8 minutes) but develops <strong>progressive dyspnea and a drop in systolic BP from 122 to 104 mmHg</strong> — a 10-mmHg drop from baseline (118) despite increasing workload. Test terminated. This <strong>hypotensive response</strong> is an absolute stopping criterion indicating inability to augment cardiac output with exercise — a poor prognostic sign in heart failure.
+      </div>
+
+      <div class="protocol-box">
+        <div class="protocol-title">🐢 Naughton Protocol — Stage Reference</div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 1 (Min 0–2)</div>
+          <div class="stage-detail">Speed: <span>1.0 mph</span> · Grade: <span>0%</span> · METs: ~1.5</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 2 (Min 2–4)</div>
+          <div class="stage-detail">Speed: <span>2.0 mph</span> · Grade: <span>0%</span> · METs: ~2</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 3 (Min 4–6)</div>
+          <div class="stage-detail">Speed: <span>2.0 mph</span> · Grade: <span>3.5%</span> · METs: ~3.5</div>
+        </div>
+        <div class="protocol-stage">
+          <div class="stage-label">Stage 4 (Min 6–8)</div>
+          <div class="stage-detail">Speed: <span>2.0 mph</span> · Grade: <span>7%</span> · METs: ~5</div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-top:8px;">Naughton uses <strong>2-minute stages</strong> with ~2 MET increments. Best for HF, elderly, severely deconditioned. Each stage is gentler than Bruce.</div>
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span class="quiz-icon">📋</span>
+          <span class="quiz-title">W10 Quiz — Protocol Selection & Stopping</span>
+          <span class="quiz-week-tag both" style="margin-left:auto;">CRAT + CCT</span>
+        </div>
+
+        <div class="question-block" id="q5">
+          <div class="q-week">Week 10 · Protocol Matching</div>
+          <div class="q-stem">A 78-year-old male with <strong>severe deconditioning and COPD</strong> is referred for stress testing. He cannot run and has a low functional capacity. His resting ECG shows normal sinus rhythm. Which protocol is <strong>most appropriate</strong>?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q5','A')"><span class="opt-letter">A</span> Standard Bruce Protocol — gold standard for all adult patients</div>
+            <div class="option" onclick="selectOpt('q5','B')"><span class="opt-letter">B</span> Naughton Protocol — 2-minute stages with low initial workload appropriate for severely deconditioned patients</div>
+            <div class="option" onclick="selectOpt('q5','C')"><span class="opt-letter">C</span> Adenosine pharmacological stress — COPD is a relative contraindication to exercise</div>
+            <div class="option" onclick="selectOpt('q5','D')"><span class="opt-letter">D</span> Modified Bruce Protocol — adds warm-up stages, appropriate for all elderly patients</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q5','B')">Submit</button>
+          <div class="explanation" id="q5-exp">✅ <strong>Naughton Protocol</strong> is designed for severely deconditioned patients, heart failure, and the elderly — 2-minute stages starting at 1 MET. COPD alone is not a contraindication to exercise stress testing (adenosine IS contraindicated in active bronchospasm, not stable COPD). Modified Bruce is better than standard Bruce for older/post-MI patients but still starts at a higher workload than Naughton. When in doubt: Naughton for the most deconditioned, Modified Bruce for mildly deconditioned/post-MI, standard Bruce for routine adult stress testing.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT 5 -->
+    <div id="p5-content" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Mr. K. Brennan, 54M — Dobutamine Echo Stress</div>
+        <span class="section-week">W11 Content</span>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-box"><div class="vital-label">Baseline ECG</div><div class="vital-val danger">LBBB</div></div>
+        <div class="vital-box"><div class="vital-label">Agent</div><div class="vital-val warn">Dobutamine</div></div>
+        <div class="vital-box"><div class="vital-label">Peak HR</div><div class="vital-val">142 bpm</div></div>
+        <div class="vital-box"><div class="vital-label">Reversal</div><div class="vital-val">Metoprolol IV</div></div>
+      </div>
+
+      <div class="narrative">
+        Mr. Brennan has a <strong>pre-existing LBBB</strong> on his resting ECG, making treadmill ST-analysis unreliable (LBBB causes ST depression that cannot be distinguished from ischemia). He is referred for <strong>dobutamine stress echocardiography</strong>. Dobutamine titrated from 10 to 40 mcg/kg/min. Echo images acquired at each dose stage. At peak dose, he develops a <strong>new wall motion abnormality in the LAD territory</strong> with normal BP response. Test: <strong>positive for inducible ischemia</strong>. Metoprolol 2.5 mg IV given to terminate dobutamine effect. Referred to cath lab.
+      </div>
+
+      <div class="quiz-section">
+        <div class="quiz-header">
+          <span class="quiz-icon">📋</span>
+          <span class="quiz-title">W11 Integration Quiz — Full Stress Testing</span>
+          <span class="quiz-week-tag both" style="margin-left:auto;">CRAT + CCT</span>
+        </div>
+
+        <div class="question-block" id="q6">
+          <div class="q-week">Week 11 · Integration</div>
+          <div class="q-stem">A patient with a <strong>baseline LBBB</strong> requires stress testing for pre-operative cardiac clearance. Which of the following is the <strong>most appropriate modality</strong>, and why?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q6','A')"><span class="opt-letter">A</span> Standard Bruce Protocol — LBBB does not affect exercise ECG interpretation</div>
+            <div class="option" onclick="selectOpt('q6','B')"><span class="opt-letter">B</span> Adenosine with nuclear imaging — LBBB causes false-positive exercise ECG changes; imaging-based modality needed</div>
+            <div class="option" onclick="selectOpt('q6','C')"><span class="opt-letter">C</span> Dobutamine stress echocardiography — avoids ECG reliance by assessing wall motion; acceptable when adenosine contraindicated</div>
+            <div class="option" onclick="selectOpt('q6','D')"><span class="opt-letter">D</span> B or C are both correct — imaging-based modalities are preferred for LBBB regardless of agent choice</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q6','D')">Submit</button>
+          <div class="explanation" id="q6-exp">✅ <strong>Both B and C are correct.</strong> LBBB causes ST depression during exercise that is indistinguishable from ischemia, making treadmill ECG uninterpretable. The solution is to use an <strong>imaging-based modality</strong> — nuclear MPI (with adenosine or regadenoson) or stress echocardiography (with dobutamine). The choice between them depends on availability and patient-specific contraindications. This is a high-yield CCT concept: know that LBBB, LBBB equivalents, and digoxin effect all limit ECG interpretation and require imaging adjuncts.</div>
+        </div>
+
+        <div class="question-block" id="q7">
+          <div class="q-week">Week 11 · Reversal Agents</div>
+          <div class="q-stem">Which agent is used to <strong>reverse adenosine/regadenoson</strong> during pharmacological stress testing if the patient develops severe side effects?</div>
+          <div class="options">
+            <div class="option" onclick="selectOpt('q7','A')"><span class="opt-letter">A</span> Metoprolol IV — beta-blocker reverses vasodilator side effects</div>
+            <div class="option" onclick="selectOpt('q7','B')"><span class="opt-letter">B</span> Atropine — restores HR by blocking vagal effects</div>
+            <div class="option" onclick="selectOpt('q7','C')"><span class="opt-letter">C</span> Aminophylline IV — adenosine receptor antagonist that reverses vasodilation</div>
+            <div class="option" onclick="selectOpt('q7','D')"><span class="opt-letter">D</span> Epinephrine IV — restores BP in severe hypotension</div>
+          </div>
+          <button class="submit-btn" onclick="submitQ('q7','C')">Submit</button>
+          <div class="explanation" id="q7-exp">✅ <strong>Aminophylline</strong> (a theophylline derivative) is the antidote for adenosine and regadenoson. It acts as an adenosine receptor antagonist, directly reversing vasodilation. Metoprolol IV is used to terminate <strong>dobutamine</strong> (not adenosine). This pairing — adenosine → aminophylline reversal; dobutamine → beta-blocker reversal — is high yield for the CCT exam.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selectPatient(id) {
+    document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('[id$="-content"]').forEach(c => c.classList.add('hidden'));
+    event.currentTarget.classList.add('active');
+    const el = document.getElementById(id + '-content');
+    if (el) el.classList.remove('hidden');
+  }
+
+  function showWeek(week) {
+    document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    // Week filter just highlights — all content visible in "All" mode
+    // In a full implementation, could filter question blocks by data-week attribute
+  }
+
+  const answers = {};
+
+  function selectOpt(qid, opt) {
+    if (answers[qid]?.submitted) return;
+    document.querySelectorAll(`#${qid} .option`).forEach(o => o.classList.remove('selected'));
+    const opts = document.querySelectorAll(`#${qid} .option`);
+    opts.forEach(o => { if (o.textContent.trim().startsWith(opt)) o.classList.add('selected'); });
+    answers[qid] = { selected: opt, submitted: false };
+  }
+
+  function submitQ(qid, correct) {
+    if (!answers[qid]?.selected) return;
+    if (answers[qid].submitted) return;
+    answers[qid].submitted = true;
+    const selected = answers[qid].selected;
+    document.querySelectorAll(`#${qid} .option`).forEach(o => {
+      const letter = o.textContent.trim()[0];
+      if (letter === correct) o.classList.add('correct');
+      else if (letter === selected && selected !== correct) o.classList.add('incorrect');
+    });
+    document.getElementById(`${qid}-exp`).classList.add('show');
+  }
+</script>
+<script>window._emailjsReportSent = false;</script>
+<!-- EmailJS Quiz Report -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init({publicKey: "cJ20bYeSc8ligdiX2"});
+  function getQuizName(){var t=document.querySelector('title');return t?t.textContent.trim():document.title||'CRAT Quiz';}
+  function sendQuizReport(score,total,missed){
+    if(window._emailjsReportSent)return;window._emailjsReportSent=true;
+    var missedTopics=missed.length>0?missed.join(', '):'None — Perfect Score!';
+    var details=missed.length>0?missed.map(function(m,i){return(i+1)+'. '+m;}).join('\n'):'All questions answered correctly.';
+    emailjs.send("service_9lx4v36","template_1lxkzb8",{
+      quiz_name:getQuizName(),
+      date:new Date().toLocaleString('en-US',{timeZone:'America/New_York'}),
+      score:score+' / '+total+' ('+Math.round(score/total*100)+'%)',
+      missed_topics:missedTopics,details:details
+    }).then(function(){console.log('Quiz report sent.');},function(err){console.warn('EmailJS error:',err);});
+  }
+  function extractMissed(){
+    var missed=[];
+    document.querySelectorAll('.incorrect,.wrong,[data-correct="false"]').forEach(function(q){
+      var el=q.querySelector('.question-text,.q-text,p,h3,h4,[data-topic]');
+      if(el)missed.push(el.textContent.trim().substring(0,80));
+    });
+    return missed;
+  }
+  function tryReport(){
+    var el=document.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore,[id*="score"],[class*="score-display"]');
+    if(el){var t=el.textContent||'',n=t.match(/\d+/g)||[];sendQuizReport(parseInt(n[0]||0),parseInt(n[1]||n[0]||10),extractMissed());}
+  }
+  var obs=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(node){
+    if(node.nodeType!==1)return;
+    var c=typeof node.className==='string'?node.className:'';
+    if(c.match(/results|complete|finish|summary|score/i)||(node.id&&node.id.match(/results|complete|finish|summary|score/i)))setTimeout(tryReport,500);
+    if(node.querySelector){var inner=node.querySelector('.score-value,.final-score,.result-score,#scoreDisplay,#finalScore');if(inner)setTimeout(tryReport,500);}
+  });});});
+  obs.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button,[role="button"],.btn,input[type="submit"]');
+    if(btn&&btn.textContent&&btn.textContent.match(/finish|submit|complete|done|see results|check/i))setTimeout(tryReport,2000);
+  });
+})();
+</script>
+</body>
+</html>
