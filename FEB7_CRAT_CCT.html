@@ -344,7 +344,7 @@ const PATIENTS_RAW=[
    opts:[
     {id:'a',text:'50 bpm'},
     {id:'b',text:'75 bpm'},
-    {id:'c',text:'100 bpm — 300 ÷ 3 = 100 bpm; with 3:1 conduction, 3 flutter waves per 1 QRS complex'),
+    {id:'c',text:'100 bpm — 300 ÷ 3 = 100 bpm; with 3:1 conduction, 3 flutter waves per 1 QRS complex'},
     {id:'d',text:'150 bpm — 150 bpm = 300 ÷ 2 = 2:1 conduction, not 3:1'}
    ],
    correct:'c',
@@ -1948,7 +1948,7 @@ function renderPatient(idx){
       <div class="q-stem">${q.stem}</div>
       <div class="opts">${q.opts.map((o)=>`
         <div class="opt${saved===o.id?' selected':''}" onclick="selectOpt('${q.qid}','${o.id}',this)" data-qid="${q.qid}" data-oid="${o.id}">
-          <span class="ol">${o.id.toUpperCase()}.</span><span>${o.text}</span>
+          <span class="ol">${o.id.toUpperCase()}.</span><span>${o.text.includes(' — ')?o.text.split(' — ')[0]:o.text.includes(' - ')?o.text.split(' - ')[0]:o.text}</span>
         </div>`).join('')}
       </div>
     </div>`;
@@ -1993,7 +1993,9 @@ async function submitExam(){
   all.forEach(q=>{
     const userAns=answers[q.qid];
     const correct=userAns===q.correct;
-    const isCrat=q.exam==='CRAT'||q.exam==='BOTH';
+    // All 130 items count toward CRAT — Feb 15 covers rhythm, monitoring, testing AND processing
+    // CCT score kept as reference (CCT is a separate exam)
+    const isCrat=true;
     const isCct=q.exam==='CCT'||q.exam==='BOTH';
     if(isCrat)cratT++;if(isCct)cctT++;
     if(correct){if(isCrat)cratC++;if(isCct)cctC++;}
@@ -2026,13 +2028,14 @@ async function submitExam(){
 function showResults(reviewItems,cratScaled,cctScaled,cratPct,cctPct,cfTopics){
   document.getElementById('examView').style.display='none';
   document.getElementById('resultsView').style.display='block';
-  const go=cratScaled>=650&&cctScaled>=650;
+  // Feb 15 is CRAT only — go/no-go based on CRAT score alone
+  const go=cratScaled>=650;
   const vbox=document.getElementById('verdictBox');
   vbox.className='verdict-box '+(go?'go':'nogo');
   document.getElementById('verdictText').textContent=go?'🚀 GO — CLEARED FOR FEB 15':'⚠ NO-GO — 8 More Days, You\'ve Got This';
   document.getElementById('verdictDetail').textContent=go
-    ?`CRAT ${cratScaled} ≥ 650 & CCT ${cctScaled} ≥ 650 — both passing. Feb 15 exam day: 5:15 PM at Pearson VUE Augusta. 130 questions, 110 minutes. Trust your preparation.`
-    :`CRAT ${cratScaled}${cratScaled<650?' (below 650)':' ✓'} | CCT ${cctScaled}${cctScaled<650?' (below 650)':' ✓'}. Both scores must reach 650 to GO. ${cfTopics.length} topic(s) in carry-forward. Last day to reschedule: Feb 12. Focus on missed topics — 8 days left.`;
+    ?`CRAT ${cratScaled} ≥ 650 — passing. CCT ${cctScaled} (reference only). Feb 15 exam day: 5:15 PM at Pearson VUE Augusta. 130 questions, 110 minutes. Trust your preparation.`
+    :`CRAT ${cratScaled}${cratScaled<650?' (below 650 — focus here)':' ✓'} | CCT ${cctScaled} (reference). CRAT must reach 650 to GO. ${cfTopics.length} topic(s) in carry-forward. Last day to reschedule: Feb 12. Focus on missed topics — 8 days left.`;
   document.getElementById('cratScore').textContent=cratScaled;
   document.getElementById('cctScore').textContent=cctScaled;
   document.getElementById('cratPct').textContent=cratPct+'% raw';
