@@ -1285,5 +1285,21 @@ window.addEventListener('load', initDB);
   });
 })();
 </script>
+<script>
+/* Exam timer — CCI pace 0.85 min/question */
+(function(){
+  var MINUTES = 44; // W9Q2: 52q × 0.85
+  var box=document.createElement('div');
+  box.style.cssText='position:fixed;top:10px;right:10px;z-index:99999;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:6px 12px;font:600 15px system-ui,sans-serif';
+  var end=null, iv=null;
+  function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+  function finish(){clearInterval(iv);box.textContent='Time up';var c=window.confirm;window.confirm=function(){return true;};try{(window.submitExam||window.submitAll)();}finally{window.confirm=c;}}
+  function tick(){var s=Math.max(0,Math.round((end-Date.now())/1000));box.textContent='⏱ '+fmt(s);if(s<=300)box.style.color='#f85149';if(s===0)finish();}
+  function start(){if(iv)return;end=Date.now()+MINUTES*60000;document.body.appendChild(box);tick();iv=setInterval(tick,1000);}
+  var hook=window.startExam?'startExam':(window.goToWard?'goToWard':null);
+  if(hook){var orig=window[hook];window[hook]=function(){var r=orig.apply(this,arguments);start();return r;};} else start();
+  var rs=window.restartExam; if(rs){window.restartExam=function(){clearInterval(iv);iv=null;box.remove();box.style.color='#e6edf3';return rs.apply(this,arguments);};}
+})();
+</script>
 </body>
 </html>
