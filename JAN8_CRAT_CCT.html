@@ -1789,7 +1789,7 @@ function renderPatient(idx){
       <div class="q-stem">${q.stem}</div>
       <div class="opts">${q.opts.map((o)=>`
         <div class="opt${saved===o.id?' selected':''}" onclick="selectOpt('${q.qid}','${o.id}',this)" data-qid="${q.qid}" data-oid="${o.id}">
-          <span class="ol">${o.id.toUpperCase()}.</span><span>${o.text}</span>
+          <span class="ol">${o.id.toUpperCase()}.</span><span>${o.text.includes(' — ')?o.text.split(' — ')[0]:o.text.includes(' - ')?o.text.split(' - ')[0]:o.text}</span>
         </div>`).join('')}
       </div>
     </div>`;
