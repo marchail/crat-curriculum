@@ -702,9 +702,9 @@ const PATIENTS_RAW=[
    stem:'Posterior STEMI most commonly occurs from occlusion of which artery?',
    opts:[
     {id:'a',text:'Left circumflex (LCx) or right coronary artery (RCA) — posterior wall supplied by one or both depending on dominance'},
-    {id:'b',text:'Always from LAD occlusion's posterior descending artery in right-dominant systems; LAD occlusion causes anterior STEMI, not posterior STEMI'},
+    {id:'b',text:'Always from LAD occlusion'},
     {id:'c',text:'Internal mammary artery — not a native coronary artery supplying the posterior wall'},
-    {id:'d',text:'Posterior STEMI has no coronary territory — it is artifact's blood supply; the ST depression in V1-V3 and tall R waves are reciprocal changes from the posterior injury current, confirmed by posterior leads V7-V9 showing true ST elevation'}
+    {id:'d',text:'Posterior STEMI has no coronary territory — it is artifact'}
    ],correct:'a',
    explain:'Posterior wall blood supply: depends on coronary dominance. Right-dominant (85%): RCA → posterior descending artery (PDA) → posterior wall. Left-dominant (15%): LCx → PDA. Posterior STEMI commonly accompanies inferior STEMI (inferior + posterior) from RCA or LCx occlusion. Isolated posterior STEMI from LCx occlusion may show only V1-V3 changes — easily missed without posterior leads (V7-V9).'},
 
@@ -779,7 +779,7 @@ const PATIENTS_RAW=[
    opts:[
     {id:'a',text:'RBBB eliminates all ST changes — no ECG diagnosis possible'},
     {id:'b',text:'RBBB pattern itself proves MI has occurred'},
-    {id:'c',text:'RBBB normally causes ST depression in V5-V6, masking anterior ST elevation; RBBB produces discordant ST changes in V1-V2 (ST depression opposite to the rSR\' pattern) but does not mask anterior ST elevation; ST elevation in V1-V4 in the presence of RBBB is a primary change indicating anterior STEMI'},
+    {id:'c',text:'RBBB normally causes ST depression in V5-V6, masking anterior ST elevation'},
     {id:'d',text:'RBBB leaves the initial depolarization (Q waves) and ST elevation in V1-V4 relatively UNCHANGED — anterior STEMI can still be diagnosed on a background of RBBB (unlike LBBB which distorts all ST changes)'}
    ],correct:'d',
    explain:'RBBB vs LBBB in MI diagnosis: RBBB: initial ventricular depolarization is normal (left ventricle first). ST elevation from anterior MI is still visible in V1-V4 (the RBBB\'s rSR\' pattern + ST elevation from MI is additive). LBBB: distorts ALL ST changes (both initial and terminal). Therefore, STEMI diagnosis is more reliable in RBBB than LBBB. New RBBB may itself indicate septal injury (anterior MI with high septal involvement).'},
@@ -824,9 +824,9 @@ const PATIENTS_RAW=[
    stem:'Differentiating VT from supraventricular tachycardia with aberrancy: the BRUGADA algorithm first step is:',
    opts:[
     {id:'a',text:'First ask: is there RS complex in any precordial lead? If NO RS complex in V1-V6 → VT (100% specificity)'},
-    {id:'b',text:'Check the rate — >200bpm is always SVT's first criterion (absence of RS complex) is based on QRS morphology, not rate'},
+    {id:'b',text:'Check the rate — >200bpm is always SVT'},
     {id:'c',text:'Look at the QRS width — >200ms is always VT'},
-    {id:'d',text:'If the patient is awake, it cannot be VT's rhythm as SVT because they are awake leads to dangerous mismanagement of VT'}
+    {id:'d',text:'If the patient is awake, it cannot be VT'}
    ],correct:'a',
    explain:'Brugada algorithm for wide-complex tachycardia (1991): Step 1: Is there an RS complex in any precordial lead? If NO (all QRS are purely positive/negative monophasic) → VT diagnosis (sensitivity 21%, specificity 100%). Step 2: If RS present, is the RS interval >100ms? If YES → VT. Step 3: AV dissociation present? → VT. Step 4: Morphology criteria (LBBB/RBBB shape analysis). If all criteria indeterminate → SVT. When uncertain: treat as VT — it is SAFER.'},
 
